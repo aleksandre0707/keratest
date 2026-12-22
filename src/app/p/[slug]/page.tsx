@@ -10,6 +10,7 @@ import {
   TruckIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { AddToCart } from "@/components/cart/add-to-cart";
 import { ProductGrid } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { Stars } from "@/components/stars";
@@ -190,7 +191,7 @@ async function ProductBody({ params }: { params: Props["params"] }) {
 
   const orderText = soldOut
     ? `გამარჯობა! ეს მოდელი ამოიწურა, შეგიძლიათ მომიძიოთ? ${name}\n${url}`
-    : `გამარჯობა! მინდა შევუკვეთო: ${name} (${formatGel(product.price)})\n${url}`;
+    : `გამარჯობა! მაინტერესებს: ${name} (${formatGel(product.price)})\n${url}`;
   const specsText = `გამარჯობა! გამომიგზავნეთ სრული მახასიათებლები: ${name}\n${url}`;
 
   const breadcrumbLd = {
@@ -309,23 +310,40 @@ async function ProductBody({ params }: { params: Props["params"] }) {
             <span className="text-muted">{stock.detail}</span>
           </p>
 
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-            <a
-              href={whatsappUrl(orderText)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-13 shrink-0 items-center sm:flex-1 justify-center gap-2.5 rounded-xl bg-whatsapp px-6 text-[15px] font-semibold text-white transition-[filter] hover:brightness-95"
-            >
-              <WhatsAppIcon className="size-5" />
-              {soldOut ? "მოითხოვეთ — მოვიძიებთ" : "შეკვეთა WhatsApp-ით"}
-            </a>
-            <a
-              href={telUrl()}
-              className="inline-flex h-13 shrink-0 items-center justify-center gap-2.5 rounded-xl border border-line bg-white px-5 text-[15px] font-semibold whitespace-nowrap transition-colors hover:border-faint/70"
-            >
-              <PhoneIcon className="size-4.5 text-brand" />
-              {STORE.phone}
-            </a>
+          <div className="mt-6">
+            {soldOut ? (
+              <a
+                href={whatsappUrl(orderText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-13 items-center justify-center gap-2.5 rounded-xl bg-whatsapp px-6 text-[15px] font-semibold text-white transition-[filter] hover:brightness-95"
+              >
+                <WhatsAppIcon className="size-5" />
+                მოითხოვეთ — მოვიძიებთ
+              </a>
+            ) : (
+              <AddToCart productId={product.id} name={name} />
+            )}
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              {!soldOut && (
+                <a
+                  href={whatsappUrl(orderText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:border-faint/70"
+                >
+                  <WhatsAppIcon className="size-4.5 text-whatsapp" />
+                  WhatsApp
+                </a>
+              )}
+              <a
+                href={telUrl()}
+                className={`flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:border-faint/70 ${soldOut ? "col-span-2" : ""}`}
+              >
+                <PhoneIcon className="size-4 text-brand" />
+                {STORE.phone}
+              </a>
+            </div>
           </div>
 
           <ul className="mt-6 divide-y divide-line border-y border-line">

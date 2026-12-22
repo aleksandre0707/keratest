@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isCategoryId } from "@/lib/catalog";
+import { isInfoSlug } from "@/lib/info";
 import { parseProductParam } from "@/lib/product";
 
 // Pages stream, so a notFound() raised while rendering arrives after the
@@ -52,6 +53,8 @@ export async function proxy(request: NextRequest) {
   let found = true;
   if (section === "c") {
     found = isCategoryId(param);
+  } else if (section === "page") {
+    found = isInfoSlug(param);
   } else if (section === "p") {
     const id = parseProductParam(param);
     found = id !== null && (await productExists(id));
@@ -63,5 +66,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/c/:category", "/p/:slug"],
+  matcher: ["/c/:category", "/p/:slug", "/page/:slug"],
 };
