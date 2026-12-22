@@ -20,6 +20,16 @@
   --font-sans: var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.18);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-slide-in: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
 
   @keyframes shimmer {
     0%,
@@ -90,4 +100,9 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* The page behind an open cart panel must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

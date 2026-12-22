@@ -40,7 +40,7 @@ test("product page has specifications, delivery terms and an order link", async 
   await expect(page.getByText("გადახდა:")).toBeVisible();
   await expect(page.getByRole("region", { name: "შეფასებები" })).toBeVisible();
 
-  const order = page.getByRole("link", { name: /WhatsApp-ით|მოვიძიებთ/ });
+  const order = page.getByRole("main").getByRole("link", { name: /^WhatsApp$|მოვიძიებთ/ });
   const target = decodeURIComponent((await order.getAttribute("href"))!);
   expect(target).toMatch(/^https:\/\/wa\.me\/995598079696\?text=/);
   expect(target).toContain(name);

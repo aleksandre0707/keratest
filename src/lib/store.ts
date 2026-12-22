@@ -53,3 +53,19 @@ export function whatsappUrl(text?: string): string {
 export function telUrl(): string {
   return `tel:${STORE.phone.replace(/[^\d+]/g, "")}`;
 }
+
+/**
+ * Seller requisites for invoices. Still open (see CLAUDE.md): while these are
+ * empty the order page says the requisites will be sent by an operator
+ * instead of printing placeholders.
+ */
+export const REQUISITES = {
+  company: "",
+  taxId: "",
+  bank: "",
+  iban: "",
+} as const;
+
+export function hasRequisites(): boolean {
+  return Boolean(REQUISITES.company && REQUISITES.bank && REQUISITES.iban);
+}

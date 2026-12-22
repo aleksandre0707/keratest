@@ -9,6 +9,7 @@ import {
 } from "@/lib/catalog";
 import { formatGel } from "@/lib/format";
 import { ApplianceIcon } from "./appliance-icon";
+import { QuickAdd } from "./cart/add-to-cart";
 import { ProductImage } from "./product-image";
 
 const STOCK_STYLES: Record<StockTone, string> = {
@@ -67,16 +68,19 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           >
             {stock.label}
           </span>
-          <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums">
-            <span
-              className={`text-lg font-extrabold tracking-tight sm:text-xl ${discount > 0 ? "text-accent" : "text-ink"}`}
-            >
-              {formatGel(product.price)}
-            </span>
-            {discount > 0 && product.old_price && (
-              <s className="text-[13px] text-faint">{formatGel(product.old_price)}</s>
-            )}
-          </p>
+          <div className="mt-2 flex items-end justify-between gap-2">
+            <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+              <span
+                className={`text-lg font-extrabold tracking-tight sm:text-xl ${discount > 0 ? "text-accent" : "text-ink"}`}
+              >
+                {formatGel(product.price)}
+              </span>
+              {discount > 0 && product.old_price && (
+                <s className="text-[13px] text-faint">{formatGel(product.old_price)}</s>
+              )}
+            </p>
+            {!soldOut && <QuickAdd productId={product.id} name={name} />}
+          </div>
         </div>
       </div>
     </article>

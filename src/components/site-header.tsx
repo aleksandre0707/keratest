@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { formatGel } from "@/lib/format";
 import { getDeliverySettings } from "@/lib/data/catalog";
 import { STORE, telUrl } from "@/lib/store";
+import { CartButton } from "./cart/cart-button";
 import { CategoryNav } from "./category-nav";
 import { PhoneIcon, TruckIcon } from "./icons";
 import { Logo } from "./logo";
@@ -40,7 +41,7 @@ export function SiteHeader() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <div className="container-page flex h-16 items-center gap-3 sm:h-[72px] sm:gap-6">
+        <div className="container-page flex h-16 items-center gap-2 sm:h-[72px] sm:gap-4">
           <Logo />
           <div className="min-w-0 flex-1">
             <SearchBox />
@@ -53,6 +54,7 @@ export function SiteHeader() {
             <PhoneIcon className="size-5 text-brand" />
             <span className="hidden lg:inline">{STORE.phone}</span>
           </a>
+          <CartButton />
         </div>
       </header>
 

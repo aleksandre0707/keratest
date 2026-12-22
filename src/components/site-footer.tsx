@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { INFO_PAGES, infoPath } from "@/lib/info";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { categoryPath } from "@/lib/catalog";
@@ -25,7 +26,7 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-line bg-surface">
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.3fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <LogoMark className="size-9" />
@@ -46,6 +47,27 @@ export function SiteFooter() {
                   className="text-muted transition-colors hover:text-brand"
                 >
                   {category.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="ინფორმაცია ძირში">
+          <FooterHeading>ინფორმაცია</FooterHeading>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link href="/track" className="text-muted transition-colors hover:text-brand">
+                შეკვეთის სტატუსი
+              </Link>
+            </li>
+            {INFO_PAGES.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  href={infoPath(page.slug)}
+                  className="text-muted transition-colors hover:text-brand"
+                >
+                  {page.title}
                 </Link>
               </li>
             ))}
