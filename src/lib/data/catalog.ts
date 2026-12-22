@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { CatalogProduct } from "@/lib/catalog";
 import { createPublicClient } from "@/lib/supabase/public";
 
-// Only what a product card shows. supplier_price is deliberately not selected.
+// Only what a product card shows. Supplier prices and costs live in admin-only tables.
 const CARD_COLUMNS =
   "id, category, sub, brand, model, note, price, old_price, image_url, icon, slug, stock_status, lead_days";
 

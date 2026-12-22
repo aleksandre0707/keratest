@@ -11,11 +11,11 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000ad', 'admin@example.test');
 update public.profiles set is_admin = true where id = '00000000-0000-0000-0000-0000000000ad';
 
-insert into public.products (id, category, sub, brand, model, price, active, stock_status, supplier_price) values
-  (9001, 'big', 'მაცივარი', 'Test', 'Cheap',  100, true,  'in_stock', 80),
-  (9002, 'big', 'მაცივარი', 'Test', 'Pricey', 600, true,  'in_stock', 500),
-  (9003, 'big', 'მაცივარი', 'Test', 'Hidden', 300, false, 'in_stock', 250),
-  (9004, 'big', 'მაცივარი', 'Test', 'Gone',   200, true,  'out',      150);
+insert into public.products (id, category, sub, brand, model, price, active, stock_status) values
+  (9001, 'big', 'მაცივარი', 'Test', 'Cheap',  100, true,  'in_stock'),
+  (9002, 'big', 'მაცივარი', 'Test', 'Pricey', 600, true,  'in_stock'),
+  (9003, 'big', 'მაცივარი', 'Test', 'Hidden', 300, false, 'in_stock'),
+  (9004, 'big', 'მაცივარი', 'Test', 'Gone',   200, true,  'out');
 insert into public.product_costs (product_id, cost) values (9001, 70);
 insert into public.promo_codes (code, percent, max_uses) values ('TEN', 10, 1);
 insert into public.offers (id, token, name, price, qty, expires_at) values
