@@ -30,6 +30,8 @@ npx supabase db reset
 - `supabase start` აჩვენებს **API URL**-ს და **anon key**-ს — ჩაწერე `.env.local`-ში.
 - `supabase db reset` თავიდან ქმნის ბაზას: უშვებს ყველა მიგრაციას (`supabase/migrations`) და შემდეგ `supabase/seed.sql`-ს (63 პროდუქტი).
 - TypeScript ტიპების განახლება სქემის ცვლილების შემდეგ: `npm run db:types`.
+- ბაზის ტესტები (RLS, ფასების სერვერზე დათვლა): `npx supabase test db` — ტესტები დევს `supabase/tests`-ში.
+- ლოკალური პორტები 4432x-ია (API `44321`, ბაზა `44322`, Studio `44323`), არა Supabase-ის ნაგულისხმევი 5432x: Windows-ზე Hyper-V ხშირად არეზერვებს 5432x დიაპაზონს და კონტეინერი ვერ ეშვება.
 
 ## ბრძანებები
 

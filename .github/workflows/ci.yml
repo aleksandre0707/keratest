@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Placeholders so the build never needs real project credentials.
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:44321
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:44321
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
@@ -71,3 +71,5 @@ jobs:
       # Starts only Postgres, applies every migration, then runs seed.sql.
       - run: supabase db start
       - run: supabase db reset
+      # RLS and server-side pricing guarantees (supabase/tests).
+      - run: supabase test db

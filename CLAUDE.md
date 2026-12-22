@@ -39,7 +39,7 @@
 
 ## ახლანდელი მდგომარეობა რეპოზიტორიაში
 - root-ში არის Next.js (App Router) + TypeScript + Tailwind ჩონჩხი: `src/app/` (ჯერ მხოლოდ საწყისი გვერდი), `src/lib/` (მაღაზიის მონაცემები, Supabase კლიენტები), `e2e/` (Playwright), `.github/workflows/ci.yml`.
-- ბაზა: `supabase/migrations/20261222000000_baseline.sql` (v1 + v2 ერთ ფაილად, ქცევის შეუცვლელად), `supabase/seed.sql`, `supabase/functions/`. ლოკალურად: `npx supabase start` → `npx supabase db reset` (საჭიროა Docker).
+- ბაზა: `supabase/migrations/20261222000000_baseline.sql` (v1 + v2 ერთ ფაილად, ქცევის შეუცვლელად), `supabase/seed.sql`, `supabase/functions/`. ლოკალურად: `npx supabase start` → `npx supabase db reset` (საჭიროა Docker). ლოკალური პორტები 4432x-ია (API 44321, ბაზა 44322, Studio 44323) — 5432x-ს Windows/Hyper-V არეზერვებს. ბაზის ტესტები (pgTAP): `supabase/tests`, გაშვება `npx supabase test db`. ტიპები: `src/lib/supabase/database.types.ts` (გენერირებული, ხელით არ იცვლება).
 - ძველი v2 კოდი (vanilla JS + Vite) დევს `legacy/`-ში, როგორც ფუნქციების სპეციფიკაცია: `legacy/src/`, `legacy/supabase/schema.sql`, `legacy/README.md`. იქ `npm run build:demo` ქმნის ერთფაილიან დემოს ბაზის გარეშე. `legacy/` lint-იდან, typecheck-იდან და ტესტებიდან გამორიცხულია.
 - ბრძანებები: `npm run dev | build | lint | typecheck | test | test:e2e | format | db:types`.
 - GitHub რეპო ჯერ არ არის — ვმუშაობთ ლოკალურ ბრენჩებზე; CI ჩაირთვება, როცა რეპო GitHub-ზე აიტვირთება.

@@ -1,19 +1,394 @@
-// PLACEHOLDER — replace with generated types before writing any query:
-//
-//   npx supabase start && npx supabase db reset && npm run db:types
-//
-// The real file is produced by `supabase gen types` from the local database
-// (requires Docker). Until then tables and functions are intentionally empty,
-// so any query against them fails typecheck instead of being silently untyped.
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  public: {
-    Tables: Record<never, never>;
-    Views: Record<never, never>;
-    Functions: Record<never, never>;
-    Enums: Record<never, never>;
-    CompositeTypes: Record<never, never>;
-  };
-};
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "app_secrets": {
+                  Row: {
+                    "key": string,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"value": string
+                  }
+                  Update: {
+                    "key"?: string,"value"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"offers": {
+                  Row: {
+                    "cost": number | null,"created_at": string,"customer_name": string,"expires_at": string,"icon": string,"id": string,"name": string,"note": string,"old_price": number | null,"order_id": number | null,"phone": string,"price": number,"qty": number,"status": string,"token": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost"?: number | null,"created_at"?: string,"customer_name"?: string,"expires_at": string,"icon"?: string,"id": string,"name": string,"note"?: string,"old_price"?: number | null,"order_id"?: number | null,"phone"?: string,"price": number,"qty"?: number,"status"?: string,"token"?: string,"type"?: string
+                  }
+                  Update: {
+                    "cost"?: number | null,"created_at"?: string,"customer_name"?: string,"expires_at"?: string,"icon"?: string,"id"?: string,"name"?: string,"note"?: string,"old_price"?: number | null,"order_id"?: number | null,"phone"?: string,"price"?: number,"qty"?: number,"status"?: string,"token"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offers_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_item_costs": {
+                  Row: {
+                    "cost": number,"order_item_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost": number,"order_item_id": number
+                  }
+                  Update: {
+                    "cost"?: number,"order_item_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_item_costs_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: true
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "id": number,"name": string,"order_id": number,"price": number,"product_id": number | null,"qty": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"name": string,"order_id": number,"price": number,"product_id"?: number | null,"qty": number
+                  }
+                  Update: {
+                    "id"?: number,"name"?: string,"order_id"?: number,"price"?: number,"product_id"?: number | null,"qty"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "address": string,"city": string,"company": string,"created_at": string,"customer_name": string,"delivery_fee": number,"discount": number,"email": string,"id": number,"invoice_no": string | null,"kind": string,"note": string,"number": string,"offer_id": string | null,"payment": string,"phone": string,"promo_code": string | null,"seen": boolean,"status": string,"subtotal": number | null,"tax_id": string,"total": number,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name": string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"note"?: string,"number": string,"offer_id"?: string | null,"payment": string,"phone": string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total": number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"note"?: string,"number"?: string,"offer_id"?: string | null,"payment"?: string,"phone"?: string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_costs": {
+                  Row: {
+                    "cost": number,"product_id": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost": number,"product_id": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "cost"?: number,"product_id"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_costs_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "active": boolean,"brand": string,"category": string,"created_at": string,"description": string,"icon": string,"id": number,"image_url": string,"images": NonNullable<Json>,"lead_days": number | null,"model": string,"note": string,"old_price": number | null,"price": number,"slug": string,"sort": number,"specs": NonNullable<Json>,"stock_status": string,"sub": string,"supplier_price": number | null,"warranty": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"brand": string,"category": string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model": string,"note"?: string,"old_price"?: number | null,"price": number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub": string,"supplier_price"?: number | null,"warranty"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"brand"?: string,"category"?: string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model"?: string,"note"?: string,"old_price"?: number | null,"price"?: number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub"?: string,"supplier_price"?: number | null,"warranty"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "address": string,"city": string,"company": string,"created_at": string,"full_name": string,"id": string,"is_admin": boolean,"phone": string,"tax_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"full_name"?: string,"id": string,"is_admin"?: boolean,"phone"?: string,"tax_id"?: string
+                  }
+                  Update: {
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"full_name"?: string,"id"?: string,"is_admin"?: boolean,"phone"?: string,"tax_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"promo_codes": {
+                  Row: {
+                    "active": boolean,"amount": number | null,"code": string,"created_at": string,"expires_at": string | null,"max_uses": number | null,"min_total": number,"percent": number | null,"used": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"amount"?: number | null,"code": string,"created_at"?: string,"expires_at"?: string | null,"max_uses"?: number | null,"min_total"?: number,"percent"?: number | null,"used"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"amount"?: number | null,"code"?: string,"created_at"?: string,"expires_at"?: string | null,"max_uses"?: number | null,"min_total"?: number,"percent"?: number | null,"used"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"requests": {
+                  Row: {
+                    "admin_note": string,"city": string,"company": string,"created_at": string,"customer_name": string,"id": number,"items": NonNullable<Json>,"kind": string,"note": string,"phone": string,"seen": boolean,"status": string,"tax_id": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_note"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name": string,"id"?: number,"items"?: NonNullable<Json>,"kind": string,"note"?: string,"phone": string,"seen"?: boolean,"status"?: string,"tax_id"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "admin_note"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name"?: string,"id"?: number,"items"?: NonNullable<Json>,"kind"?: string,"note"?: string,"phone"?: string,"seen"?: boolean,"status"?: string,"tax_id"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reviews": {
+                  Row: {
+                    "approved": boolean,"author": string,"body": string,"created_at": string,"id": number,"product_id": number,"rating": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved"?: boolean,"author": string,"body"?: string,"created_at"?: string,"id"?: number,"product_id": number,"rating": number,"user_id": string
+                  }
+                  Update: {
+                    "approved"?: boolean,"author"?: string,"body"?: string,"created_at"?: string,"id"?: number,"product_id"?: number,"rating"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"settings": {
+                  Row: {
+                    "fee_regions": number,"fee_tbilisi": number,"free_delivery_from": number,"id": number,"telegram_chat_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "apply_markup":
+{ Args: { "p_category": string,"p_fixed": number,"p_percent": number,"p_round9": boolean }; Returns: number
+                           },
+"check_promo":
+{ Args: { "p_code": string,"p_subtotal": number }; Returns: Json
+                           },
+"delivery_fee":
+{ Args: { "p_city": string,"p_subtotal": number }; Returns: number
+                           },
+"get_offer":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"next_numbers":
+{ Args: { "p_transfer": boolean }; Returns: Record<string, unknown>
+                           },
+"notify_telegram":
+{ Args: { "p_text": string }; Returns: undefined
+                           },
+"place_order":
+{ Args: { "p_customer": Json,"p_items": Json,"p_payment": string,"p_promo"?: string }; Returns: Json
+                           },
+"promo_discount":
+{ Args: { "p_code": string,"p_lock"?: boolean,"p_subtotal": number }; Returns: number
+                           },
+"redeem_offer":
+{ Args: { "p_customer": Json,"p_payment": string,"p_token": string }; Returns: Json
+                           },
+"track_order":
+{ Args: { "p_number": string,"p_phone": string }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const
