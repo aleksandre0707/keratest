@@ -1,151 +1,81 @@
-# კერა — ონლაინ მაღაზია
+# კერა — ონლაინ მაღაზია (kera.ge)
 
-საოჯახო ტექნიკის მაღაზია მყიდველის ანგარიშებით, შეკვეთების ისტორიით, ინვოისებით, ერთჯერადი შეთავაზების ლინკებით და მართვის პანელით.
+საოჯახო ტექნიკის ონლაინ მაღაზია. პროექტის სრული კონტექსტი, წესები და ეტაპები — [CLAUDE.md](CLAUDE.md).
 
-**ტექნოლოგიები:** Vite (უბრალო JavaScript) + [Supabase](https://supabase.com) (მონაცემთა ბაზა, ავტორიზაცია). სერვერის დაწერა საჭირო არ არის — უსაფრთხოებას ბაზის წესები (RLS) და ფუნქციები უზრუნველყოფს.
+**სტეკი:** Next.js (App Router) + TypeScript + Tailwind CSS · Supabase (Postgres, Auth, RLS, Storage, Edge Functions) · Vitest + Playwright · GitHub Actions.
 
-## რა შეუძლია
+> ახლა მიმდინარეობს **ეტაპი 1 (საფუძველი)**: root-ში არის Next.js ჩონჩხი ერთი საწყისი გვერდით. მაღაზიის ფუნქციები ჯერ მხოლოდ ძველ კოდშია — [legacy/](legacy/) — და ეტაპ 2–3-ში გადმოვა.
 
-**მყიდველს**
-- კატალოგი: კატეგორიები, ქვეკატეგორიები, ბრენდები, ძებნა, დალაგება
-- **პროდუქტის გვერდი** (`/p/12-beko-...`): სურათები, მახასიათებლები, აღწერა, გარანტია, მარაგი, მიწოდება, შეფასებები, მსგავსი პროდუქტები
-- მარაგის სტატუსი: მარაგშია / შეკვეთით (N დღე) / ამოიწურა — ამოწურულზე შეკვეთის ნაცვლად „მოთხოვნა“
-- კალათა და შეკვეთა — ანგარიშით ან ანგარიშის გარეშე; **მიწოდება უფასოა 500 ₾-დან** (ზღვარი და ფასები იცვლება ადმინში), პრომო-კოდები
-- სასურველები ♡, შედარება (4-მდე პროდუქტი), WhatsApp ღილაკი
-- გვერდები: ჩვენ შესახებ, მიწოდება, დაბრუნება, გარანტია, კონფიდენციალურობა, წესები და პირობები
-- გადახდა: საბანკო გადარიცხვა (ინვოისით), განვადება (საქართველოს ბანკი, კრედო, თიბისი, კრისტალი), ნაწილ-ნაწილ (საქართველოს ბანკი, თიბისი). ადგილზე გადახდა არ არის.
-- ინვოისი ავტომატურად იქმნება და ჩამოიტვირთება
-- რეგისტრაცია / შესვლა / პაროლის აღდგენა ელ. ფოსტით
-- „ჩემი ანგარიში“: პროფილი, შეკვეთების ისტორია სტატუსებით, ინვოისები, მოთხოვნები და მათზე პასუხები
-- შეკვეთის სტატუსის ნახვა ანგარიშის გარეშე (ნომერი + ტელეფონი)
-- საბითუმო ფასის მოთხოვნა (1 ცალიდან) და საიტზე არარსებული მოდელის მოთხოვნა
-- პერსონალური შეთავაზების ლინკი — **ნამდვილად ერთჯერადი** (მეორედ ვეღარ გამოიყენება)
+## გაშვება ლოკალურად
 
-**შენ (ადმინს)** — `/admin` (ზემოთ „მართვა“; წითელი რიცხვი = ახალი შეკვეთები/მოთხოვნები)
-- შეკვეთები: სტატუსის შეცვლა, ინვოისი, WhatsApp მყიდველთან
-- მოთხოვნები: პასუხი (ჩანს მყიდველის ანგარიშში), „შეთავაზების შექმნა“ ერთი დაჭერით
-- შეთავაზებები: ლინკის შექმნა, WhatsApp-ით გაგზავნა, გაუქმება/განახლება
-- პროდუქტები: ფასი, ძველი ფასი, **თვითღირებულება** (მყიდველი ვერ ხედავს), მარაგი, აღწერა, მახასიათებლები, სურათები, გარანტია, ჩვენება/დამალვა
-- ფასები და იმპორტი: **ფასნამატი** technoshop-ის ფასზე (% + ₾, დამრგვალება …9-ზე), **იმპორტი Excel/FINA-დან** CSV-ით
-- პრომო-კოდები, შეფასებების მოდერაცია, მიწოდების პარამეტრები, Telegram შეტყობინებები
-- გაყიდვები: თვის შემოსავალი, გადახდილი, მოგება, მარჟა, CSV ექსპორტი
+საჭიროა [Node.js](https://nodejs.org) (ვერსია — `.nvmrc`).
 
-**უსაფრთხოება:** ფასს და ჯამს ბაზა თვითონ ითვლის — მყიდველი ბრაუზერში ფასს ვერ შეცვლის. მყიდველი ხედავს მხოლოდ საკუთარ შეკვეთებს. ადმინის უფლებას თავად ვერავინ მიიცემს.
-
----
-
-## გაშვება — ნაბიჯ-ნაბიჯ
-
-### 1. Supabase პროექტი (უფასო)
-1. დარეგისტრირდი [supabase.com](https://supabase.com)-ზე → **New project**. რეგიონად აირჩიე **Frankfurt (eu-central-1)** — საქართველოსთან ყველაზე ახლოს.
-2. **Database → Extensions** → ჩართე **pg_net** (Telegram შეტყობინებებისთვის).
-3. მარცხენა მენიუ → **SQL Editor** → **New query** → ჩასვი `supabase/schema.sql`-ის შიგთავსი → **Run**. (განმეორებით გაშვება უსაფრთხოა — განახლებისას უბრალოდ თავიდან გაუშვი.)
-4. ახალი query → ჩასვი `supabase/seed.sql` → **Run** (63 პროდუქტი).
-
-### 2. ავტორიზაციის პარამეტრები
-**Authentication → URL Configuration**
-- **Site URL:** შენი საიტის მისამართი (მაგ. `https://kera.ge`; ტესტისას `http://localhost:5173`)
-- **Redirect URLs:** დაამატე `https://kera.ge/**` და `http://localhost:5173/**`
-
-**Authentication → Providers → Email** — თუ გინდა, რომ რეგისტრაციისას ელ. ფოსტის დადასტურება არ მოითხოვოს, გამორთე *Confirm email*.
-
-> Supabase-ის უფასო ელ. ფოსტის სერვისს საათში რამდენიმე წერილის ლიმიტი აქვს. ნამდვილი მაღაზიისთვის **Project Settings → Authentication → SMTP** -ში ჩართე საკუთარი SMTP (მაგ. Resend, Brevo — აქვთ უფასო გეგმა).
-
-### 3. გასაღებები
-**Project Settings → API** → დააკოპირე **Project URL** და **anon public** გასაღები.
-პროექტის საქაღალდეში შექმენი ფაილი `.env`:
 ```
-VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+npm install
+copy .env.example .env.local
+npm run dev
 ```
-(anon გასაღები საჯაროა და ბრაუზერში ჩანს — ეს ნორმალურია. **service_role** გასაღები არასდროს ჩასვა საიტში.)
 
-### 4. მაღაზიის მონაცემები
-გახსენი `src/config.js` და ჩაწერე: მისამართი, კომპანია, ს/კ, ბანკი, **IBAN** (ტელეფონი 598 07 96 96 და kera@kera.ge უკვე ჩაწერილია). იქვეა:
-- `BANKS` — განვადების ღილაკების ლინკები (ბანკთან პარტნიორობის შემდეგ ჩაწერე ბანკის მოცემული ბმული)
-- `SOCIAL` — Facebook / Instagram / TikTok ბმულები
-- `ANALYTICS` — Google Analytics (`G-...`) და Meta Pixel ID
-- `INSTALLMENT` — განვადების კალკულატორი პროდუქტის გვერდზე (`enabled: true` და ბანკის თვიური %)
-- `SITE_URL` — საიტის მისამართი (Google-ის sitemap-ისთვის)
+გახსენი `http://localhost:3000`.
 
-> ⚠️ წესების, დაბრუნებისა და კონფიდენციალურობის ტექსტები (`src/views/pages.js`) ნიმუშია — გამოქვეყნებამდე გადაახედე იურისტს.
+### ლოკალური ბაზა (Supabase)
 
-### 5. ლოკალურად ნახვა
-საჭიროა [Node.js](https://nodejs.org) 18+.
+საჭიროა [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
 ```
+npx supabase start
+npx supabase db reset
+```
+
+- `supabase start` აჩვენებს **API URL**-ს და **anon key**-ს — ჩაწერე `.env.local`-ში.
+- `supabase db reset` თავიდან ქმნის ბაზას: უშვებს ყველა მიგრაციას (`supabase/migrations`) და შემდეგ `supabase/seed.sql`-ს (63 პროდუქტი).
+- TypeScript ტიპების განახლება სქემის ცვლილების შემდეგ: `npm run db:types`.
+- ბაზის ტესტები (RLS, ფასების სერვერზე დათვლა): `npx supabase test db` — ტესტები დევს `supabase/tests`-ში.
+- ლოკალური პორტები 4432x-ია (API `44321`, ბაზა `44322`, Studio `44323`), არა Supabase-ის ნაგულისხმევი 5432x: Windows-ზე Hyper-V ხშირად არეზერვებს 5432x დიაპაზონს და კონტეინერი ვერ ეშვება.
+
+## ბრძანებები
+
+| ბრძანება            | რას აკეთებს                                           |
+| ------------------- | ----------------------------------------------------- |
+| `npm run dev`       | დეველოპმენტის სერვერი                                 |
+| `npm run build`     | production ბილდი                                      |
+| `npm run lint`      | ESLint                                                |
+| `npm run typecheck` | TypeScript-ის შემოწმება                               |
+| `npm run test`      | unit ტესტები (Vitest)                                 |
+| `npm run test:e2e`  | e2e ტესტები (Playwright; დესკტოპი + 390px მობილური)   |
+| `npm run format`    | Prettier                                              |
+| `npm run db:types`  | `src/lib/supabase/database.types.ts` ლოკალური ბაზიდან |
+
+Playwright-ის პირველი გაშვების წინ: `npx playwright install chromium`.
+
+## სამუშაო წესები
+
+- ყოველი ფუნქცია — ცალკე ბრენჩი; `main`-ზე პირდაპირ არ ვწერთ.
+- ბაზის ცვლილება — მხოლოდ ახალი მიგრაციით: `npx supabase migration new <სახელი>`. არსებულ მიგრაციას არ ვცვლით.
+- merge-მდე: `lint`, `typecheck`, `test` გადის; მობილური ვერსია (390px) მოწმდება.
+- `service_role` გასაღები და სხვა საიდუმლოები არასდროს — ფრონტენდში ან რეპოზიტორიაში. `.env.local` git-ში არ ხვდება.
+
+## სტრუქტურა
+
+```
+src/app/                 გვერდები (App Router)
+src/lib/                 საერთო კოდი (მაღაზიის მონაცემები, Supabase კლიენტები)
+e2e/                     Playwright ტესტები
+supabase/migrations/     ბაზის სქემა, RLS, ფუნქციები
+supabase/seed.sql        საწყისი პროდუქტები
+supabase/functions/      Edge Functions (ელ. წერილი სტატუსის ცვლილებაზე)
+.github/workflows/       CI
+legacy/                  ძველი v2 კოდი (vanilla JS + Vite) — ფუნქციების სპეციფიკაცია
+```
+
+## ძველი ვერსია (legacy)
+
+`legacy/`-ში დევს მომუშავე v2 მაღაზია; მისი ინსტრუქცია — [legacy/README.md](legacy/README.md). გაშვება:
+
+```
+cd legacy
 npm install
 npm run dev
 ```
-გახსენი `http://localhost:5173`.
 
-### 6. ადმინად გახდომა
-1. საიტზე დარეგისტრირდი შენი ელ. ფოსტით.
-2. Supabase → SQL Editor → გაუშვი (შენი ელ. ფოსტით):
-```sql
-update public.profiles set is_admin = true
-where id = (select id from auth.users where email = 'შენი@მეილი.ge');
-```
-3. გამოდი და ხელახლა შედი — ზემოთ გამოჩნდება „მართვა“.
-
-### 7. ინტერნეტში განთავსება (უფასო)
-**Vercel:**
-1. ატვირთე პროექტი GitHub-ზე (`.env` არ ატვირთო — `.gitignore`-შია).
-2. [vercel.com](https://vercel.com) → **Add New → Project** → აირჩიე რეპოზიტორია.
-3. **Environment Variables** → დაამატე `VITE_SUPABASE_URL` და `VITE_SUPABASE_ANON_KEY` → **Deploy**.
-4. **Settings → Domains** → დაამატე შენი დომენი (მაგ. `kera.ge`) და DNS-ში ჩაწერე Vercel-ის მითითებული ჩანაწერები.
-5. Supabase-ში (ნაბიჯი 2) Site URL შეცვალე ამ დომენით.
-
-Netlify-ზეც იგივენაირად მუშაობს (Build command: `npm run build`, Publish directory: `dist`).
-
-საიტი იყენებს ნორმალურ მისამართებს (`/p/...`, `/page/delivery`) — `vercel.json` და `public/_redirects` უკვე შეიცავს საჭირო წესს. ბილდისას ავტომატურად იქმნება `sitemap.xml` და `robots.txt`; შემდეგ [Google Search Console](https://search.google.com/search-console)-ში დაამატე საიტი და მიუთითე `https://kera.ge/sitemap.xml`.
-
-### 8. Telegram შეტყობინებები (ახალი შეკვეთა / მოთხოვნა)
-1. Telegram-ში მოძებნე **@BotFather** → `/newbot` → მიიღებ ტოკენს (მაგ. `123456:ABC...`).
-2. შენს ბოტს მისწერე ნებისმიერი ტექსტი, მერე გახსენი `https://api.telegram.org/bot<ტოკენი>/getUpdates` — იპოვე `"chat":{"id":123456789` — ეს არის Chat ID.
-3. Supabase → SQL Editor:
-```sql
-insert into public.app_secrets (key, value) values ('telegram_bot_token', '123456:ABC...')
-on conflict (key) do update set value = excluded.value;
-```
-4. საიტზე: მართვა → პარამეტრები → ჩაწერე Chat ID → შენახვა.
-
-### 9. ელ. წერილი მყიდველს სტატუსის შეცვლისას (არასავალდებულო)
-1. დარეგისტრირდი [resend.com](https://resend.com)-ზე, დაადასტურე დომენი `kera.ge`, აიღე API key.
-2. დააყენე [Supabase CLI](https://supabase.com/docs/guides/cli) და გაუშვი:
-```
-supabase functions deploy order-status-email --no-verify-jwt
-supabase secrets set RESEND_API_KEY=re_... FROM_EMAIL="კერა <orders@kera.ge>" WEBHOOK_SECRET=რაიმე-გრძელი-ტექსტი SITE_URL=https://kera.ge
-```
-3. Supabase → **Database → Webhooks → Create**: ცხრილი `orders`, მოვლენები **Insert** და **Update**, ტიპი *Supabase Edge Functions* → `order-status-email`, HTTP Header: `x-webhook-secret` = იგივე ტექსტი.
-
-წერილი მიდის, თუ მყიდველმა ელ. ფოსტა მიუთითა: შეკვეთის მიღებისას და ყოველ სტატუსის ცვლილებაზე.
-
-### დემო ვერსია
-`npm run build:demo` ქმნის `dist-demo/index.html` — ერთ ფაილს, რომელიც მუშაობს ბაზის გარეშე (მონაცემები ბრაუზერში). მხოლოდ საჩვენებლად.
-
----
-
-## შემდეგი ნაბიჯები (როცა დაგჭირდება)
-- **ბანკის განვადების ავტომატური ინტეგრაცია** — ბანკთან პარტნიორობის შემდეგ (მაგ. თიბისის Online Installments API) ემატება Supabase Edge Function, რომელიც კალათას პირდაპირ ბანკს გადასცემს.
-- **შესვლა SMS კოდით** — Supabase Phone Auth + SMS პროვაიდერი.
-- **პროდუქტების ფოტოები** — ახლა ბმულით მოდის technoshop.ge-დან; მათი გამოყენებისთვის ნებართვა გჭირდება, ან ატვირთე საკუთარი Supabase Storage-ში.
-
-## ფაილები
-```
-index.html              გვერდის ჩარჩო
-src/config.js           მაღაზიის მონაცემები, ბანკები, სტატუსები
-src/main.js             კატალოგი, კალათა, შეკვეთა, მიწოდება, პრომო, მოთხოვნები, მარშრუტები
-src/nav.js              მისამართები (/p/..., /page/...) და SEO მეტა-ტეგები
-src/views/product.js    პროდუქტის გვერდი, შეფასებები
-src/views/pages.js      წესები, მიწოდება, დაბრუნება...; სასურველები; შედარება
-src/views/auth.js       რეგისტრაცია, შესვლა, პაროლის აღდგენა
-src/views/account.js    ჩემი ანგარიში, შეკვეთის გვერდი, სტატუსის ნახვა
-src/views/offer.js      ერთჯერადი შეთავაზების გვერდი
-src/views/admin.js      მართვის პანელი
-src/invoice.js          ინვოისის შექმნა
-supabase/schema.sql     ბაზის სტრუქტურა, უსაფრთხოების წესები, ფუნქციები
-supabase/seed.sql       საწყისი პროდუქტები
-supabase/functions/     ელ. წერილის ფუნქცია (Resend)
-scripts/sitemap.mjs     sitemap.xml და robots.txt
-src/demo.js             დემო რეჟიმი (ბაზის იმიტაცია)
-```
+`legacy/supabase/schema.sql` ძველი, ხელით გასაშვები სქემაა. ახალი ბაზისთვის გამოიყენება მხოლოდ `supabase/migrations`.

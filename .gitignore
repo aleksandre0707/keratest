@@ -1,5 +1,34 @@
+# dependencies
 node_modules
-dist
+
+# next.js
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# env — real values never go into the repository
 .env
-.env.local
+.env.*
+!.env.example
+
+# tests
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# supabase local
+supabase/.branches
+supabase/.temp
+
+# legacy v2 build output
+dist
 dist-demo
+
+# misc
+.vercel
+.DS_Store
+Thumbs.db
+npm-debug.log*

@@ -1,0 +1,13 @@
+legacy
+.next
+node_modules
+package-lock.json
+playwright-report
+test-results
+coverage
+supabase/.temp
+supabase/.branches
+src/lib/supabase/database.types.ts
+AGENTS.md
+CLAUDE.md
+supabase/functions
