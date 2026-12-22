@@ -136,7 +136,8 @@ async function OrderBody({ params, searchParams }: Props) {
     readOrderAccess(),
     getSessionUser(),
   ]);
-  const justPlaced = query.placed === "1";
+  // "1": placed from the cart, which is then emptied. "offer": placed from a personal offer.
+  const justPlaced = query.placed === "1" || query.placed === "offer";
 
   // A signed-in customer sees their own orders; a guest needs the number + phone cookie.
   let order: OrderView | null = null;
@@ -163,7 +164,7 @@ async function OrderBody({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      {justPlaced && <ClearCartAfterOrder number={order.number} />}
+      {query.placed === "1" && <ClearCartAfterOrder number={order.number} />}
       {mine && !justPlaced && (
         <Link
           href="/account"

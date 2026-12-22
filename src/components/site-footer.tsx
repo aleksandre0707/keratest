@@ -61,6 +61,11 @@ export function SiteFooter() {
                 შეკვეთის სტატუსი
               </Link>
             </li>
+            <li>
+              <Link href="/request" className="text-muted transition-colors hover:text-brand">
+                ფასის მოთხოვნა · მოგვიძიეთ
+              </Link>
+            </li>
             {INFO_PAGES.map((page) => (
               <li key={page.slug}>
                 <Link

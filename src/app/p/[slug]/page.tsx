@@ -345,6 +345,16 @@ async function ProductBody({ params }: { params: Props["params"] }) {
                 {STORE.phone}
               </a>
             </div>
+            <p className="mt-3 text-sm text-muted">
+              {soldOut ? "გჭირდებათ ეს მოდელი? " : "გჭირდებათ რამდენიმე ცალი ან საბითუმო ფასი? "}
+              <Link
+                href={`/request?p=${product.id}`}
+                data-testid="request-price"
+                className="font-semibold text-brand hover:underline"
+              >
+                {soldOut ? "მოითხოვეთ მოძიება" : "საბითუმო ფასის მოთხოვნა"}
+              </Link>
+            </p>
           </div>
 
           <ul className="mt-6 divide-y divide-line border-y border-line">
