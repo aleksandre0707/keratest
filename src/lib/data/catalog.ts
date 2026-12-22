@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { CatalogProduct } from "@/lib/catalog";
+import type { ProductDetail, Review } from "@/lib/product";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // Only what a product card shows. Supplier prices and costs live in admin-only tables.
@@ -53,4 +54,42 @@ export async function getDeliverySettings(): Promise<DeliverySettings> {
     feeTbilisi: data.fee_tbilisi,
     feeRegions: data.fee_regions,
   };
+}
+
+// Everything the product page shows. Supplier prices and costs are not columns
+// of this table; keep this an explicit list so a future admin-only column can
+// never leak through a wildcard.
+const DETAIL_COLUMNS = `${CARD_COLUMNS}, description, warranty, specs, images`;
+
+/** One active product by id, or null when it does not exist or is hidden. */
+export async function getProduct(id: number): Promise<ProductDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products", `product-${id}`);
+
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(DETAIL_COLUMNS)
+    .eq("id", id)
+    .eq("active", true)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load product ${id}: ${error.message}`);
+  return data;
+}
+
+/** Approved reviews, newest first. RLS hides unapproved ones from anonymous readers. */
+export async function getApprovedReviews(productId: number): Promise<Review[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("reviews", `reviews-${productId}`);
+
+  const { data, error } = await createPublicClient()
+    .from("reviews")
+    .select("id, author, rating, body, created_at")
+    .eq("product_id", productId)
+    .eq("approved", true)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(`Failed to load reviews for ${productId}: ${error.message}`);
+  return data;
 }
