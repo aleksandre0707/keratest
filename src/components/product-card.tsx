@@ -1,6 +1,8 @@
+import Link from "next/link";
 import {
   discountPercent,
   productName,
+  productPath,
   stockInfo,
   type CatalogProduct,
   type StockTone,
@@ -26,13 +28,15 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       data-testid="product-card"
       data-price={product.price}
       data-stock={product.stock_status}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-200 hover:shadow-card"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-200 focus-within:shadow-card hover:shadow-card"
     >
       <div className="relative aspect-square bg-surface">
         <ApplianceIcon name={product.icon} className="absolute inset-0 m-auto size-1/3 text-line" />
-        <div className={soldOut ? "opacity-50 grayscale" : undefined}>
+        <div className={`absolute inset-0 ${soldOut ? "grayscale" : ""}`}>
           <ProductImage src={product.image_url} alt={name} />
         </div>
+        {/* Washes out a sold-out product without letting the placeholder show through. */}
+        {soldOut && <span className="absolute inset-0 bg-white/50" />}
         {discount > 0 && (
           <span className="absolute top-2.5 left-2.5 rounded-lg bg-accent px-2 py-1 text-xs font-bold text-white tabular-nums">
             −{discount}%
@@ -46,7 +50,14 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           <span className="truncate text-faint">{product.sub}</span>
         </p>
         <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
-          {product.model}
+          {/* The link stretches over the whole card, so the card is one click target. */}
+          <Link
+            href={productPath(product)}
+            className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
+          >
+            <span className="sr-only">{product.brand} </span>
+            {product.model}
+          </Link>
         </h3>
         {product.note && <p className="line-clamp-1 text-[13px] text-muted">{product.note}</p>}
 
