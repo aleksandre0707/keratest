@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand: monogram blue and accent orange (see CLAUDE.md). */
+  --color-brand: #1d4fd6;
+  --color-brand-dark: #173fb0;
+  --color-brand-soft: #eef3ff;
+  --color-accent: #f2542d;
+  --color-ink: #0f172a;
+  --color-muted: #5b6577;
+  --color-line: #e3e8f0;
+  --color-surface: #f6f8fc;
+  --font-sans: var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
