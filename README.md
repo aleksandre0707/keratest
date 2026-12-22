@@ -35,16 +35,16 @@ npx supabase db reset
 
 ## ბრძანებები
 
-| ბრძანება            | რას აკეთებს                                           |
-| ------------------- | ----------------------------------------------------- |
-| `npm run dev`       | დეველოპმენტის სერვერი                                 |
-| `npm run build`     | production ბილდი                                      |
-| `npm run lint`      | ESLint                                                |
-| `npm run typecheck` | TypeScript-ის შემოწმება                               |
-| `npm run test`      | unit ტესტები (Vitest)                                 |
-| `npm run test:e2e`  | e2e ტესტები (Playwright; დესკტოპი + 390px მობილური)   |
-| `npm run format`    | Prettier                                              |
-| `npm run db:types`  | `src/lib/supabase/database.types.ts` ლოკალური ბაზიდან |
+| ბრძანება            | რას აკეთებს                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`       | დეველოპმენტის სერვერი                                                                    |
+| `npm run build`     | production ბილდი                                                                         |
+| `npm run lint`      | ESLint                                                                                   |
+| `npm run typecheck` | TypeScript-ის შემოწმება                                                                  |
+| `npm run test`      | unit ტესტები (Vitest)                                                                    |
+| `npm run test:e2e`  | e2e ტესტები (Playwright; დესკტოპი + 390px მობილური); საჭიროა გაშვებული ლოკალური Supabase |
+| `npm run format`    | Prettier                                                                                 |
+| `npm run db:types`  | `src/lib/supabase/database.types.ts` ლოკალური ბაზიდან                                    |
 
 Playwright-ის პირველი გაშვების წინ: `npx playwright install chromium`.
 

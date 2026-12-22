@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Georgian } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SITE_URL, STORE } from "@/lib/store";
 import "./globals.css";
 
@@ -16,7 +19,7 @@ export const metadata: Metadata = {
     template: `%s — ${STORE.name}`,
   },
   description:
-    "კერა — საოჯახო ტექნიკის ონლაინ მაღაზია: მაცივრები, სარეცხი მანქანები, ჩასაშენებელი ტექნიკა, კონდიციონერები. მიწოდება მთელ საქართველოში.",
+    "კერა — საოჯახო ტექნიკის ონლაინ მაღაზია: მაცივრები, სარეცხი მანქანები, ჩასაშენებელი ტექნიკა, კონდიციონერები. მიწოდება მთელ საქართველოში, განვადება.",
 };
 
 export const viewport: Viewport = {
@@ -26,7 +29,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ka" className={`${georgian.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          მთავარ შინაარსზე გადასვლა
+        </a>
+        <SiteHeader />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter />
+        <WhatsAppButton />
+      </body>
     </html>
   );
 }
