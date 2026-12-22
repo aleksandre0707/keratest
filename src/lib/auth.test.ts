@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import {
+  authErrorMessage,
+  isEmail,
+  loginPath,
+  MIN_PASSWORD,
+  readProfile,
+  readReview,
+  safeNext,
+  validateLogin,
+  validateNewPassword,
+  validateProfile,
+  validateRegistration,
+  validateReview,
+} from "./auth";
+
+describe("safeNext", () => {
+  it("keeps paths inside the site", () => {
+    expect(safeNext("/checkout")).toBe("/checkout");
+    expect(safeNext("/p/4-beko?x=1#reviews")).toBe("/p/4-beko?x=1#reviews");
+  });
+
+  it("refuses anything that could leave the site", () => {
+    for (const bad of [
+      "https://evil.example",
+      "//evil.example",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      "evil",
+      "/a\nb",
+      "",
+      null,
+      undefined,
+      42,
+    ]) {
+      expect(safeNext(bad)).toBe("/account");
+    }
+    expect(safeNext("//x", "/")).toBe("/");
+  });
+});
+
+describe("loginPath", () => {
+  it("carries the return path only when it is not the default", () => {
+    expect(loginPath()).toBe("/login");
+    expect(loginPath("/account")).toBe("/login");
+    expect(loginPath("/p/4-beko#reviews")).toBe("/login?next=%2Fp%2F4-beko%23reviews");
+  });
+});
+
+describe("validation", () => {
+  it("recognises e-mail addresses", () => {
+    expect(isEmail("a@b.ge")).toBe(true);
+    expect(isEmail("a@b")).toBe(false);
+    expect(isEmail("a b@c.ge")).toBe(false);
+    expect(isEmail("")).toBe(false);
+  });
+
+  it("login needs an e-mail and a password", () => {
+    expect(validateLogin("a@b.ge", "x")).toEqual({});
+    expect(Object.keys(validateLogin("", ""))).toEqual(["email", "password"]);
+  });
+
+  it("registration checks every field", () => {
+    const good = {
+      name: "ნინო ბერიძე",
+      phone: "555 12 34 56",
+      email: "n@b.ge",
+      password: "x".repeat(MIN_PASSWORD),
+    };
+    expect(validateRegistration(good)).toEqual({});
+    expect(
+      Object.keys(validateRegistration({ name: "ნ", phone: "12", email: "n@", password: "short" })),
+    ).toEqual(["name", "phone", "email", "password"]);
+  });
+
+  it("limits password length on both ends", () => {
+    expect(validateNewPassword("x".repeat(MIN_PASSWORD - 1)).password).toBeTruthy();
+    expect(validateNewPassword("x".repeat(MIN_PASSWORD))).toEqual({});
+    expect(validateNewPassword("x".repeat(73)).password).toBeTruthy();
+  });
+});
+
+describe("authErrorMessage", () => {
+  it("never leaks raw provider text", () => {
+    expect(authErrorMessage({ code: "invalid_credentials" })).toContain("არასწორია");
+    expect(authErrorMessage({ code: "user_already_exists" })).toContain("უკვე არსებობს");
+    expect(authErrorMessage({ status: 429 })).toContain("ბევრი მცდელობა");
+    expect(authErrorMessage({ code: "something_new" })).toBe("ვერ მოხერხდა. სცადეთ თავიდან.");
+  });
+});
+
+describe("profile", () => {
+  it("trims, cuts to length and ignores non-text values", () => {
+    const profile = readProfile((field) =>
+      field === "full_name"
+        ? "  ნინო  "
+        : field === "city"
+          ? "x".repeat(500)
+          : field === "phone"
+            ? 5
+            : undefined,
+    );
+    expect(profile.full_name).toBe("ნინო");
+    expect(profile.city).toHaveLength(60);
+    expect(profile.phone).toBe("");
+    expect(profile).not.toHaveProperty("is_admin");
+  });
+
+  it("requires a name and accepts an empty or a valid phone", () => {
+    const base = readProfile(() => "");
+    expect(validateProfile({ ...base, full_name: "ნინო ბერიძე" })).toEqual({});
+    expect(validateProfile(base).full_name).toBeTruthy();
+    expect(validateProfile({ ...base, full_name: "ნინო", phone: "123" }).phone).toBeTruthy();
+    expect(validateProfile({ ...base, full_name: "ნინო", phone: "555123456" })).toEqual({});
+  });
+});
+
+describe("reviews", () => {
+  it("needs a whole rating from 1 to 5", () => {
+    expect(validateReview(readReview("5", " კარგია "))).toBeNull();
+    expect(readReview("5", " კარგია ").body).toBe("კარგია");
+    for (const bad of ["0", "6", "4.5", "", undefined, "abc"]) {
+      expect(validateReview(readReview(bad, ""))).toBeTruthy();
+    }
+  });
+
+  it("cuts very long text", () => {
+    expect(readReview(3, "x".repeat(5000)).body).toHaveLength(2000);
+  });
+});

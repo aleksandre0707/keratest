@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "./database.types";
 import { supabaseEnv } from "./env";
 
@@ -8,6 +9,9 @@ import { supabaseEnv } from "./env";
  * Runs as the signed-in user (anon key + session cookies), so RLS applies.
  */
 export async function createClient() {
+  // Session work belongs to a real request: the auth client reads the clock
+  // (token expiry), which Next refuses while prerendering or prefetching a page.
+  await connection();
   const cookieStore = await cookies();
   const { url, anonKey } = supabaseEnv();
 
@@ -22,8 +26,8 @@ export async function createClient() {
             cookieStore.set(name, value, options);
           }
         } catch {
-          // Server Components cannot write cookies; the session is refreshed
-          // elsewhere (to be added with auth in stage 2).
+          // Server Components cannot write cookies; src/proxy.ts refreshes the
+          // session before they render.
         }
       },
     },
