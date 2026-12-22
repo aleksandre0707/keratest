@@ -6,14 +6,88 @@
   --color-brand-dark: #173fb0;
   --color-brand-soft: #eef3ff;
   --color-accent: #f2542d;
+  --color-accent-soft: #fff1ec;
   --color-ink: #0f172a;
   --color-muted: #5b6577;
+  --color-faint: #8a93a3;
   --color-line: #e3e8f0;
   --color-surface: #f6f8fc;
+  --color-ok: #0f7a4d;
+  --color-ok-soft: #e7f6ee;
+  --color-wait: #9a5b00;
+  --color-wait-soft: #fff4dc;
+  --color-whatsapp: #1fa855;
   --font-sans: var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.18);
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-ink);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* One consistent, clearly visible keyboard focus ring everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Page gutter shared by header, main and footer. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Horizontal scrollers (category bar, chips) without a visible scrollbar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

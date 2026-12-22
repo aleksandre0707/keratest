@@ -1,0 +1,55 @@
+"use client";
+
+import Form from "next/form";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, type RefObject } from "react";
+import { SearchIcon } from "./icons";
+
+/**
+ * Keeps the field in step with `?q=` after navigation. It renders nothing and
+ * sits in its own Suspense boundary, so the input itself is part of the static
+ * shell and is never swapped out — text typed before hydration is preserved.
+ */
+function SyncFromUrl({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> }) {
+  const q = useSearchParams().get("q") ?? "";
+  const previous = useRef<string | null>(null);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    const first = previous.current === null;
+    previous.current = q;
+    // On first load without a query, leave whatever the visitor already typed.
+    if (!input || (first && q === "")) return;
+    input.value = q;
+  }, [q, inputRef]);
+
+  return null;
+}
+
+/** Header search: a plain GET form to /search, enhanced with client navigation. */
+export function SearchBox() {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <Form action="/search" role="search" className="relative w-full">
+      <label htmlFor="site-search" className="sr-only">
+        ძებნა
+      </label>
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-faint" />
+      <input
+        ref={inputRef}
+        id="site-search"
+        name="q"
+        type="search"
+        placeholder="მოძებნე: მაცივარი, Beko, WSRE…"
+        autoComplete="off"
+        enterKeyHint="search"
+        maxLength={80}
+        className="h-11 w-full rounded-xl border border-line bg-surface pr-4 pl-10 text-[15px] transition-colors outline-none placeholder:text-faint hover:border-faint/60 focus:border-brand focus:bg-white"
+      />
+      <Suspense fallback={null}>
+        <SyncFromUrl inputRef={inputRef} />
+      </Suspense>
+    </Form>
+  );
+}

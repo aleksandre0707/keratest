@@ -16,11 +16,33 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kera.ge";
 export const CATEGORY_IDS = ["big", "bi", "home", "clim"] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export const CATEGORIES: readonly { id: CategoryId; name: string }[] = [
-  { id: "big", name: "მსხვილი ტექნიკა" },
-  { id: "bi", name: "ჩასაშენებელი" },
-  { id: "home", name: "სამზარეულო და სახლი" },
-  { id: "clim", name: "გათბობა / გაგრილება" },
+export const CATEGORIES: readonly {
+  id: CategoryId;
+  name: string;
+  /** Key into the appliance icon set. */
+  icon: string;
+  /** Short line for category tiles and meta descriptions. */
+  blurb: string;
+}[] = [
+  {
+    id: "big",
+    name: "მსხვილი ტექნიკა",
+    icon: "fridge",
+    blurb: "მაცივრები, სარეცხი მანქანები, გაზქურები",
+  },
+  { id: "bi", name: "ჩასაშენებელი", icon: "hob", blurb: "ზედა პანელები, ღუმელები, გამწოვები" },
+  {
+    id: "home",
+    name: "სამზარეულო და სახლი",
+    icon: "micro",
+    blurb: "მიკროტალღური, მტვერსასრუტი, წვრილი ტექნიკა",
+  },
+  {
+    id: "clim",
+    name: "გათბობა / გაგრილება",
+    icon: "heat",
+    blurb: "გამათბობლები და კონდიციონერები",
+  },
 ];
 
 export function whatsappUrl(text?: string): string {
