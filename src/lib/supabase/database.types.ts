@@ -137,16 +137,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"products": {
+                },"product_supplier_prices": {
                   Row: {
-                    "active": boolean,"brand": string,"category": string,"created_at": string,"description": string,"icon": string,"id": number,"image_url": string,"images": NonNullable<Json>,"lead_days": number | null,"model": string,"note": string,"old_price": number | null,"price": number,"slug": string,"sort": number,"specs": NonNullable<Json>,"stock_status": string,"sub": string,"supplier_price": number | null,"warranty": string
+                    "product_id": number,"supplier_price": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"brand": string,"category": string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model": string,"note"?: string,"old_price"?: number | null,"price": number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub": string,"supplier_price"?: number | null,"warranty"?: string
+                    "product_id": number,"supplier_price": number,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"brand"?: string,"category"?: string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model"?: string,"note"?: string,"old_price"?: number | null,"price"?: number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub"?: string,"supplier_price"?: number | null,"warranty"?: string
+                    "product_id"?: number,"supplier_price"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_supplier_prices_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "active": boolean,"brand": string,"category": string,"created_at": string,"description": string,"icon": string,"id": number,"image_url": string,"images": NonNullable<Json>,"lead_days": number | null,"model": string,"note": string,"old_price": number | null,"price": number,"slug": string,"sort": number,"specs": NonNullable<Json>,"stock_status": string,"sub": string,"warranty": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"brand": string,"category": string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model": string,"note"?: string,"old_price"?: number | null,"price": number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub": string,"warranty"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"brand"?: string,"category"?: string,"created_at"?: string,"description"?: string,"icon"?: string,"id"?: number,"image_url"?: string,"images"?: NonNullable<Json>,"lead_days"?: number | null,"model"?: string,"note"?: string,"old_price"?: number | null,"price"?: number,"slug"?: string,"sort"?: number,"specs"?: NonNullable<Json>,"stock_status"?: string,"sub"?: string,"warranty"?: string
                   }
                   Relationships: [
                     

@@ -63,6 +63,7 @@ insert into public.products (category, sub, brand, model, note, price, old_price
 ('clim','კონდიციონერი','Beko','BRFPA 090/091','',799,1199,'https://technoshop.ge/images/thumbnails/270/270/detailed/18/beko090.png','ac',60),
 ('clim','კონდიციონერი','Beko','BEVPEK 120/121','ინვერტორი',1049,1699,'https://technoshop.ge/images/thumbnails/270/270/detailed/22/beko091_lqmn-4p__1__xdfm-xs.png','ac',61),
 ('clim','კონდიციონერი','Beko','BEHPEK 120/121','ინვერტორი · Wi-Fi',1099,1799,'https://technoshop.ge/images/thumbnails/270/270/detailed/22/BEKO_INVERTER_CLOSED__1__brtf-hx_9eur-kp.png','ac',62);
-update public.products set supplier_price = price where supplier_price is null;
+insert into public.product_supplier_prices (product_id, supplier_price)
+select id, price from public.products on conflict (product_id) do nothing;
 update public.products set slug = lower(regexp_replace(brand || '-' || model, '[^A-Za-z0-9]+', '-', 'g')) where slug = '';
 update public.products set warranty = case when brand in ('Beko','Indesit') then '2 წელი' else '1 წელი' end where warranty = '';
