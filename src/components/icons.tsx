@@ -129,3 +129,12 @@ export function TrashIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function UserIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20.5c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5" />
+    </Base>
+  );
+}

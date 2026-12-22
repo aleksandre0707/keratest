@@ -91,7 +91,22 @@ function Step({ title, children }: { title: string; children: React.ReactNode })
 
 type Promo = { code: string; discount: number; itemsKey: string };
 
-export function CheckoutForm() {
+/** Profile values win only where they are filled in, so the Tbilisi default survives an empty city. */
+function startingCustomer(initial?: Partial<Customer>): Customer {
+  const customer = { ...EMPTY_CUSTOMER };
+  for (const [field, value] of Object.entries(initial ?? {})) {
+    if (value) customer[field as keyof Customer] = value;
+  }
+  return customer;
+}
+
+export function CheckoutForm({
+  initial,
+  signedIn = false,
+}: {
+  initial?: Partial<Customer>;
+  signedIn?: boolean;
+}) {
   const hydrated = useHydrated();
   const cart = useCart();
   const view = useCartView(cart);
@@ -100,7 +115,7 @@ export function CheckoutForm() {
   const items = toOrderItems(lines);
   const itemsKey = JSON.stringify(items);
 
-  const [customer, setCustomer] = useState(EMPTY_CUSTOMER);
+  const [customer, setCustomer] = useState(() => startingCustomer(initial));
   const [payment, setPayment] = useState(TRANSFER);
   const [agreed, setAgreed] = useState(false);
   const [localErrors, setLocalErrors] = useState<FieldErrors | null>(null);
@@ -197,6 +212,18 @@ export function CheckoutForm() {
       <input type="hidden" name="promo" value={appliedPromo?.code ?? ""} />
 
       <div className="space-y-4 sm:space-y-5">
+        {!signedIn && (
+          <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">
+            გაქვთ ანგარიში?{" "}
+            <Link
+              href="/login?next=%2Fcheckout"
+              className="font-semibold text-brand hover:underline"
+            >
+              შედით
+            </Link>{" "}
+            — მონაცემები ავტომატურად შეივსება და შეკვეთა ისტორიაში შეინახება.
+          </p>
+        )}
         <Step title="საკონტაქტო მონაცემები">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="სახელი და გვარი" error={errors.name}>

@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { ProductGrid } from "@/components/product-card";
+import { ReviewBox } from "@/components/review-box";
 import { ProductGallery } from "@/components/product-gallery";
 import { Stars } from "@/components/stars";
 import {
@@ -417,6 +418,11 @@ async function ProductBody({ params }: { params: Props["params"] }) {
           }
         >
           <ReviewList reviews={reviews} />
+          <div className="mt-5 border-t border-line pt-5">
+            <Suspense fallback={<div className="h-6" />}>
+              <ReviewBox productId={product.id} path={productPath(product)} />
+            </Suspense>
+          </div>
         </Section>
       </div>
 

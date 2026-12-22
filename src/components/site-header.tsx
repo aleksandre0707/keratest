@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { formatGel } from "@/lib/format";
@@ -5,7 +6,7 @@ import { getDeliverySettings } from "@/lib/data/catalog";
 import { STORE, telUrl } from "@/lib/store";
 import { CartButton } from "./cart/cart-button";
 import { CategoryNav } from "./category-nav";
-import { PhoneIcon, TruckIcon } from "./icons";
+import { PhoneIcon, TruckIcon, UserIcon } from "./icons";
 import { Logo } from "./logo";
 import { SearchBox } from "./search-box";
 
@@ -49,11 +50,20 @@ export function SiteHeader() {
           <a
             href={telUrl()}
             aria-label={`დაგვირეკეთ: ${STORE.phone}`}
-            className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap text-ink transition-colors hover:bg-surface lg:w-auto lg:px-3"
+            className="hidden size-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap text-ink transition-colors hover:bg-surface sm:flex lg:w-auto lg:px-3"
           >
             <PhoneIcon className="size-5 text-brand" />
             <span className="hidden lg:inline">{STORE.phone}</span>
           </a>
+          {/* Signed-out visitors are sent on to the sign-in page by the proxy. */}
+          <Link
+            href="/account"
+            prefetch={false}
+            aria-label="ჩემი ანგარიში"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink transition-colors hover:bg-surface"
+          >
+            <UserIcon className="size-6" />
+          </Link>
           <CartButton />
         </div>
       </header>

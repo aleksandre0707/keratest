@@ -1,4 +1,6 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { loginPath, safeNext } from "@/lib/auth";
 import { isCategoryId } from "@/lib/catalog";
 import { isInfoSlug } from "@/lib/info";
 import { parseProductParam } from "@/lib/product";
@@ -47,24 +49,88 @@ async function productExists(id: number): Promise<boolean> {
   }
 }
 
-export async function proxy(request: NextRequest) {
-  const [, section, param = ""] = request.nextUrl.pathname.split("/");
+type RefreshedCookie = { name: string; value: string; options?: Record<string, unknown> };
 
-  let found = true;
-  if (section === "c") {
-    found = isCategoryId(param);
-  } else if (section === "page") {
-    found = isInfoSlug(param);
-  } else if (section === "p") {
-    const id = parseProductParam(param);
-    found = id !== null && (await productExists(id));
+/**
+ * Keeps a signed-in session alive. Access tokens last an hour; Server
+ * Components cannot write cookies, so the refresh has to happen here.
+ * Visitors without a session cookie skip this entirely.
+ */
+async function refreshSession(request: NextRequest) {
+  const none = {
+    signedIn: false,
+    cookies: [] as RefreshedCookie[],
+    headers: {} as Record<string, string>,
+  };
+  if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) return none;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return none;
+
+  let cookies: RefreshedCookie[] = [];
+  let headers: Record<string, string> = {};
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(list, extraHeaders) {
+        // Seen by the Server Components rendering this same request…
+        for (const { name, value } of list) request.cookies.set(name, value);
+        // …and sent back to the browser on the response below.
+        cookies = list;
+        headers = extraHeaders ?? {};
+      },
+    },
+  });
+
+  try {
+    const { data } = await supabase.auth.getClaims();
+    return { signedIn: Boolean(data?.claims?.sub), cookies, headers };
+  } catch {
+    return { signedIn: false, cookies, headers };
+  }
+}
+
+const ACCOUNT_ONLY = new Set(["account"]);
+const GUEST_ONLY = new Set(["login", "register", "forgot"]);
+
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const [, section, param = ""] = pathname.split("/");
+  const session = await refreshSession(request);
+
+  let response: NextResponse;
+  if (ACCOUNT_ONLY.has(section) && !session.signedIn) {
+    response = NextResponse.redirect(new URL(loginPath(pathname + search), request.url));
+  } else if (GUEST_ONLY.has(section) && session.signedIn) {
+    const next = safeNext(request.nextUrl.searchParams.get("next"));
+    response = NextResponse.redirect(new URL(next, request.url));
+  } else {
+    let found = true;
+    if (section === "c") {
+      found = isCategoryId(param);
+    } else if (section === "page") {
+      found = isInfoSlug(param);
+    } else if (section === "p") {
+      const id = parseProductParam(param);
+      found = id !== null && (await productExists(id));
+    }
+    // No route matches /_not-found, so Next renders the not-found page with a 404.
+    response = found
+      ? NextResponse.next({ request })
+      : NextResponse.rewrite(new URL("/_not-found", request.url), { request });
   }
 
-  // No route matches this path, so Next renders the not-found page with a 404.
-  if (!found) return NextResponse.rewrite(new URL("/_not-found", request.url));
-  return NextResponse.next();
+  for (const { name, value, options } of session.cookies) {
+    response.cookies.set(name, value, options);
+  }
+  for (const [key, value] of Object.entries(session.headers)) response.headers.set(key, value);
+  return response;
 }
 
 export const config = {
-  matcher: ["/c/:category", "/p/:slug", "/page/:slug"],
+  // Every page, but not build assets, images or the cart API (which needs no session).
+  matcher: [
+    "/((?!_next/|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|txt|xml|json|webmanifest)$).*)",
+  ],
 };
