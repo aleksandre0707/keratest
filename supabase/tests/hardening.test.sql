@@ -88,7 +88,7 @@ reset role;
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated","aal":"aal2"}';
 select throws_ok('delete from public.orders', '42501', null, 'even an admin cannot delete orders');
 select throws_ok('update public.order_item_costs set cost = 0', '42501', null,
   'the cost recorded at the time of sale cannot be rewritten');

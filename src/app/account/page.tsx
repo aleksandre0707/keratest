@@ -6,7 +6,7 @@ import { logout } from "@/lib/auth-actions";
 import { ORDER_STATUS } from "@/lib/checkout";
 import { getMyOrders, getMyRequests, getProfile } from "@/lib/data/account";
 import { formatGel } from "@/lib/format";
-import { getAdmin } from "@/lib/supabase/admin";
+import { getAdminCandidate } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/supabase/session";
 import { ProfileForm } from "./profile-form";
 import { RequestsList } from "./requests-list";
@@ -39,7 +39,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
     getProfile(user.id),
     getMyOrders(user.id),
     getMyRequests(user.id),
-    getAdmin(),
+    getAdminCandidate(),
     searchParams,
   ]);
 

@@ -17,7 +17,10 @@ const out = execFileSync(
   ["exec", "-i", "supabase_db_kera-shop", "psql", "-U", "postgres", "-d", "postgres", "-tA"],
   { input: sql, encoding: "utf8" },
 );
-if (/^[0-9a-f-]{36}$/m.test(out)) console.log(`${email} is now an admin (local database).`);
+if (/^[0-9a-f-]{36}$/m.test(out))
+  console.log(
+    `${email} is now an admin (local database). Opening /admin will ask to set up an authenticator app.`,
+  );
 else {
   console.error(`No local account with the e-mail ${email}. Register it on the site first.`);
   process.exit(1);

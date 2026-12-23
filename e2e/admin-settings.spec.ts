@@ -17,7 +17,7 @@ test.afterAll(() => {
 
 test("an admin reviews and saves the shop settings", async ({ page }, testInfo) => {
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   const before = stored();
 
   await page.goto("/admin/settings");

@@ -36,7 +36,7 @@ test("an admin answers a request and turns it into an offer the customer can use
   const requestId = sendRequest(name, phone);
 
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
 
   // The request is listed as new, with what was asked.
   await page.goto("/admin/requests");
@@ -139,7 +139,7 @@ test("a used offer cannot be reactivated and links to its order", async ({ page 
   );
 
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   await page.goto("/admin/offers");
   const row = offerRow(page, id);
   await expect(row).toHaveAttribute("data-state", "used");
@@ -152,7 +152,7 @@ test("a used offer cannot be reactivated and links to its order", async ({ page 
 test("request and offer pages do not scroll sideways", async ({ page }) => {
   sendRequest(`ფართო ${unique()}`, uniquePhone());
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
 
   for (const path of ["/admin/requests?status=all", "/admin/offers"]) {
     await page.goto(path);

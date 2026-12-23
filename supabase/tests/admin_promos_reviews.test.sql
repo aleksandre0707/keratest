@@ -53,7 +53,7 @@ reset role;
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated","aal":"aal2"}';
 
 select is((select count(*) from public.reviews where id in (990001, 990002)), 2::bigint,
   'admin sees every pending review');

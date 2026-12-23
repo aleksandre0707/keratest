@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import {
+  admin2faPath,
+  isAdminPath,
   authErrorMessage,
   isEmail,
   readProfile,
@@ -40,10 +42,21 @@ export async function login(_previous: AuthState, formData: FormData): Promise<A
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: authErrorMessage(error), values };
 
-  redirect(safeNext(formData.get("next")));
+  const next = safeNext(formData.get("next"));
+  // A password sign-in never carries the second factor, so an admin heading
+  // for the panel goes straight to the code page.
+  if (isAdminPath(next) && data.user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", data.user.id)
+      .maybeSingle();
+    if (profile?.is_admin) redirect(admin2faPath(next));
+  }
+  redirect(next);
 }
 
 export async function register(_previous: AuthState, formData: FormData): Promise<AuthState> {

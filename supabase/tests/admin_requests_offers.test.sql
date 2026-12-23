@@ -39,7 +39,7 @@ reset role;
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}';
 
 update public.requests set status = 'answered', admin_note = 'გამოგიგზავნეთ შეთავაზება', seen = true where id = 990001;
 select is((select status || '/' || seen from public.requests where id = 990001), 'answered/true', 'admin answers a request');

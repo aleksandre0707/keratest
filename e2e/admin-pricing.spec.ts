@@ -20,7 +20,7 @@ test.afterAll(() => {
 
 async function openPricing(page: Page) {
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   await page.goto("/admin/pricing");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ფასები და იმპორტი");
 }

@@ -44,7 +44,7 @@ function png(width: number, height: number): Buffer {
 test("an admin uploads product photos and the shop shows them", async ({ page, request }) => {
   const model = `P${unique()}`;
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   await page.goto("/admin/products/new");
   await expect(page.getByText("ფოტო ჯერ არ არის")).toBeVisible();
 

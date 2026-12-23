@@ -42,7 +42,7 @@ select is((select status from public.orders o join before_change b using (id)), 
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}';
 
 select is((select count(*) from public.orders o join before_change b using (id)), 1::bigint, 'admin sees the order');
 

@@ -22,6 +22,31 @@ export function safeNext(value: unknown, fallback = "/account"): string {
   return value;
 }
 
+export const ADMIN_2FA_PATH = "/admin/2fa";
+
+export function isAdminPath(path: string): boolean {
+  return path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin?");
+}
+
+/** Where an admin goes after the second factor: somewhere inside the panel. */
+export function adminNext(value: unknown): string {
+  const next = safeNext(value, "/admin");
+  return isAdminPath(next) && !next.startsWith(ADMIN_2FA_PATH) ? next : "/admin";
+}
+
+export function admin2faPath(next?: string): string {
+  const target = adminNext(next);
+  return target === "/admin"
+    ? ADMIN_2FA_PATH
+    : `${ADMIN_2FA_PATH}?next=${encodeURIComponent(target)}`;
+}
+
+/** Six digits, as authenticator apps show them; spaces are forgiven. */
+export function readTotpCode(value: unknown): string | null {
+  const code = typeof value === "string" ? value.replace(/\s/g, "") : "";
+  return /^\d{6}$/.test(code) ? code : null;
+}
+
 export function loginPath(next?: string): string {
   return next && next !== "/account" ? `/login?next=${encodeURIComponent(next)}` : "/login";
 }

@@ -58,7 +58,7 @@ select throws_ok(
 );
 
 -- ---------- admin ----------
-set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-0000000000ad", "role": "authenticated"}';
+set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-0000000000ad", "role": "authenticated","aal":"aal2"}';
 select is(
   (select supplier_price from public.product_supplier_prices where product_id = 9101),
   1000.00,

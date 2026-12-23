@@ -7,12 +7,51 @@ import {
   readProfile,
   readReview,
   safeNext,
+  admin2faPath,
+  adminNext,
+  readTotpCode,
   validateLogin,
   validateNewPassword,
   validateProfile,
   validateRegistration,
   validateReview,
 } from "./auth";
+
+describe("adminNext", () => {
+  it("stays inside the admin panel", () => {
+    expect(adminNext("/admin/orders/K-1001")).toBe("/admin/orders/K-1001");
+    expect(adminNext("/admin/stats?m=all")).toBe("/admin/stats?m=all");
+    for (const bad of [
+      "/account",
+      "/administrator",
+      "https://evil.example/admin",
+      "//evil/admin",
+      null,
+    ]) {
+      expect(adminNext(bad)).toBe("/admin");
+    }
+  });
+  it("never loops back to the code page", () => {
+    expect(adminNext("/admin/2fa?next=/admin/2fa")).toBe("/admin");
+  });
+  it("builds the address of the code page", () => {
+    expect(admin2faPath()).toBe("/admin/2fa");
+    expect(admin2faPath("/admin/orders")).toBe("/admin/2fa?next=%2Fadmin%2Forders");
+    expect(admin2faPath("https://evil.example")).toBe("/admin/2fa");
+  });
+});
+
+describe("readTotpCode", () => {
+  it("accepts six digits, with or without spaces", () => {
+    expect(readTotpCode("123456")).toBe("123456");
+    expect(readTotpCode(" 123 456 ")).toBe("123456");
+  });
+  it("refuses anything else", () => {
+    for (const bad of ["12345", "1234567", "12345a", "", null, 123456]) {
+      expect(readTotpCode(bad)).toBeNull();
+    }
+  });
+});
 
 describe("safeNext", () => {
   it("keeps paths inside the site", () => {
