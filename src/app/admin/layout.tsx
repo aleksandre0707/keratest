@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { countUnseenOrders } from "@/lib/data/admin-orders";
 import { countUnseenRequests } from "@/lib/data/admin-requests";
+import { countPendingReviews } from "@/lib/data/admin-reviews";
 import { AdminNav, type AdminTab } from "./admin-nav";
 
 export const metadata: Metadata = {
@@ -15,11 +16,21 @@ const TABS: AdminTab[] = [
   { href: "/admin/offers", label: "შეთავაზებები" },
   { href: "/admin/products", label: "პროდუქტები" },
   { href: "/admin/pricing", label: "ფასები და იმპორტი" },
+  { href: "/admin/promos", label: "პრომო-კოდები" },
+  { href: "/admin/reviews", label: "შეფასებები" },
 ];
 
 async function LiveNav() {
-  const [orders, requests] = await Promise.all([countUnseenOrders(), countUnseenRequests()]);
-  const badges: Record<string, number> = { "/admin/orders": orders, "/admin/requests": requests };
+  const [orders, requests, reviews] = await Promise.all([
+    countUnseenOrders(),
+    countUnseenRequests(),
+    countPendingReviews(),
+  ]);
+  const badges: Record<string, number> = {
+    "/admin/orders": orders,
+    "/admin/requests": requests,
+    "/admin/reviews": reviews,
+  };
   return <AdminNav tabs={TABS.map((tab) => ({ ...tab, badge: badges[tab.href] }))} />;
 }
 
@@ -28,7 +39,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div data-admin className="container-page py-6 sm:py-8">
       <p className="text-[13px] font-bold tracking-widest text-brand uppercase">ადმინ-პანელი</p>
       <div className="mt-3 mb-6 sm:mb-8">
-        {/* The tabs read the current address and the live count of new orders. */}
+        {/* The tabs read the current address and the live counts of what waits for the admin. */}
         <Suspense
           fallback={<div aria-hidden="true" className="h-10 w-32 rounded-full bg-surface" />}
         >
