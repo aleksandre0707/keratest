@@ -3,7 +3,14 @@
 import { useActionState, useState } from "react";
 import { ORDER_STATUS_IDS } from "@/lib/admin-orders";
 import { ORDER_STATUS } from "@/lib/checkout";
-import { setOrderStatus, type StatusState } from "../../actions";
+import { setOrderStatus, type StatusMail, type StatusState } from "../../actions";
+
+const MAIL: Record<StatusMail, { text: string; warn?: boolean }> = {
+  sent: { text: "მყიდველს წერილი გაეგზავნა." },
+  none: { text: "შეკვეთაში ელ. ფოსტა არ არის — მყიდველს შეატყობინეთ ტელეფონით ან WhatsApp-ით." },
+  off: { text: "წერილების გაგზავნა გამართული არ არის — მყიდველს შეატყობინეთ სხვა გზით." },
+  failed: { text: "წერილი ვერ გაიგზავნა — მყიდველს შეატყობინეთ სხვა გზით.", warn: true },
+};
 
 export function StatusForm({ orderId, status }: { orderId: number; status: string }) {
   const [state, action, pending] = useActionState<StatusState, FormData>(setOrderStatus, {});
@@ -46,6 +53,15 @@ export function StatusForm({ orderId, status }: { orderId: number; status: strin
       {state.saved && choice === current && (
         <p role="status" className="text-[13px] font-semibold text-ok">
           სტატუსი შეიცვალა: {ORDER_STATUS[state.saved]?.label ?? state.saved}
+        </p>
+      )}
+      {state.saved && state.mail && choice === current && (
+        <p
+          role="status"
+          data-testid="status-mail"
+          className={`text-[13px] ${MAIL[state.mail].warn ? "font-semibold text-accent-strong" : "text-muted"}`}
+        >
+          {MAIL[state.mail].text}
         </p>
       )}
     </form>

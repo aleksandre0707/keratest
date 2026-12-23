@@ -92,7 +92,6 @@ src/lib/                 საერთო კოდი (მაღაზიი�
 e2e/                     Playwright ტესტები
 supabase/migrations/     ბაზის სქემა, RLS, ფუნქციები
 supabase/seed.sql        საწყისი პროდუქტები
-supabase/functions/      Edge Functions (ელ. წერილი სტატუსის ცვლილებაზე)
 .github/workflows/       CI
 legacy/                  ძველი v2 კოდი (vanilla JS + Vite) — ფუნქციების სპეციფიკაცია
 ```
@@ -147,3 +146,29 @@ npm run dev
 6. შემოწმება: ადმინ-პანელი → „პარამეტრები“ → „დაცვა ბოტებისგან“ — სამივე სტრიქონი „ჩართულია“; შემდეგ ერთი სატესტო შეკვეთა და `/track`.
 
 გასაღების შეცვლა: ჯერ Vercel-ში და deploy, შემდეგ ბაზაში (შუალედში შეკვეთები რამდენიმე წამით ვერ გაფორმდება). `SITE_GATE_SECRET`-ის შეცვლის შემდეგ სტუმრებს შეკვეთის სანახავად ნომრის და ტელეფონის თავიდან შეყვანა მოუწევთ.
+
+## ელ. წერილები
+
+ორი სახის წერილი იგზავნება, ორივე ერთი SMTP ანგარიშით:
+
+- **შეკვეთის წერილები** (შეკვეთა მიღებულია, სტატუსი შეიცვალა) — აგზავნის საიტი (`src/lib/mailer.ts`, ტექსტები `src/lib/order-email.ts`).
+- **ანგარიშის წერილები** (ელ. ფოსტის დადასტურება, პაროლის აღდგენა) — აგზავნის Supabase Auth; შაბლონები `supabase/templates/`.
+
+ლოკალურად ყველა წერილი ხვდება სატესტო ყუთში: http://127.0.0.1:44324 (არსად იგზავნება).
+
+ნამდვილ საიტზე, ამ რიგით (მაგალითი Resend-ზე; ნებისმიერი SMTP მომწოდებელი გამოდგება):
+
+1. **Resend → Domains → Add domain** `kera.ge`. Resend გაჩვენებთ DNS ჩანაწერებს (SPF, DKIM; სასურველია DMARC) — დაამატეთ დომენის პანელში და დაელოდეთ „Verified“-ს. ამის გარეშე წერილები სპამში მოხვდება ან საერთოდ არ მივა.
+2. **Resend → API Keys** — ახალი გასაღები „Sending access“ უფლებით. ეს არის SMTP პაროლი.
+3. **Vercel → Environment Variables** (Production) და ახალი deploy:
+   - `SMTP_HOST` — `smtp.resend.com`
+   - `SMTP_PORT` — `465`
+   - `SMTP_USER` — `resend`
+   - `SMTP_PASS` — მე-2 ნაბიჯის გასაღები
+   - `MAIL_FROM` — `კერა <orders@kera.ge>`
+4. **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP** — იგივე host, port, user, პაროლი და გამგზავნი. იქვე **Rate Limits**-ში გაზარდეთ წერილების ლიმიტი საათში (ნაგულისხმევი ძალიან დაბალია).
+5. **Supabase → Authentication → Emails → Templates**: „Confirm signup“ და „Reset password“ — ჩასვით `supabase/templates/confirmation.html` და `recovery.html` (სათაურები — `supabase/config.jsonc`-დან). **URL Configuration → Site URL**: `https://kera.ge`.
+6. **Supabase → Authentication → Sign In / Providers → Email → Confirm email** — ჩართეთ. ამის შემდეგ ახალი ანგარიში აქტიურდება მხოლოდ წერილის ბმულით; შეკვეთა ანგარიშის გარეშეც ფორმდება.
+7. შემოწმება: სატესტო შეკვეთა საკუთარ ელ. ფოსტაზე (მოდის „შეკვეთა … მიღებულია“), ადმინში სტატუსის შეცვლა (ქვემოთ ჩანს „მყიდველს წერილი გაეგზავნა“), ახალი რეგისტრაცია და პაროლის აღდგენა. შეამოწმეთ, რომ წერილები Gmail-ში „შემოსულებში“ ხვდება და არა სპამში.
+
+თუ `SMTP_HOST` ცარიელია, საიტი შეკვეთის წერილებს არ აგზავნის და ადმინს სტატუსის შეცვლისას ამას ეუბნება. ძველი Edge Function `order-status-email` (Database Webhook) აღარ გამოიყენება — თუ Supabase პროექტში ასეთი webhook ჩართულია, გამორთეთ, თორემ მყიდველი ორ წერილს მიიღებს.

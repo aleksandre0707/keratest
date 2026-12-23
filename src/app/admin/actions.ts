@@ -16,7 +16,11 @@ import {
   type OfferErrors,
   type OfferFields,
 } from "@/lib/admin-requests";
+import { changeOrderStatus } from "@/lib/data/admin-orders";
 import { siteOrigin } from "@/lib/data/admin-requests";
+import { sendMail } from "@/lib/mailer";
+import { orderStatusEmail } from "@/lib/order-email";
+import { SITE_URL } from "@/lib/store";
 import { getAdmin } from "@/lib/supabase/admin";
 
 // Every action re-checks the admin here, and the database checks again:
@@ -24,9 +28,11 @@ import { getAdmin } from "@/lib/supabase/admin";
 
 const SIGNED_OUT = "სესია დასრულდა. შედით თავიდან.";
 
-export type StatusState = { saved?: string; error?: string };
+/** What became of the e-mail to the customer: "none" when the order has no address. */
+export type StatusMail = "sent" | "failed" | "off" | "none";
+export type StatusState = { saved?: string; mail?: StatusMail; error?: string };
 
-/** Changes an order's status. */
+/** Changes an order's status and tells the customer by e-mail. */
 export async function setOrderStatus(
   _previous: StatusState,
   formData: FormData,
@@ -40,17 +46,21 @@ export async function setOrderStatus(
     return { error: "არასწორი მონაცემები." };
   }
 
-  const { data, error } = await admin.supabase
-    .from("orders")
-    .update({ status })
-    .eq("id", id)
-    .select("status")
-    .maybeSingle();
-  if (error || !data) {
-    if (error) console.error("order status update failed:", error.code, error.message);
-    return { error: "სტატუსი ვერ შეიცვალა. სცადეთ თავიდან." };
+  let result;
+  try {
+    result = await changeOrderStatus(id, status);
+  } catch (error) {
+    console.error("order status update failed:", error instanceof Error ? error.message : error);
   }
-  return { saved: data.status };
+  if (!result) return { error: "სტატუსი ვერ შეიცვალა. სცადეთ თავიდან." };
+
+  const { order, changed } = result;
+  if (!changed) return { saved: order.status };
+  // The status is stored whatever happens to the e-mail; the admin is told which it was.
+  const mail = order.email
+    ? await sendMail(order.email, orderStatusEmail(order, SITE_URL))
+    : "none";
+  return { saved: order.status, mail };
 }
 
 export type ReplyState = { saved?: boolean; error?: string };

@@ -94,6 +94,30 @@ export async function getAdminOrders(limit = 500): Promise<AdminOrder[]> {
   return (data as unknown as Row[]).map(toOrder);
 }
 
+/**
+ * Moves an order to another status. Returns the order as stored afterwards and
+ * whether anything changed; null when there is no such order.
+ */
+export async function changeOrderStatus(
+  id: number,
+  status: string,
+): Promise<{ order: AdminOrder; changed: boolean } | null> {
+  const { supabase } = await requireAdmin();
+  const before = await supabase.from("orders").select("status").eq("id", id).maybeSingle();
+  if (before.error) throw new Error(`Failed to load order: ${before.error.message}`);
+  if (!before.data) return null;
+
+  const { data, error } = await supabase
+    .from("orders")
+    .update({ status })
+    .eq("id", id)
+    .select(COLUMNS)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to change order status: ${error.message}`);
+  if (!data) return null;
+  return { order: toOrder(data as unknown as Row), changed: before.data.status !== status };
+}
+
 /** One order by number; opening it marks it as seen. */
 export async function openAdminOrder(number: string): Promise<AdminOrder | null> {
   const { supabase } = await requireAdmin();

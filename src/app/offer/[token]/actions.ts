@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { isOrderNumber, readCustomer, validateCheckout, type FieldErrors } from "@/lib/checkout";
+import { mailOrderPlaced } from "@/lib/data/order-mail";
 import { rememberOrder } from "@/lib/order-cookie";
 import { isUuid } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
@@ -44,5 +45,6 @@ export async function redeemOffer(
   if (!isOrderNumber(number)) return { error: GENERIC_ERROR };
 
   await rememberOrder({ number, phone: customer.phone });
+  await mailOrderPlaced({ number, phone: customer.phone }, customer.email);
   redirect(`/order/${number}?placed=offer`);
 }

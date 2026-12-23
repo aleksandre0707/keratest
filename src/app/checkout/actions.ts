@@ -5,6 +5,7 @@ import { parseOrderItems, type OrderItemInput } from "@/lib/cart";
 import { humanCheck } from "@/lib/captcha-server";
 import { isOrderNumber, readCustomer, validateCheckout, type FieldErrors } from "@/lib/checkout";
 import { getActiveProducts } from "@/lib/data/catalog";
+import { mailOrderPlaced } from "@/lib/data/order-mail";
 import { rememberOrder } from "@/lib/order-cookie";
 import { createClient, createSiteClient } from "@/lib/supabase/server";
 
@@ -61,6 +62,7 @@ export async function placeOrder(
   }
 
   await rememberOrder({ number, phone: customer.phone });
+  await mailOrderPlaced({ number, phone: customer.phone }, customer.email);
   redirect(`/order/${number}?placed=1`);
 }
 
