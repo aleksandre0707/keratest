@@ -45,7 +45,7 @@ function Chart({ points, unit }: { points: SeriesPoint[]; unit: string }) {
           <div
             key={point.key}
             title={`${point.label}: ${formatGel(point.total)} · ${point.orders} შეკვეთა`}
-            className="flex h-full min-w-0 flex-1 flex-col justify-end"
+            className="flex h-full max-w-14 min-w-0 flex-1 flex-col justify-end"
           >
             <div
               className={`rounded-t ${point.total > 0 ? "bg-brand" : "bg-line"}`}
@@ -58,7 +58,7 @@ function Chart({ points, unit }: { points: SeriesPoint[]; unit: string }) {
         {points.map((point, index) => (
           <span
             key={point.key}
-            className="min-w-0 flex-1 overflow-visible text-center text-[11px] whitespace-nowrap text-faint tabular-nums"
+            className="max-w-14 min-w-0 flex-1 overflow-visible text-center text-[11px] whitespace-nowrap text-faint tabular-nums"
           >
             {!sparse || index === 0 || index === points.length - 1 || (index + 1) % 5 === 0
               ? unit === "day"
