@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { countUnseenOrders } from "@/lib/data/admin-orders";
+import { countUnseenRequests } from "@/lib/data/admin-requests";
 import { AdminNav, type AdminTab } from "./admin-nav";
 
 export const metadata: Metadata = {
@@ -8,15 +9,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const TABS: AdminTab[] = [{ href: "/admin/orders", label: "შეკვეთები" }];
+const TABS: AdminTab[] = [
+  { href: "/admin/orders", label: "შეკვეთები" },
+  { href: "/admin/requests", label: "მოთხოვნები" },
+  { href: "/admin/offers", label: "შეთავაზებები" },
+];
 
 async function LiveNav() {
-  const unseen = await countUnseenOrders();
-  return (
-    <AdminNav
-      tabs={TABS.map((tab) => (tab.href === "/admin/orders" ? { ...tab, badge: unseen } : tab))}
-    />
-  );
+  const [orders, requests] = await Promise.all([countUnseenOrders(), countUnseenRequests()]);
+  const badges: Record<string, number> = { "/admin/orders": orders, "/admin/requests": requests };
+  return <AdminNav tabs={TABS.map((tab) => ({ ...tab, badge: badges[tab.href] }))} />;
 }
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
