@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
           dev: process.env.NODE_ENV === "development",
           siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "",
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+          captcha: Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
         }),
       },
     ];

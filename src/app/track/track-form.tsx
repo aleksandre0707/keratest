@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Captcha } from "@/components/captcha";
 import { trackOrder, type TrackState } from "./actions";
 
 const INPUT =
@@ -43,6 +44,7 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
         />
         <p className="mt-1.5 text-[13px] text-faint">ნომერი, რომლითაც შეკვეთა გააფორმეთ.</p>
       </div>
+      <Captcha resetOn={state} />
       {state.error && (
         <p
           role="alert"

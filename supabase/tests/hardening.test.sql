@@ -2,6 +2,10 @@
 begin;
 select plan(16);
 
+-- These tests call the guest functions as a bare API role. The site gate is
+-- tested on its own (site_gate.test.sql), so it is switched off here.
+delete from public.app_secrets where key = 'site_gate';
+
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000e1', 'admin-hard@example.com', '{}'),
   ('00000000-0000-0000-0000-0000000000e2', 'buyer-hard@example.com',

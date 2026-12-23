@@ -8,18 +8,66 @@ import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "პარამეტრები" };
 
+function Protection({ on, label, off }: { on: boolean; label: string; off: string }) {
+  return (
+    <li className="flex items-start gap-2.5">
+      <span
+        aria-hidden="true"
+        className={`mt-1.5 size-2.5 shrink-0 rounded-full ${on ? "bg-ok" : "bg-accent-strong"}`}
+      />
+      <span>
+        <span className="font-semibold">{label}:</span>{" "}
+        {on ? "ჩართულია" : <span className="text-accent-strong">გამორთულია — {off}</span>}
+      </span>
+    </li>
+  );
+}
+
 async function Settings() {
   const settings = await getAdminSettings();
+  const { protection } = settings;
   return (
-    <SettingsForm
-      initial={{
-        free_delivery_from: String(settings.freeDeliveryFrom),
-        fee_tbilisi: String(settings.feeTbilisi),
-        fee_regions: String(settings.feeRegions),
-        telegram_chat_id: settings.telegramChatId,
-      }}
-      telegramToken={settings.telegramToken}
-    />
+    <>
+      <SettingsForm
+        initial={{
+          free_delivery_from: String(settings.freeDeliveryFrom),
+          fee_tbilisi: String(settings.feeTbilisi),
+          fee_regions: String(settings.feeRegions),
+          telegram_chat_id: settings.telegramChatId,
+        }}
+        telegramToken={settings.telegramToken}
+      />
+      <section
+        aria-labelledby="settings-protection"
+        data-testid="protection"
+        className="mt-8 rounded-2xl border border-line p-4 sm:p-6"
+      >
+        <h2 id="settings-protection" className="mb-1 text-lg font-extrabold tracking-tight">
+          დაცვა ბოტებისგან
+        </h2>
+        <p className="mb-4 max-w-2xl text-[13px] leading-relaxed text-muted">
+          შეკვეთის, შეკვეთის ძებნის და მოთხოვნის ფორმებს იცავს სამი რამ. სამივე ჩართული უნდა იყოს
+          ნამდვილ საიტზე; ჩართვის ნაბიჯები — README-ში, „Captcha“.
+        </p>
+        <ul className="space-y-2 text-sm">
+          <Protection
+            on={protection.captcha}
+            label="Captcha ფორმებზე"
+            off="Turnstile-ის გასაღებები არ არის ჩაწერილი"
+          />
+          <Protection
+            on={protection.databaseGate}
+            label="ბაზა იღებს მხოლოდ საიტიდან მოსულ მოთხოვნას"
+            off="ბაზაში site_gate არ არის ჩაწერილი"
+          />
+          <Protection
+            on={protection.serverSecret}
+            label="საიტის საიდუმლო გასაღები"
+            off="SITE_GATE_SECRET არ არის ჩაწერილი"
+          />
+        </ul>
+      </section>
+    </>
   );
 }
 

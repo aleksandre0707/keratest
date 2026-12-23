@@ -2,10 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { parseOrderItems, type OrderItemInput } from "@/lib/cart";
+import { humanCheck } from "@/lib/captcha-server";
 import { isOrderNumber, readCustomer, validateCheckout, type FieldErrors } from "@/lib/checkout";
 import { getActiveProducts } from "@/lib/data/catalog";
 import { rememberOrder } from "@/lib/order-cookie";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createSiteClient } from "@/lib/supabase/server";
 
 const GENERIC_ERROR = "შეკვეთა ვერ გაიგზავნა. სცადეთ თავიდან ან დაგვირეკეთ.";
 
@@ -36,7 +37,10 @@ export async function placeOrder(
     .trim()
     .slice(0, 40);
 
-  const supabase = await createClient();
+  const notHuman = await humanCheck(formData);
+  if (notHuman) return { error: notHuman };
+
+  const supabase = await createSiteClient();
   const { data, error } = await supabase.rpc("place_order", {
     p_items: items,
     p_customer: customer,

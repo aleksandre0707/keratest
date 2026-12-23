@@ -8,6 +8,8 @@ type Options = {
   siteUrl: string;
   /** Where product photos uploaded by the admin are served from. */
   supabaseUrl: string;
+  /** The captcha is on: its script and frame come from Cloudflare. */
+  captcha?: boolean;
 };
 
 const origin = (url: string) => {
@@ -23,12 +25,14 @@ const origin = (url: string) => {
  * scripts are allowed, but nothing may be loaded from another site, framed,
  * or posted elsewhere.
  */
-export function contentSecurityPolicy({ dev, siteUrl, supabaseUrl }: Options): string {
+const CAPTCHA = "https://challenges.cloudflare.com";
+
+export function contentSecurityPolicy({ dev, siteUrl, supabaseUrl, captcha }: Options): string {
   const https = siteUrl.startsWith("https://");
   const storage = origin(supabaseUrl);
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${captcha ? ` ${CAPTCHA}` : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // Product photos may still be linked from the supplier's site (any https host).
     `img-src 'self' data: blob: https:${storage && !storage.startsWith("https://") ? ` ${storage}` : ""}`,
@@ -38,7 +42,7 @@ export function contentSecurityPolicy({ dev, siteUrl, supabaseUrl }: Options): s
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    `frame-src ${captcha ? CAPTCHA : "'none'"}`,
     "manifest-src 'self'",
   ];
   if (https) directives.push("upgrade-insecure-requests");

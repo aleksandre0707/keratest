@@ -270,6 +270,9 @@ isOneToOne: false
             "admin_import_products":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"admin_site_gate_status":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "admin_telegram_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -284,6 +287,9 @@ isOneToOne: false
                            },
 "delivery_fee":
 { Args: { "p_city": string,"p_subtotal": number }; Returns: number
+                           },
+"from_site":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "get_offer":
 { Args: { "p_token": string }; Returns: Json

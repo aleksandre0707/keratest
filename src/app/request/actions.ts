@@ -1,5 +1,6 @@
 "use server";
 
+import { humanCheck } from "@/lib/captcha-server";
 import { getActiveProducts } from "@/lib/data/catalog";
 import {
   buildRequest,
@@ -9,7 +10,7 @@ import {
   type RequesterErrors,
   type RequestKind,
 } from "@/lib/request";
-import { createClient } from "@/lib/supabase/server";
+import { createSiteClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/supabase/session";
 
 export type RequestState = {
@@ -37,7 +38,10 @@ export async function submitRequest(
     return { error: "დაამატეთ მინიმუმ ერთი პროდუქტი ან აღწერეთ, რა გჭირდებათ." };
   }
 
-  const [supabase, user] = await Promise.all([createClient(), getSessionUser()]);
+  const notHuman = await humanCheck(formData);
+  if (notHuman) return { error: notHuman };
+
+  const [supabase, user] = await Promise.all([createSiteClient(), getSessionUser()]);
   // Guests cannot read requests back, so no row is requested in return.
   const { error } = await supabase.from("requests").insert({
     user_id: user?.id ?? null,

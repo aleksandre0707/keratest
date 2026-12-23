@@ -1,5 +1,6 @@
 "use client";
 
+import { Captcha } from "@/components/captcha";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { ApplianceIcon } from "@/components/appliance-icon";
@@ -591,6 +592,10 @@ export function CheckoutForm({
             {state.error}
           </p>
         )}
+
+        <div className="mt-4 empty:hidden">
+          <Captcha resetOn={state} />
+        </div>
 
         <button
           type="submit"

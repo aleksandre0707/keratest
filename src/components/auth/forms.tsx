@@ -1,5 +1,6 @@
 "use client";
 
+import { Captcha } from "@/components/captcha";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
@@ -62,6 +63,7 @@ export function LoginForm() {
         autoComplete="current-password"
         error={errors.password}
       />
+      <Captcha resetOn={state} />
       <FormError>{state.error}</FormError>
       <SubmitButton pending={pending}>შესვლა</SubmitButton>
       <p className="text-center text-sm">
@@ -122,6 +124,7 @@ export function RegisterForm() {
         hint={`მინიმუმ ${MIN_PASSWORD} სიმბოლო.`}
         error={errors.password}
       />
+      <Captcha resetOn={state} />
       <FormError>{state.error}</FormError>
       <SubmitButton pending={pending}>ანგარიშის შექმნა</SubmitButton>
       <p className="text-center text-[13px] leading-relaxed text-faint">
@@ -161,6 +164,7 @@ export function ForgotForm() {
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
       />
+      <Captcha resetOn={state} />
       <FormError>{state.error}</FormError>
       <SubmitButton pending={pending}>აღდგენის ბმულის გაგზავნა</SubmitButton>
     </form>
