@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -6,7 +7,11 @@ import { CardIcon, ChevronRightIcon, ShieldIcon, TruckIcon } from "@/components/
 import { ProductGrid, ProductGridSkeleton } from "@/components/product-card";
 import { categoryPath, topDiscounts } from "@/lib/catalog";
 import { getActiveProducts } from "@/lib/data/catalog";
-import { CATEGORIES } from "@/lib/store";
+import { jsonLdScript } from "@/lib/product";
+import { storeJsonLd, websiteJsonLd } from "@/lib/seo";
+import { CATEGORIES, SITE_URL } from "@/lib/store";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const PERKS = [
   { icon: ShieldIcon, title: "ოფიციალური გარანტია", text: "ყველა პროდუქტზე" },
@@ -111,6 +116,12 @@ function HomeCatalogFallback() {
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([storeJsonLd(SITE_URL), websiteJsonLd(SITE_URL)]),
+        }}
+      />
       <section className="border-b border-line bg-gradient-to-b from-brand-soft to-white">
         <div className="container-page py-10 sm:py-16">
           <div className="flex items-center justify-between gap-12">

@@ -7,7 +7,9 @@ import { ChevronRightIcon } from "@/components/icons";
 import { ProductGridSkeleton } from "@/components/product-card";
 import { buildCategoryView, categoryPath, isCategoryId, parseCatalogQuery } from "@/lib/catalog";
 import { getActiveProducts } from "@/lib/data/catalog";
-import { CATEGORIES, CATEGORY_IDS, type CategoryId } from "@/lib/store";
+import { jsonLdScript } from "@/lib/product";
+import { breadcrumbJsonLd, productListJsonLd } from "@/lib/seo";
+import { CATEGORIES, CATEGORY_IDS, SITE_URL, type CategoryId } from "@/lib/store";
 
 type Props = PageProps<"/c/[category]">;
 
@@ -36,14 +38,32 @@ async function CategoryResults({
   const rawQuery = parseCatalogQuery(await searchParams);
   const view = buildCategoryView(await getActiveProducts(), category, rawQuery);
 
+  const name = CATEGORIES.find((c) => c.id === category)!.name;
+  const structured = [
+    breadcrumbJsonLd(
+      [
+        { name: "მთავარი", path: "/" },
+        { name, path: categoryPath(category) },
+      ],
+      SITE_URL,
+    ),
+    productListJsonLd(view.products, SITE_URL),
+  ];
+
   return (
-    <CatalogListing
-      basePath={categoryPath(category)}
-      query={view.query}
-      products={view.products}
-      subs={view.subs}
-      brands={view.brands}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(structured) }}
+      />
+      <CatalogListing
+        basePath={categoryPath(category)}
+        query={view.query}
+        products={view.products}
+        subs={view.subs}
+        brands={view.brands}
+      />
+    </>
   );
 }
 

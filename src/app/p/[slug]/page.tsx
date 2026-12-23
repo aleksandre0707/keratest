@@ -264,7 +264,7 @@ async function ProductBody({ params }: { params: Props["params"] }) {
           dimmed={soldOut}
         />
 
-        <div>
+        <div className="min-w-0">
           <p className="flex items-baseline gap-2 text-[13px]">
             <span className="font-bold tracking-wide uppercase">{product.brand}</span>
             <span className="text-faint">{product.sub}</span>
