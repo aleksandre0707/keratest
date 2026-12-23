@@ -56,7 +56,7 @@ export function ReplyForm({ requestId, status, adminNote }: Props) {
           </p>
         )}
         {state.error && (
-          <p role="alert" className="text-[13px] text-accent">
+          <p role="alert" className="text-[13px] text-accent-strong">
             {state.error}
           </p>
         )}

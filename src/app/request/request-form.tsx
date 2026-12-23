@@ -247,7 +247,7 @@ function Form({
                     type="button"
                     onClick={() => remove(line.key)}
                     aria-label={`ამოღება: ${name}`}
-                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent"
+                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent-strong"
                   >
                     <TrashIcon className="size-4.5" />
                   </button>
@@ -279,7 +279,7 @@ function Form({
                   type="button"
                   onClick={() => remove(line.key)}
                   aria-label="ხაზის ამოღება"
-                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent"
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent-strong"
                 >
                   <TrashIcon className="size-4.5" />
                 </button>
@@ -288,7 +288,7 @@ function Form({
           })}
         </ul>
         {linesError && (
-          <p role="alert" className="mb-3 text-[13px] text-accent">
+          <p role="alert" className="mb-3 text-[13px] text-accent-strong">
             {linesError}
           </p>
         )}

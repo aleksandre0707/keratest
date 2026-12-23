@@ -105,7 +105,10 @@ export function ImportForm() {
         {busy}
       </p>
       {problem && (
-        <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent">
+        <p
+          role="alert"
+          className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
+        >
           {problem}
         </p>
       )}
@@ -133,7 +136,7 @@ export function ImportForm() {
                   <li key={issue.line} data-testid="import-issue" className="px-3.5 py-2">
                     <span className="font-semibold tabular-nums">ხაზი {issue.line}</span>
                     <span className="text-muted"> · {issue.label} · </span>
-                    <span className="text-accent">{issue.message}</span>
+                    <span className="text-accent-strong">{issue.message}</span>
                   </li>
                 ))}
               </ul>

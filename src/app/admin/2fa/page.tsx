@@ -19,7 +19,7 @@ async function Gate({ searchParams }: Pick<Props, "searchParams">) {
   const { data, error } = await admin.supabase.auth.mfa.listFactors();
   if (error) {
     return (
-      <p role="alert" className="text-sm text-accent">
+      <p role="alert" className="text-sm text-accent-strong">
         ვერ ჩაიტვირთა. გვერდი განაახლეთ.
       </p>
     );

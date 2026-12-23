@@ -72,7 +72,7 @@ function Field({
         "aria-describedby": error ? `${id}-error` : undefined,
       })}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent">
+        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent-strong">
           {error}
         </p>
       )}
@@ -361,7 +361,7 @@ export function CheckoutForm({
             ))}
           </fieldset>
           {errors.payment && (
-            <p id="payment-error" className="mt-2 text-[13px] text-accent">
+            <p id="payment-error" className="mt-2 text-[13px] text-accent-strong">
               {errors.payment}
             </p>
           )}
@@ -455,7 +455,7 @@ export function CheckoutForm({
           </ul>
         )}
         {skipped > 0 && (
-          <p className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent">
+          <p className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent-strong">
             ამოწურული პროდუქტი შეკვეთაში არ შედის.
           </p>
         )}
@@ -508,7 +508,7 @@ export function CheckoutForm({
           </div>
           <p id="promo-message" aria-live="polite" className="mt-1.5 min-h-5 text-[13px]">
             {promoError ? (
-              <span className="text-accent">{promoError}</span>
+              <span className="text-accent-strong">{promoError}</span>
             ) : appliedPromo ? (
               <span className="font-semibold text-ok">კოდი {appliedPromo.code} გამოყენებულია</span>
             ) : null}
@@ -577,7 +577,7 @@ export function CheckoutForm({
             </span>
           </label>
           {errors.agree && (
-            <p id="agree-error" className="mt-1.5 text-[13px] text-accent">
+            <p id="agree-error" className="mt-1.5 text-[13px] text-accent-strong">
               {errors.agree}
             </p>
           )}
@@ -586,7 +586,7 @@ export function CheckoutForm({
         {state.error && !localErrors && (
           <p
             role="alert"
-            className="mt-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent"
+            className="mt-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
           >
             {state.error}
           </p>

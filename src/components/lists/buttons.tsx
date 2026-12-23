@@ -22,7 +22,7 @@ export function CardListButtons({ productId, name }: Props) {
         aria-pressed={wished}
         aria-label={`სასურველებში: ${name}`}
         onClick={() => toggleWish(productId)}
-        className={`${base} ${wished ? "border-accent/30 text-accent" : "border-line text-muted hover:text-accent"}`}
+        className={`${base} ${wished ? "border-accent/30 text-accent-strong" : "border-line text-muted hover:text-accent-strong"}`}
       >
         <HeartIcon filled={wished} className="size-4.5" />
       </button>
@@ -54,7 +54,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
         data-testid="product-wish"
         aria-pressed={wished}
         onClick={() => toggleWish(productId)}
-        className={`${base} ${wished ? "border-accent/40 bg-accent/5 text-accent" : "border-line bg-white hover:border-faint/70"}`}
+        className={`${base} ${wished ? "border-accent/40 bg-accent-strong/5 text-accent-strong" : "border-line bg-white hover:border-faint/70"}`}
       >
         <HeartIcon filled={wished} className="size-4.5 shrink-0" />
         <span className="truncate">{wished ? "სასურველებშია" : "სასურველებში"}</span>

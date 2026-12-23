@@ -144,7 +144,7 @@ export function SettingsForm({ initial, telegramToken }: Props) {
               </p>
             )}
             {test.error && !testing && (
-              <p role="alert" className="text-[13px] text-accent">
+              <p role="alert" className="text-[13px] text-accent-strong">
                 {test.error}
               </p>
             )}

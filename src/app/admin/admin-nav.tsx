@@ -31,7 +31,7 @@ export function AdminNav({ tabs }: { tabs: AdminTab[] }) {
                 {!!tab.badge && (
                   <span
                     data-testid="admin-badge"
-                    className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] leading-none font-bold text-white tabular-nums"
+                    className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1.5 text-[11px] leading-none font-bold text-white tabular-nums"
                   >
                     {tab.badge}
                   </span>

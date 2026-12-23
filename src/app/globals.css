@@ -6,17 +6,19 @@
   --color-brand-dark: #173fb0;
   --color-brand-soft: #eef3ff;
   --color-accent: #f2542d;
+  /* The accent, dark enough for text and for white text on it (4.5:1). */
+  --color-accent-strong: #c93a12;
   --color-accent-soft: #fff1ec;
   --color-ink: #0f172a;
   --color-muted: #5b6577;
-  --color-faint: #8a93a3;
+  --color-faint: #68717f;
   --color-line: #e3e8f0;
   --color-surface: #f6f8fc;
   --color-ok: #0f7a4d;
   --color-ok-soft: #e7f6ee;
   --color-wait: #9a5b00;
   --color-wait-soft: #fff4dc;
-  --color-whatsapp: #1fa855;
+  --color-whatsapp: #128045;
   --font-sans: var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.18);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;

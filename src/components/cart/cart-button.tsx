@@ -21,7 +21,7 @@ export function CartButton() {
       {count > 0 && (
         <span
           data-testid="cart-count"
-          className="absolute top-0.5 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] leading-none font-bold text-white tabular-nums"
+          className="absolute top-0.5 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1 text-[11px] leading-none font-bold text-white tabular-nums"
         >
           {count}
         </span>

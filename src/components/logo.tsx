@@ -26,13 +26,11 @@ export function LogoMark({ className }: { className?: string }) {
 /** Mark only on phones (the search field needs the room); mark + name from `sm` up. */
 export function Logo() {
   return (
-    <Link
-      href="/"
-      aria-label={`${STORE.name} — მთავარი გვერდი`}
-      className="flex shrink-0 items-center gap-2.5"
-    >
+    <Link href="/" className="flex shrink-0 items-center gap-2.5">
       <LogoMark className="size-10" />
-      <span className="hidden leading-tight sm:block">
+      {/* The link is named once, the same at every size; the visible words are decoration to a screen reader. */}
+      <span className="sr-only">{STORE.name} — მთავარი გვერდი</span>
+      <span aria-hidden="true" className="hidden leading-tight sm:block">
         <span className="block text-lg font-extrabold tracking-tight">{STORE.name}</span>
         <span className="block text-xs text-muted">{STORE.tagline}</span>
       </span>

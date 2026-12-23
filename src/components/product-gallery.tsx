@@ -44,7 +44,7 @@ export function ProductGallery({ images, alt, icon, discount, dimmed = false }: 
         {/* Washes out a sold-out product without letting the placeholder show through. */}
         {dimmed && <span className="absolute inset-0 bg-white/50" />}
         {discount > 0 && (
-          <span className="absolute top-4 left-4 rounded-xl bg-accent px-2.5 py-1.5 text-sm font-bold text-white tabular-nums">
+          <span className="absolute top-4 left-4 rounded-xl bg-accent-strong px-2.5 py-1.5 text-sm font-bold text-white tabular-nums">
             −{discount}%
           </span>
         )}

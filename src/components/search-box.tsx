@@ -31,7 +31,7 @@ export function SearchBox() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <Form action="/search" role="search" className="relative w-full">
+    <Form action="/search" role="search" aria-label="საიტზე ძებნა" className="relative w-full">
       <label htmlFor="site-search" className="sr-only">
         ძებნა
       </label>

@@ -24,7 +24,7 @@ const HERO_ICONS = [
   { icon: "wash", style: "bg-white text-brand border border-line" },
   { icon: "oven", style: "bg-brand-soft text-brand" },
   { icon: "hob", style: "bg-white text-brand border border-line" },
-  { icon: "ac", style: "bg-accent text-white" },
+  { icon: "ac", style: "bg-accent-strong text-white" },
   { icon: "micro", style: "bg-white text-brand border border-line" },
 ];
 
@@ -129,7 +129,7 @@ export default function HomePage() {
               <h1 className="text-[2rem] leading-[1.12] font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem]">
                 ტექნიკა სახლისთვის
                 <br />
-                <span className="text-accent">ფასდაკლებით</span>
+                <span className="text-accent-strong">ფასდაკლებით</span>
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                 მაცივრები, სარეცხი მანქანები, ჩასაშენებელი ტექნიკა და კონდიციონერები — ოფიციალური

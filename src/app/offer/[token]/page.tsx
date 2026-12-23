@@ -121,7 +121,7 @@ async function OfferBody({ params }: Props) {
             {[offer.type, offer.note].filter(Boolean).join(" · ")}
           </p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
-            <span data-testid="offer-price" className="text-2xl font-extrabold text-accent">
+            <span data-testid="offer-price" className="text-2xl font-extrabold text-accent-strong">
               {formatGel(offer.price)}
             </span>
             {offer.oldPrice && <s className="text-sm text-faint">{formatGel(offer.oldPrice)}</s>}

@@ -19,7 +19,14 @@ const STOCK_STYLES: Record<StockTone, string> = {
   out: "bg-surface text-muted",
 };
 
-export function ProductCard({ product }: { product: CatalogProduct }) {
+export function ProductCard({
+  product,
+  heading: Heading = "h3",
+}: {
+  product: CatalogProduct;
+  /** h2 where the cards sit directly under the page title, h3 inside a titled section. */
+  heading?: "h2" | "h3";
+}) {
   const discount = discountPercent(product);
   const stock = stockInfo(product);
   const name = productName(product);
@@ -40,7 +47,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
         {/* Washes out a sold-out product without letting the placeholder show through. */}
         {soldOut && <span className="absolute inset-0 bg-white/50" />}
         {discount > 0 && (
-          <span className="absolute top-2.5 left-2.5 rounded-lg bg-accent px-2 py-1 text-xs font-bold text-white tabular-nums">
+          <span className="absolute top-2.5 left-2.5 rounded-lg bg-accent-strong px-2 py-1 text-xs font-bold text-white tabular-nums">
             −{discount}%
           </span>
         )}
@@ -52,7 +59,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           <span className="font-bold tracking-wide text-ink uppercase">{product.brand}</span>
           <span className="truncate text-faint">{product.sub}</span>
         </p>
-        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
+        <Heading className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
           {/* The link stretches over the whole card, so the card is one click target. */}
           <Link
             href={productPath(product)}
@@ -61,7 +68,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             <span className="sr-only">{product.brand} </span>
             {product.model}
           </Link>
-        </h3>
+        </Heading>
         {product.note && <p className="line-clamp-1 text-[13px] text-muted">{product.note}</p>}
 
         <div className="mt-auto pt-2.5">
@@ -73,7 +80,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           <div className="mt-2 flex items-end justify-between gap-2">
             <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
               <span
-                className={`text-lg font-extrabold tracking-tight sm:text-xl ${discount > 0 ? "text-accent" : "text-ink"}`}
+                className={`text-lg font-extrabold tracking-tight sm:text-xl ${discount > 0 ? "text-accent-strong" : "text-ink"}`}
               >
                 {formatGel(product.price)}
               </span>
@@ -89,12 +96,18 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
   );
 }
 
-export function ProductGrid({ products }: { products: CatalogProduct[] }) {
+export function ProductGrid({
+  products,
+  heading,
+}: {
+  products: CatalogProduct[];
+  heading?: "h2" | "h3";
+}) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
         <li key={product.id}>
-          <ProductCard product={product} />
+          <ProductCard product={product} heading={heading} />
         </li>
       ))}
     </ul>

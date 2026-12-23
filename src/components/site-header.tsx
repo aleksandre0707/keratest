@@ -28,7 +28,7 @@ async function DeliveryNotice() {
 export function SiteHeader() {
   return (
     <>
-      <div className="bg-ink text-white">
+      <aside aria-label="მაღაზიის ინფორმაცია" className="bg-ink text-white">
         <div className="container-page flex h-9 items-center justify-between gap-4 text-[13px]">
           <p className="flex min-w-0 items-center gap-2 font-medium">
             <TruckIcon className="size-4 shrink-0 text-white/70" />
@@ -40,7 +40,7 @@ export function SiteHeader() {
           </p>
           <p className="hidden shrink-0 text-white/70 sm:block">{STORE.hours}</p>
         </div>
-      </div>
+      </aside>
 
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div className="container-page flex h-16 items-center gap-2 sm:h-[72px] sm:gap-4">

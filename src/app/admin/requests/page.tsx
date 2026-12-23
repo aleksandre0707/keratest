@@ -50,7 +50,7 @@ function RequestCard({ request }: { request: AdminRequest }) {
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <p className="font-bold">{REQUEST_KIND[request.kind] ?? request.kind}</p>
         {!request.seen && (
-          <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white">
+          <span className="rounded-full bg-accent-strong px-2 py-0.5 text-[11px] font-bold text-white">
             ახალი
           </span>
         )}
@@ -71,7 +71,7 @@ function RequestCard({ request }: { request: AdminRequest }) {
         {" · "}
         <a
           href={`tel:${request.phone.replace(/[^\d+]/g, "")}`}
-          className="text-brand hover:underline"
+          className="text-brand underline underline-offset-2 hover:no-underline"
         >
           {request.phone}
         </a>
@@ -82,7 +82,7 @@ function RequestCard({ request }: { request: AdminRequest }) {
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand hover:underline"
+              className="text-brand underline underline-offset-2 hover:no-underline"
             >
               WhatsApp-ით მიწერა
             </a>
