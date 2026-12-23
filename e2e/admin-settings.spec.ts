@@ -11,13 +11,6 @@ const chatId = () => sql(`select telegram_chat_id from public.admin_settings`);
 const alert = (page: Page) =>
   page.locator('[role="alert"]:not(#__next-route-announcer__)').filter({ visible: true });
 
-test.afterAll(({}, testInfo) => {
-  // Only the project that writes the row clears it: the other one finishing
-  // first must not wipe the value in the middle of this test.
-  if (testInfo.project.name !== "desktop") return;
-  sql(`update public.admin_settings set telegram_chat_id = ''`);
-});
-
 test("an admin reviews and saves the shop settings", async ({ page }, testInfo) => {
   const email = await register(page);
   await makeAdmin(page, email);
@@ -64,6 +57,10 @@ test("an admin reviews and saves the shop settings", async ({ page }, testInfo) 
   // Stored, and shown again on the next visit.
   await page.reload();
   await expect(field(page, "Chat ID")).toHaveValue("123456789");
+
+  // Cleared here, not in afterAll: that hook also runs in whichever worker
+  // takes the other test of this file, and wiped the value mid-test.
+  sql(`update public.admin_settings set telegram_chat_id = ''`);
 });
 
 test("the chat id is not readable through the public API", async ({ request }) => {
