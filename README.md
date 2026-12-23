@@ -33,18 +33,35 @@ npx supabase db reset
 - ბაზის ტესტები (RLS, ფასების სერვერზე დათვლა): `npx supabase test db` — ტესტები დევს `supabase/tests`-ში.
 - ლოკალური პორტები 4432x-ია (API `44321`, ბაზა `44322`, Studio `44323`), არა Supabase-ის ნაგულისხმევი 5432x: Windows-ზე Hyper-V ხშირად არეზერვებს 5432x დიაპაზონს და კონტეინერი ვერ ეშვება.
 
+### ადმინ-პანელი
+
+პანელი `/admin`-ზეა. ადმინის უფლება საიტიდან არ ენიჭება — მხოლოდ ბაზაში, ხელით.
+
+- **ლოკალურად:** დარეგისტრირდი საიტზე (`/register`), შემდეგ `npm run db:make-admin -- you@example.com`. სკრიპტი მხოლოდ ლოკალურ ბაზაზე მუშაობს.
+- **ნამდვილ ბაზაზე (ერთხელ, მფლობელის ანგარიშისთვის):** დარეგისტრირდი საიტზე, შემდეგ Supabase-ის პანელში → SQL Editor:
+
+  ```sql
+  update public.profiles set is_admin = true
+  where id = (select id from auth.users where email = 'შენი@ელფოსტა');
+  ```
+
+  გასვლა და თავიდან შესვლა საჭირო არ არის. ადმინის ანგარიშს ძლიერი, უნიკალური პაროლი უნდა ჰქონდეს (2FA — ეტაპი 4).
+
+სტუმარი `/admin`-ზე შესვლის გვერდზე გადადის, ჩვეულებრივი მყიდველი 404-ს ხედავს. მონაცემებს ამის მიუხედავად ბაზაც იცავს (RLS).
+
 ## ბრძანებები
 
-| ბრძანება            | რას აკეთებს                                                                              |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run dev`       | დეველოპმენტის სერვერი                                                                    |
-| `npm run build`     | production ბილდი                                                                         |
-| `npm run lint`      | ESLint                                                                                   |
-| `npm run typecheck` | TypeScript-ის შემოწმება                                                                  |
-| `npm run test`      | unit ტესტები (Vitest)                                                                    |
-| `npm run test:e2e`  | e2e ტესტები (Playwright; დესკტოპი + 390px მობილური); საჭიროა გაშვებული ლოკალური Supabase |
-| `npm run format`    | Prettier                                                                                 |
-| `npm run db:types`  | `src/lib/supabase/database.types.ts` ლოკალური ბაზიდან                                    |
+| ბრძანება                             | რას აკეთებს                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                        | დეველოპმენტის სერვერი                                                                    |
+| `npm run build`                      | production ბილდი                                                                         |
+| `npm run lint`                       | ESLint                                                                                   |
+| `npm run typecheck`                  | TypeScript-ის შემოწმება                                                                  |
+| `npm run test`                       | unit ტესტები (Vitest)                                                                    |
+| `npm run test:e2e`                   | e2e ტესტები (Playwright; დესკტოპი + 390px მობილური); საჭიროა გაშვებული ლოკალური Supabase |
+| `npm run format`                     | Prettier                                                                                 |
+| `npm run db:types`                   | `src/lib/supabase/database.types.ts` ლოკალური ბაზიდან                                    |
+| `npm run db:make-admin -- <ელფოსტა>` | ლოკალურ ანგარიშს ადმინის უფლებას აძლევს                                                  |
 
 Playwright-ის პირველი გაშვების წინ: `npx playwright install chromium`.
 

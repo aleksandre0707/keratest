@@ -61,6 +61,7 @@ async function refreshSession(request: NextRequest) {
     signedIn: false,
     cookies: [] as RefreshedCookie[],
     headers: {} as Record<string, string>,
+    isAdmin: async () => false,
   };
   if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) return none;
 
@@ -83,15 +84,33 @@ async function refreshSession(request: NextRequest) {
     },
   });
 
+  // Asked only for /admin. Any doubt (no row, an error) means "not an admin".
+  let userId = "";
+  const isAdmin = async () => {
+    if (!userId) return false;
+    try {
+      const { data } = await supabase
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", userId)
+        .maybeSingle();
+      return data?.is_admin === true;
+    } catch {
+      return false;
+    }
+  };
+
   try {
     const { data } = await supabase.auth.getClaims();
-    return { signedIn: Boolean(data?.claims?.sub), cookies, headers };
+    const claims = data?.claims;
+    userId = claims?.sub && !claims.is_anonymous ? claims.sub : "";
+    return { signedIn: Boolean(claims?.sub), cookies, headers, isAdmin };
   } catch {
-    return { signedIn: false, cookies, headers };
+    return { signedIn: false, cookies, headers, isAdmin };
   }
 }
 
-const ACCOUNT_ONLY = new Set(["account"]);
+const ACCOUNT_ONLY = new Set(["account", "admin"]);
 const GUEST_ONLY = new Set(["login", "register", "forgot"]);
 
 export async function proxy(request: NextRequest) {
@@ -107,7 +126,10 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.redirect(new URL(next, request.url));
   } else {
     let found = true;
-    if (section === "c") {
+    if (section === "admin") {
+      // Customers get the ordinary 404: the panel does not announce itself.
+      found = await session.isAdmin();
+    } else if (section === "c") {
       found = isCategoryId(param);
     } else if (section === "page") {
       found = isInfoSlug(param);
