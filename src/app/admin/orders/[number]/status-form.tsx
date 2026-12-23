@@ -39,7 +39,7 @@ export function StatusForm({ orderId, status }: { orderId: number; status: strin
         </button>
       </div>
       {state.error && (
-        <p role="alert" className="text-[13px] text-accent">
+        <p role="alert" className="text-[13px] text-accent-strong">
           {state.error}
         </p>
       )}

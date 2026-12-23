@@ -57,7 +57,7 @@ export function QuickRow({ product }: { product: QuickProduct }) {
             {earned && (
               <span
                 data-testid="product-margin"
-                className={earned.gel < 0 ? "text-accent" : "text-ok"}
+                className={earned.gel < 0 ? "text-accent-strong" : "text-ok"}
               >
                 {" · "}მოგება {formatGel(earned.gel)} ({earned.percent}%)
               </span>
@@ -142,7 +142,7 @@ export function QuickRow({ product }: { product: QuickProduct }) {
           </button>
         </div>
         {state.error && !pending && (
-          <p role="alert" className="text-[13px] text-accent lg:col-span-full">
+          <p role="alert" className="text-[13px] text-accent-strong lg:col-span-full">
             {state.error}
           </p>
         )}

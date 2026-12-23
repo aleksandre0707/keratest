@@ -41,7 +41,7 @@ function CodeField({
           }`}
         />
         {state.error && (
-          <p id="totp-error" role="alert" className="mt-1.5 text-[13px] text-accent">
+          <p id="totp-error" role="alert" className="mt-1.5 text-[13px] text-accent-strong">
             {state.error}
           </p>
         )}
@@ -71,7 +71,7 @@ export function EnrollForm({ next }: { next: string }) {
           <li>შეიყვანეთ აპში გამოჩენილი 6-ნიშნა კოდი.</li>
         </ol>
         {state.error && (
-          <p role="alert" className="text-[13px] text-accent">
+          <p role="alert" className="text-[13px] text-accent-strong">
             {state.error}
           </p>
         )}

@@ -182,7 +182,11 @@ export function CatalogListing({
         </div>
       </div>
 
-      {products.length > 0 ? <ProductGrid products={products} /> : <EmptyState query={query} />}
+      {products.length > 0 ? (
+        <ProductGrid products={products} heading="h2" />
+      ) : (
+        <EmptyState query={query} />
+      )}
     </div>
   );
 }

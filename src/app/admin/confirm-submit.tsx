@@ -19,7 +19,7 @@ export function ConfirmSubmit({ label, confirmLabel }: { label: string; confirmL
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className={`${BUTTON} border-line bg-white text-accent hover:border-faint/70`}
+        className={`${BUTTON} border-line bg-white text-accent-strong hover:border-faint/70`}
       >
         {label}
       </button>
@@ -30,7 +30,7 @@ export function ConfirmSubmit({ label, confirmLabel }: { label: string; confirmL
       <button
         type="submit"
         disabled={pending}
-        className={`${BUTTON} border-accent bg-accent text-white`}
+        className={`${BUTTON} border-accent bg-accent-strong text-white`}
       >
         {confirmLabel}
       </button>

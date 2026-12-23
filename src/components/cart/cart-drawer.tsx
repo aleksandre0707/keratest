@@ -75,7 +75,7 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate: () => void }) 
             type="button"
             onClick={() => updateCart((cart) => removeFromCart(cart, product.id))}
             aria-label={`წაშლა: ${name}`}
-            className="-mt-1.5 -mr-1.5 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent"
+            className="-mt-1.5 -mr-1.5 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent-strong"
           >
             <TrashIcon className="size-4.5" />
           </button>
@@ -86,7 +86,7 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate: () => void }) 
         </p>
 
         {line.unavailable ? (
-          <p className="mt-auto pt-2 text-[13px] font-semibold text-accent">
+          <p className="mt-auto pt-2 text-[13px] font-semibold text-accent-strong">
             ამოიწურა — შეკვეთაში არ შევა
           </p>
         ) : (
@@ -181,7 +181,7 @@ export function CartDrawer() {
               {view.failed && (
                 <p
                   role="alert"
-                  className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent"
+                  className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
                 >
                   კალათის ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.
                 </p>

@@ -109,7 +109,12 @@ export function MarkupForm({ products, total }: { products: PricedProduct[]; tot
         </p>
       ) : (
         <>
-          <div className="max-h-80 overflow-auto rounded-xl border border-line">
+          <div
+            role="region"
+            aria-label="ახალი ფასების ცხრილი"
+            tabIndex={0}
+            className="max-h-80 overflow-auto rounded-xl border border-line"
+          >
             <table className="w-full table-fixed text-[13px] tabular-nums sm:text-sm">
               <thead className="sticky top-0 bg-surface text-left text-[11px] font-bold tracking-wide text-faint uppercase">
                 <tr>
@@ -134,7 +139,7 @@ export function MarkupForm({ products, total }: { products: PricedProduct[]; tot
                         product.next > product.price
                           ? "text-ok"
                           : product.next < product.price
-                            ? "text-accent"
+                            ? "text-accent-strong"
                             : "text-muted"
                       }`}
                     >
@@ -178,7 +183,7 @@ export function MarkupForm({ products, total }: { products: PricedProduct[]; tot
       )}
 
       {state.error && !pending && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-accent-strong">
           {state.error}
         </p>
       )}

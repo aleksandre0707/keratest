@@ -44,7 +44,10 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
         <p className="mt-1.5 text-[13px] text-faint">ნომერი, რომლითაც შეკვეთა გააფორმეთ.</p>
       </div>
       {state.error && (
-        <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent">
+        <p
+          role="alert"
+          className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
+        >
           {state.error}
         </p>
       )}

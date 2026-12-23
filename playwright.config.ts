@@ -9,6 +9,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["html", { open: "never" }], ["list"]] : "list",
+  // Both projects run in parallel against one local stack; under that load a
+  // sign-up or an order can take longer than the default five seconds.
+  expect: { timeout: 10_000 },
+  // Admin tests also set up an authenticator first, so the long ones need more than 30 s.
+  timeout: 60_000,
   use: {
     baseURL,
     trace: "on-first-retry",

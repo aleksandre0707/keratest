@@ -48,7 +48,7 @@ function Select({
           </option>
         ))}
       </select>
-      {error && <p className="mt-1.5 text-[13px] text-accent">{error}</p>}
+      {error && <p className="mt-1.5 text-[13px] text-accent-strong">{error}</p>}
     </div>
   );
 }
@@ -87,7 +87,7 @@ function Area({
         className={`${CONTROL} block py-2.5 leading-relaxed ${error ? "border-accent" : "border-line"}`}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent">
+        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent-strong">
           {error}
         </p>
       ) : (
@@ -321,7 +321,7 @@ export function ProductForm({ productId, initial, subs, brands }: Props) {
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
         {state.error && <FormError>{state.error}</FormError>}
         {errorCount > 0 && (
-          <p role="alert" className="mb-2 text-sm font-semibold text-accent">
+          <p role="alert" className="mb-2 text-sm font-semibold text-accent-strong">
             გასასწორებელია {errorCount} ველი — იხილეთ ზემოთ.
           </p>
         )}

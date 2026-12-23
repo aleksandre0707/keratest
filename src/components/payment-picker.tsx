@@ -54,7 +54,7 @@ export function PaymentPicker({
         ))}
       </fieldset>
       {error && (
-        <p id="payment-error" className="mt-2 text-[13px] text-accent">
+        <p id="payment-error" className="mt-2 text-[13px] text-accent-strong">
           {error}
         </p>
       )}

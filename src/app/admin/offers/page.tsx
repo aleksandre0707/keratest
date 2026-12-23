@@ -85,7 +85,7 @@ function OfferRow({ offer, today, origin }: { offer: AdminOffer; today: string; 
             <form action={changeOffer}>
               <input type="hidden" name="id" value={offer.id} />
               <input type="hidden" name="intent" value="cancel" />
-              <button type="submit" className={`${SMALL_BUTTON} text-accent`}>
+              <button type="submit" className={`${SMALL_BUTTON} text-accent-strong`}>
                 გაუქმება
               </button>
             </form>

@@ -73,7 +73,12 @@ async function Products({ searchParams }: Pick<Props, "searchParams">) {
             </li>
           ))}
         </ul>
-        <form action="/admin/products" role="search" className="relative lg:w-80">
+        <form
+          action="/admin/products"
+          role="search"
+          aria-label="პროდუქტების ძებნა ადმინში"
+          className="relative lg:w-80"
+        >
           {query.category && <input type="hidden" name="cat" value={query.category} />}
           {query.view !== "all" && <input type="hidden" name="view" value={query.view} />}
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-faint" />

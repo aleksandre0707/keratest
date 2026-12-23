@@ -142,7 +142,7 @@ export function ImageManager({ initialMain, initialExtra, errors }: Props) {
                   type="button"
                   onClick={() => remove(index)}
                   aria-label={`ფოტო ${index + 1}: მოშორება`}
-                  className={`${SMALL_BUTTON} text-accent`}
+                  className={`${SMALL_BUTTON} text-accent-strong`}
                 >
                   მოშორება
                 </button>
@@ -214,7 +214,7 @@ export function ImageManager({ initialMain, initialExtra, errors }: Props) {
         {busy}
       </p>
       {(problem || errors.image_url || errors.images) && (
-        <p role="alert" className="text-[13px] text-accent">
+        <p role="alert" className="text-[13px] text-accent-strong">
           {problem || errors.image_url || errors.images}
         </p>
       )}

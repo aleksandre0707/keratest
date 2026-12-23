@@ -18,7 +18,8 @@ export function CompareBar() {
   const onComparePage = pathname === "/compare";
 
   return (
-    <div
+    <aside
+      aria-label="შედარების სია"
       className="storefront-float pointer-events-none fixed right-22 bottom-4 left-4 z-30 flex flex-col items-start gap-2 sm:right-auto sm:bottom-6 sm:left-6"
       aria-live="polite"
     >
@@ -41,7 +42,7 @@ export function CompareBar() {
           >
             <CompareIcon className="size-4.5 shrink-0" />
             <span className="truncate">შედარება</span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs tabular-nums">
+            <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs tabular-nums">
               {count}/{MAX_COMPARE}
             </span>
           </Link>
@@ -55,6 +56,6 @@ export function CompareBar() {
           </button>
         </div>
       )}
-    </div>
+    </aside>
   );
 }

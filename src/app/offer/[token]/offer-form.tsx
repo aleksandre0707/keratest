@@ -166,7 +166,7 @@ export function OfferForm({
           </span>
         </label>
         {errors.agree && (
-          <p id="agree-error" className="mt-1.5 text-[13px] text-accent">
+          <p id="agree-error" className="mt-1.5 text-[13px] text-accent-strong">
             {errors.agree}
           </p>
         )}

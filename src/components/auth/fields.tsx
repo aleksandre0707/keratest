@@ -29,7 +29,7 @@ export function TextField({ label, error, hint, ...input }: Props) {
         className={`${INPUT} ${error ? "border-accent" : "border-line"}`}
       />
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent">
+        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-accent-strong">
           {error}
         </p>
       )}
@@ -45,7 +45,7 @@ export function TextField({ label, error, hint, ...input }: Props) {
 export function FormError({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent">
+    <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong">
       {children}
     </p>
   );

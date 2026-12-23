@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 async function ExpiredNotice({ searchParams }: Pick<PageProps<"/forgot">, "searchParams">) {
   if ((await searchParams).link !== "expired") return null;
   return (
-    <p role="alert" className="mb-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent">
+    <p
+      role="alert"
+      className="mb-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
+    >
       ბმული ვადაგასულია ან უკვე გამოყენებულია. მოითხოვეთ ახალი.
     </p>
   );

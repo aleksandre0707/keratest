@@ -107,7 +107,7 @@ export function CompareView() {
                         type="button"
                         onClick={() => toggleCompare(product.id)}
                         aria-label={`ამოღება: ${name}`}
-                        className="absolute -top-1 -right-1 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-faint transition-colors hover:text-accent"
+                        className="absolute -top-1 -right-1 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-faint transition-colors hover:text-accent-strong"
                       >
                         <CloseIcon className="size-4" />
                       </button>
@@ -126,7 +126,7 @@ export function CompareView() {
                       </Link>
                       <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                         <span
-                          className={`text-lg font-extrabold ${discount > 0 ? "text-accent" : ""}`}
+                          className={`text-lg font-extrabold ${discount > 0 ? "text-accent-strong" : ""}`}
                         >
                           {formatGel(product.price)}
                         </span>

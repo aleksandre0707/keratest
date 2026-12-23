@@ -27,7 +27,7 @@ export function ImageCleanup({ count, size }: { count: number | null; size: stri
         </p>
       )}
       {state.error && !pending && (
-        <p role="alert" className="text-[13px] text-accent">
+        <p role="alert" className="text-[13px] text-accent-strong">
           {state.error}
         </p>
       )}

@@ -57,7 +57,7 @@ function OrderRow({ order }: { order: AdminOrder }) {
           <p className="flex items-center gap-2 font-bold tabular-nums">
             {order.number}
             {!order.seen && (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white">
+              <span className="rounded-full bg-accent-strong px-2 py-0.5 text-[11px] font-bold text-white">
                 ახალი
               </span>
             )}
@@ -135,7 +135,12 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
             );
           })}
         </ul>
-        <form action="/admin/orders" role="search" className="relative lg:w-80">
+        <form
+          action="/admin/orders"
+          role="search"
+          aria-label="შეკვეთების ძებნა"
+          className="relative lg:w-80"
+        >
           {query.status !== "open" && <input type="hidden" name="status" value={query.status} />}
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-faint" />
           <input

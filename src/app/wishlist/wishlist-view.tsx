@@ -53,5 +53,5 @@ export function WishlistView() {
       </div>
     );
   }
-  return <ProductGrid products={products} />;
+  return <ProductGrid products={products} heading="h2" />;
 }
