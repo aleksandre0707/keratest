@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { humanCheck } from "@/lib/captcha-server";
 import { isOrderNumber, isValidPhone, normalizeOrderNumber } from "@/lib/checkout";
 import { findOrder } from "@/lib/data/orders";
 import { rememberOrder } from "@/lib/order-cookie";
@@ -22,6 +23,9 @@ export async function trackOrder(_previous: TrackState, formData: FormData): Pro
   if (!isValidPhone(phone)) {
     return { ...values, error: "ჩაწერეთ ტელეფონი, რომლითაც შეკვეთა გააფორმეთ." };
   }
+
+  const notHuman = await humanCheck(formData);
+  if (notHuman) return { ...values, error: notHuman };
 
   let found;
   try {

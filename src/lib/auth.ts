@@ -101,6 +101,8 @@ export function authErrorMessage(error: { code?: string; status?: number }): str
     case "email_address_invalid":
     case "validation_failed":
       return "ელ. ფოსტა არასწორია.";
+    case "captcha_failed":
+      return "ვერ დავადასტურეთ, რომ რობოტი არ ხართ. განაახლეთ გვერდი და სცადეთ თავიდან.";
     case "signup_disabled":
       return "რეგისტრაცია დროებით გამორთულია.";
     case "over_email_send_rate_limit":

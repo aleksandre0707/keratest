@@ -67,3 +67,9 @@ insert into public.product_supplier_prices (product_id, supplier_price)
 select id, price from public.products on conflict (product_id) do nothing;
 update public.products set slug = lower(regexp_replace(brand || '-' || model, '[^A-Za-z0-9]+', '-', 'g')) where slug = '';
 update public.products set warranty = case when brand in ('Beko','Indesit') then '2 წელი' else '1 წელი' end where warranty = '';
+
+-- Local only: the value the site sends to show that a guest request came
+-- through it (see the site_gate migration). The same value is in .env.example
+-- as SITE_GATE_SECRET. A real project gets its own value, set by hand (README).
+insert into public.app_secrets (key, value) values ('site_gate', 'local-site-gate-not-a-secret')
+on conflict (key) do update set value = excluded.value;

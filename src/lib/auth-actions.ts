@@ -18,6 +18,7 @@ import {
   type Profile,
   type ProfileErrors,
 } from "@/lib/auth";
+import { captchaToken } from "@/lib/captcha-server";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (value: FormDataEntryValue | null, max = 300) =>
@@ -42,7 +43,12 @@ export async function login(_previous: AuthState, formData: FormData): Promise<A
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    // Checked by the auth service itself, when the captcha is on there.
+    options: { captchaToken: captchaToken(formData) },
+  });
   if (error) return { error: authErrorMessage(error), values };
 
   const next = safeNext(formData.get("next"));
@@ -76,7 +82,10 @@ export async function register(_previous: AuthState, formData: FormData): Promis
     email: input.email,
     password: input.password,
     // Copied into the profile row by the handle_new_user() trigger.
-    options: { data: { full_name: input.name, phone: input.phone } },
+    options: {
+      data: { full_name: input.name, phone: input.phone },
+      captchaToken: captchaToken(formData),
+    },
   });
   if (error) return { error: authErrorMessage(error), values };
 
@@ -95,7 +104,9 @@ export async function requestPasswordReset(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    captchaToken: captchaToken(formData),
+  });
   if (error?.status === 429) return { error: authErrorMessage(error), values: { email } };
   if (error) console.error("resetPasswordForEmail failed:", error.code);
 

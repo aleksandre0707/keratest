@@ -50,6 +50,18 @@ describe("contentSecurityPolicy", () => {
   });
 });
 
+describe("captcha", () => {
+  it("lets in the captcha script and frame only when the captcha is on", () => {
+    const on = contentSecurityPolicy({ ...live, captcha: true });
+    expect(directive(on, "script-src")).toBe(
+      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    );
+    expect(directive(on, "frame-src")).toBe("frame-src https://challenges.cloudflare.com");
+    expect(directive(contentSecurityPolicy(live), "frame-src")).toBe("frame-src 'none'");
+    expect(contentSecurityPolicy(live)).not.toContain("cloudflare");
+  });
+});
+
 describe("securityHeaders", () => {
   const keys = (options: typeof live) => securityHeaders(options).map((header) => header.key);
   it("sends the standard set", () => {

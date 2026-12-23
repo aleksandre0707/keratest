@@ -1,5 +1,6 @@
 "use client";
 
+import { Captcha } from "@/components/captcha";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
@@ -368,6 +369,7 @@ function Form({
             className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-[15px] leading-relaxed outline-none placeholder:text-faint focus:border-brand"
           />
         </div>
+        <Captcha resetOn={state} />
         <FormError>{state.error}</FormError>
         <SubmitButton pending={pending} pendingLabel="იგზავნება…">
           მოთხოვნის გაგზავნა

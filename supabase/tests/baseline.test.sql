@@ -4,6 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(24);
 
+-- These tests call the guest functions as a bare API role. The site gate is
+-- tested on its own (site_gate.test.sql), so it is switched off here.
+delete from public.app_secrets where key = 'site_gate';
+
 -- ---------- fixtures (as postgres) ----------
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'alice@example.test'),

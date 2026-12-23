@@ -42,7 +42,8 @@ function report(findings: Finding[]): string {
 }
 
 test("shop pages pass the automated accessibility rules", async ({ page }) => {
-  test.setTimeout(120_000);
+  // Ten or more pages, each checked rule by rule; slow when the whole suite runs at once.
+  test.setTimeout(300_000);
   const findings: Finding[] = [];
   await page.goto("/c/big");
   const href = (await page
@@ -89,7 +90,8 @@ test("shop pages pass the automated accessibility rules", async ({ page }) => {
 });
 
 test("admin pages pass the automated accessibility rules", async ({ page }) => {
-  test.setTimeout(120_000);
+  // Ten or more pages, each checked rule by rule; slow when the whole suite runs at once.
+  test.setTimeout(300_000);
   const findings: Finding[] = [];
   const email = await register(page);
   await makeAdmin(page, email);
@@ -194,7 +196,8 @@ test("controls are large enough to tap on a phone", async ({ page }, testInfo) =
 });
 
 test("order, offer and detail pages pass the automated accessibility rules", async ({ page }) => {
-  test.setTimeout(120_000);
+  // Ten or more pages, each checked rule by rule; slow when the whole suite runs at once.
+  test.setTimeout(300_000);
   const findings: Finding[] = [];
   const phone = uniquePhone();
   const number = sql(

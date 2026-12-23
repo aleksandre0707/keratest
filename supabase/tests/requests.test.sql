@@ -1,6 +1,10 @@
 begin;
 select plan(9);
 
+-- These tests call the guest functions as a bare API role. The site gate is
+-- tested on its own (site_gate.test.sql), so it is switched off here.
+delete from public.app_secrets where key = 'site_gate';
+
 -- A customer account to test "own requests only".
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'req-one@example.com'),
