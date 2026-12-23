@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   readProductFields,
@@ -10,6 +11,12 @@ import {
   type ProductErrors,
   type ProductFields,
 } from "@/lib/admin-products";
+import {
+  MAX_UPLOAD_BYTES,
+  PRODUCT_IMAGES_BUCKET,
+  productImageBase,
+  sniffImage,
+} from "@/lib/images";
 import { getAdmin } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -71,7 +78,10 @@ export async function saveProduct(
     return { error: "არასწორი მონაცემები." };
 
   const fields = readProductFields((field) => formData.get(field));
-  const result = validateProduct(fields);
+  const result = validateProduct(
+    fields,
+    productImageBase(process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
+  );
   if ("errors" in result) return { fields, errors: result.errors };
 
   // Imports match products by brand and model, so the pair has to stay unique.
@@ -162,4 +172,35 @@ export async function quickSaveProduct(
     return { error: "ფასი შეინახა, თვითღირებულება — ვერა." };
   }
   return { saved: true };
+}
+
+export type UploadResult = { url: string } | { error: string };
+
+/**
+ * Stores one product photo and returns its public address. The file is
+ * checked here by its actual bytes, and the bucket itself refuses uploads
+ * from anyone who is not an admin.
+ */
+export async function uploadProductImage(formData: FormData): Promise<UploadResult> {
+  const admin = await getAdmin();
+  if (!admin) return { error: SIGNED_OUT };
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "ფაილი ვერ მივიღეთ." };
+  if (file.size > MAX_UPLOAD_BYTES) return { error: "ფაილი ძალიან დიდია (მაქს. 4 მბ)." };
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const type = sniffImage(bytes);
+  if (!type) return { error: "ეს სურათი არ არის. მიიღება JPG, PNG, WebP და AVIF." };
+
+  // A random name: nothing from the uploaded file's own name reaches the address.
+  const path = `products/${randomUUID()}.${type.ext}`;
+  const { error } = await admin.supabase.storage
+    .from(PRODUCT_IMAGES_BUCKET)
+    .upload(path, bytes, { contentType: type.mime, cacheControl: "31536000", upsert: false });
+  if (error) {
+    console.error("product image upload failed:", error.message);
+    return { error: "სურათი ვერ აიტვირთა. სცადეთ თავიდან." };
+  }
+  return { url: `${productImageBase(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")}/${path}` };
 }
