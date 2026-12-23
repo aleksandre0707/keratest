@@ -62,9 +62,16 @@ export function telUrl(): string {
 export const REQUISITES = {
   company: "",
   taxId: "",
+  /** Legal address, printed on invoices. */
+  address: "",
   bank: "",
   iban: "",
 } as const;
+
+/** The shop as the seller on an invoice. */
+export function seller() {
+  return { name: STORE.name, phone: STORE.phone, email: STORE.email, ...REQUISITES };
+}
 
 export function hasRequisites(): boolean {
   return Boolean(REQUISITES.company && REQUISITES.bank && REQUISITES.iban);

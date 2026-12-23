@@ -157,7 +157,17 @@ async function OrderBody({ params }: Props) {
           <StatusForm key={order.status} orderId={order.id} status={order.status} />
           <dl className="mt-4 divide-y divide-line border-t border-line">
             <Fact label="გადახდა">{order.payment}</Fact>
-            {order.invoiceNo && <Fact label="ინვოისი">{order.invoiceNo}</Fact>}
+            {order.invoiceNo && (
+              <Fact label="ინვოისი">
+                <Link
+                  href={`/admin/orders/${order.number}/invoice`}
+                  data-testid="admin-invoice-link"
+                  className="text-brand underline underline-offset-2"
+                >
+                  {order.invoiceNo} — ბეჭდვა
+                </Link>
+              </Fact>
+            )}
             <Fact label="ბოლო ცვლილება">
               <time dateTime={order.updatedAt}>{orderDate.format(new Date(order.updatedAt))}</time>
             </Fact>

@@ -42,8 +42,10 @@ async function LiveNav() {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div data-admin className="container-page py-6 sm:py-8">
-      <p className="text-[13px] font-bold tracking-widest text-brand uppercase">ადმინ-პანელი</p>
-      <div className="mt-3 mb-6 sm:mb-8">
+      <p data-print-hide className="text-[13px] font-bold tracking-widest text-brand uppercase">
+        ადმინ-პანელი
+      </p>
+      <div data-print-hide className="mt-3 mb-6 sm:mb-8">
         {/* The tabs read the current address and the live counts of what waits for the admin. */}
         <Suspense
           fallback={<div aria-hidden="true" className="h-10 w-32 rounded-full bg-surface" />}
