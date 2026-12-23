@@ -105,6 +105,11 @@ describe("specs and images", () => {
     expect(isImageUrl("javascript:alert(1)")).toBe(false);
     expect(isImageUrl("https://example.com/a b.jpg")).toBe(false);
     expect(isImageUrl("a.jpg")).toBe(false);
+    // The shop's own bucket on a local stack is plain http.
+    const bucket = "http://127.0.0.1:44321/storage/v1/object/public/product-images";
+    expect(isImageUrl(`${bucket}/products/a.webp`, bucket)).toBe(true);
+    expect(isImageUrl(`${bucket}-evil/a.webp`, bucket)).toBe(false);
+    expect(isImageUrl(`${bucket}/products/a.webp`)).toBe(false);
   });
 });
 

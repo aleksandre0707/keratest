@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useActionState, useId } from "react";
 import { FormError, TextField } from "@/components/auth/fields";
 import {
-  MAX_IMAGES,
   PRODUCT_ICONS,
   STOCK_OPTIONS,
   type ProductErrors,
@@ -12,6 +11,7 @@ import {
 } from "@/lib/admin-products";
 import { CATEGORIES } from "@/lib/store";
 import { saveProduct, type ProductState } from "./actions";
+import { ImageManager } from "./image-manager";
 
 const CONTROL =
   "w-full rounded-xl border bg-white px-3.5 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-brand";
@@ -259,24 +259,11 @@ export function ProductForm({ productId, initial, subs, brands }: Props) {
           />
         </Section>
 
-        <Section title="სურათები">
-          <TextField
-            label="მთავარი სურათის ბმული"
-            name="image_url"
-            type="url"
-            defaultValue={fields.image_url}
-            error={errors.image_url}
-            placeholder="https://…"
-            autoComplete="off"
-          />
-          <Area
-            label="დამატებითი სურათები"
-            name="images"
-            rows={3}
-            value={fields.images}
-            error={errors.images}
-            hint={`თითო ხაზზე ერთი ბმული, მაქსიმუმ ${MAX_IMAGES}`}
-            placeholder="https://…"
+        <Section title="ფოტოები">
+          <ImageManager
+            initialMain={initial.image_url}
+            initialExtra={initial.images}
+            errors={errors}
           />
           <Select
             label="ხატულა ფოტოს არქონისას"

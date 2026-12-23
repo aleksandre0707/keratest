@@ -154,9 +154,14 @@ export function readImages(raw: unknown): string[] {
     : [];
 }
 
-/** Only https pictures: the storefront is https, and anything else would be blocked or unsafe. */
-export function isImageUrl(value: string): boolean {
+/**
+ * Only https pictures: the storefront is https, and anything else would be
+ * blocked or unsafe. The one exception is the shop's own photo bucket, which
+ * is plain http on a local development stack.
+ */
+export function isImageUrl(value: string, ownBucket = ""): boolean {
   if (value.length > 500 || /\s/.test(value)) return false;
+  if (ownBucket && value.startsWith(`${ownBucket}/`)) return true;
   try {
     return new URL(value).protocol === "https:";
   } catch {
@@ -283,7 +288,10 @@ export function parseMoney(text: string): number | null {
   return Number.isFinite(value) && value <= 1_000_000 ? Math.round(value * 100) / 100 : null;
 }
 
-export function validateProduct(fields: ProductFields): ProductSave | { errors: ProductErrors } {
+export function validateProduct(
+  fields: ProductFields,
+  ownBucket = "",
+): ProductSave | { errors: ProductErrors } {
   const errors: ProductErrors = {};
   const need = (field: ProductField, max: number, message: string) => {
     if (!fields[field]) errors[field] = message;
@@ -335,7 +343,7 @@ export function validateProduct(fields: ProductFields): ProductSave | { errors: 
 
   if (!PRODUCT_ICONS.some((icon) => icon.id === fields.icon)) errors.icon = "აირჩიეთ ხატულა.";
 
-  if (fields.image_url && !isImageUrl(fields.image_url)) {
+  if (fields.image_url && !isImageUrl(fields.image_url, ownBucket)) {
     errors.image_url = "ბმული უნდა იწყებოდეს https://-ით.";
   }
   const images = fields.images
@@ -343,7 +351,7 @@ export function validateProduct(fields: ProductFields): ProductSave | { errors: 
     .map((line) => line.trim())
     .filter(Boolean);
   if (images.length > MAX_IMAGES) errors.images = `მაქსიმუმ ${MAX_IMAGES} სურათი.`;
-  else if (images.some((url) => !isImageUrl(url))) {
+  else if (images.some((url) => !isImageUrl(url, ownBucket))) {
     errors.images = "ყოველი ხაზი უნდა იყოს https:// ბმული.";
   }
 
