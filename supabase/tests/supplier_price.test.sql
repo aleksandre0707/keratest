@@ -33,7 +33,7 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.apply_markup('big', 10, 0, false)$$,
-  'P0001', null,
+  '42501', null,
   'anon cannot apply a markup'
 );
 reset role;

@@ -50,3 +50,31 @@ export function fitWithin(
     height: Math.max(1, Math.round(height * scale)),
   };
 }
+
+export type StoredImage = { path: string; createdAt: string; bytes: number };
+
+/** A photo uploaded moments ago may belong to a product that is still being edited. */
+export const UNUSED_IMAGE_GRACE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Photos in the bucket that no product shows any more and that are old
+ * enough not to belong to an edit in progress.
+ */
+export function unusedImages(
+  stored: readonly StoredImage[],
+  productUrls: readonly string[],
+  base: string,
+  now: number,
+): StoredImage[] {
+  const used = new Set(productUrls);
+  return stored.filter(
+    (image) =>
+      !used.has(`${base}/${image.path}`) &&
+      now - new Date(image.createdAt).getTime() > UNUSED_IMAGE_GRACE_MS,
+  );
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} კბ`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} მბ`;
+}

@@ -1,6 +1,6 @@
 -- Only admins may put files into the product photo bucket.
 begin;
-select plan(6);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'admin-img@example.com'),
@@ -39,6 +39,21 @@ select lives_ok(
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('some-other-bucket', 'x.webp')$$,
   null, null, 'admin rights do not reach other buckets');
+select is((select count(*) from storage.objects where bucket_id = 'product-images' and name = 'products/admin.webp'),
+  1::bigint, 'admin can list the bucket, to find photos nothing uses');
+reset role;
+
+-- ---------- listing stays closed to everyone else ----------
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d2","role":"authenticated"}';
+select is((select count(*) from storage.objects where bucket_id = 'product-images'), 0::bigint,
+  'customer cannot list the bucket');
+reset role;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select is((select count(*) from storage.objects where bucket_id = 'product-images'), 0::bigint,
+  'guest cannot list the bucket');
+reset role;
 
 select * from finish();
 rollback;

@@ -1,12 +1,14 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import {
   readSettingsFields,
   validateSettings,
   type SettingsErrors,
   type SettingsFields,
 } from "@/lib/admin-settings";
+import { findUnusedImages } from "@/lib/data/admin-images";
+import { PRODUCT_IMAGES_BUCKET } from "@/lib/images";
 import { getAdmin } from "@/lib/supabase/admin";
 
 // The admin is re-checked here, and row level security refuses these writes
@@ -70,4 +72,32 @@ export async function testTelegram(): Promise<TelegramTestState> {
     return { error: "ვერ გაიგზავნა. სცადეთ თავიდან." };
   }
   return data ? { sent: true } : { error: "ჯერ შეინახეთ Chat ID და ჩაწერეთ ბოტის ტოკენი ბაზაში." };
+}
+
+export type CleanupState = { removed?: number; error?: string };
+
+/**
+ * Deletes uploaded photos that no product uses. The list is worked out again
+ * here, on the server; nothing the browser sends decides what is deleted.
+ */
+export async function removeUnusedImages(): Promise<CleanupState> {
+  const admin = await getAdmin();
+  if (!admin) return { error: SIGNED_OUT };
+
+  const unused = await findUnusedImages(admin);
+  if (unused === null) return { error: "ფოტოების სია ვერ წავიკითხეთ. სცადეთ თავიდან." };
+
+  let removed = 0;
+  for (let from = 0; from < unused.length; from += 100) {
+    const paths = unused.slice(from, from + 100).map((image) => image.path);
+    const { data, error } = await admin.supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove(paths);
+    if (error) {
+      console.error("removing unused images failed:", error.message);
+      refresh();
+      return { removed, error: "ყველა ფოტო ვერ წაიშალა. სცადეთ თავიდან." };
+    }
+    removed += data.length;
+  }
+  refresh();
+  return { removed };
 }
