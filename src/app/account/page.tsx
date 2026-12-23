@@ -6,6 +6,7 @@ import { logout } from "@/lib/auth-actions";
 import { ORDER_STATUS } from "@/lib/checkout";
 import { getMyOrders, getMyRequests, getProfile } from "@/lib/data/account";
 import { formatGel } from "@/lib/format";
+import { getAdmin } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/supabase/session";
 import { ProfileForm } from "./profile-form";
 import { RequestsList } from "./requests-list";
@@ -34,10 +35,11 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
   // The proxy already redirects signed-out visitors; this covers a session that ended since.
   if (!user) redirect("/login");
 
-  const [profile, orders, requests, query] = await Promise.all([
+  const [profile, orders, requests, admin, query] = await Promise.all([
     getProfile(user.id),
     getMyOrders(user.id),
     getMyRequests(user.id),
+    getAdmin(),
     searchParams,
   ]);
 
@@ -51,14 +53,24 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
             {user.email}
           </p>
         </div>
-        <form action={logout}>
-          <button
-            type="submit"
-            className="h-11 cursor-pointer rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
-          >
-            გასვლა
-          </button>
-        </form>
+        <div className="flex flex-wrap gap-2.5">
+          {admin && (
+            <Link
+              href="/admin"
+              className="inline-flex h-11 items-center rounded-xl bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              ადმინ-პანელი
+            </Link>
+          )}
+          <form action={logout}>
+            <button
+              type="submit"
+              className="h-11 cursor-pointer rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
+            >
+              გასვლა
+            </button>
+          </form>
+        </div>
       </div>
 
       {query.password === "changed" && (

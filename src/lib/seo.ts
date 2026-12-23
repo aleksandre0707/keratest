@@ -17,6 +17,7 @@ export function absoluteUrl(path: string, siteUrl: string): string {
  */
 export const PRIVATE_PATHS = [
   "/api/",
+  "/admin",
   "/auth/",
   "/account",
   "/checkout",
