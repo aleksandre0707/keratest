@@ -20,6 +20,8 @@ export function AdminNav({ tabs }: { tabs: AdminTab[] }) {
             <li key={tab.href} className="shrink-0">
               <Link
                 href={tab.href}
+                // Not prefetched: showing a list marks its new entries as seen.
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
                   active ? "bg-ink text-white" : "bg-surface text-ink hover:bg-line/70"
