@@ -253,7 +253,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apply_markup":
+            "admin_import_products":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
+"apply_markup":
 { Args: { "p_category": string,"p_fixed": number,"p_percent": number,"p_round9": boolean }; Returns: number
                            },
 "check_promo":
