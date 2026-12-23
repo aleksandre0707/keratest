@@ -126,3 +126,43 @@ export async function countUnseenOrders(): Promise<number> {
   if (error) throw new Error(`Failed to count new orders: ${error.message}`);
   return count ?? 0;
 }
+
+const PAGE = 1000;
+const MAX_PAGES = 20;
+
+/**
+ * Every order of a period that was not cancelled, newest first, for the
+ * statistics. Read in pages: the API returns at most 1000 rows at a time.
+ * `complete` is false if the period holds more than the pages allow.
+ */
+export async function getOrdersForStats(
+  range: { from: string; to: string } | null,
+): Promise<{ orders: AdminOrder[]; complete: boolean }> {
+  const { supabase } = await requireAdmin();
+  const orders: AdminOrder[] = [];
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    let query = supabase.from("orders").select(COLUMNS).neq("status", "cancelled");
+    if (range) query = query.gte("created_at", range.from).lt("created_at", range.to);
+    const { data, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(page * PAGE, (page + 1) * PAGE - 1);
+    if (error) throw new Error(`Failed to load orders for statistics: ${error.message}`);
+    orders.push(...(data as unknown as Row[]).map(toOrder));
+    if (data.length < PAGE) return { orders, complete: true };
+  }
+  return { orders, complete: false };
+}
+
+/** When the shop took its first order, or null. */
+export async function getFirstOrderDate(): Promise<string | null> {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase
+    .from("orders")
+    .select("created_at")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load the first order: ${error.message}`);
+  return data?.created_at ?? null;
+}
