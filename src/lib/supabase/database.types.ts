@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "app_secrets": {
+            "admin_settings": {
+                  Row: {
+                    "id": number,"telegram_chat_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"app_secrets": {
                   Row: {
                     "key": string,"value": string
                   }
@@ -235,14 +249,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "fee_regions": number,"fee_tbilisi": number,"free_delivery_from": number,"id": number,"telegram_chat_id": string,"updated_at": string
+                    "fee_regions": number,"fee_tbilisi": number,"free_delivery_from": number,"id": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"telegram_chat_id"?: string,"updated_at"?: string
+                    "fee_regions"?: number,"fee_tbilisi"?: number,"free_delivery_from"?: number,"id"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -255,6 +269,12 @@ isOneToOne: false
           Functions: {
             "admin_import_products":
 { Args: { "p_rows": Json }; Returns: Json
+                           },
+"admin_telegram_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_test_telegram":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "apply_markup":
 { Args: { "p_category": string,"p_fixed": number,"p_percent": number,"p_round9": boolean }; Returns: number
