@@ -138,3 +138,29 @@ export function UserIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function HeartIcon({ className, filled }: IconProps & { filled?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 20.5s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z" />
+    </svg>
+  );
+}
+
+/** Two bars of unequal height: "compare". */
+export function CompareIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M7 20V9M12 20V4M17 20v-7M4 20h16" />
+    </Base>
+  );
+}

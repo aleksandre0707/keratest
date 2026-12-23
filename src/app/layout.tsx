@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Georgian } from "next/font/google";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { CompareBar } from "@/components/lists/compare-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -47,6 +48,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Reads the current path to close itself on navigation, hence the boundary. */}
         <Suspense fallback={null}>
           <CartDrawer />
+        </Suspense>
+        {/* Reads the current path to hide itself on the comparison page. */}
+        <Suspense fallback={null}>
+          <CompareBar />
         </Suspense>
       </body>
     </html>
