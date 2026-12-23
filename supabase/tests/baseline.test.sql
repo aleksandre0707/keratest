@@ -62,7 +62,7 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.apply_markup(null, 10, 0, true)$$,
-  'წვდომა არ გაქვს',
+  '42501', null,
   'anon cannot apply markup'
 );
 

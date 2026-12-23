@@ -1,6 +1,6 @@
 -- Shop settings are changed by admins only; the Telegram chat id is private.
 begin;
-select plan(15);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'admin-set@example.com'),
@@ -18,7 +18,7 @@ set local request.jwt.claims = '{"role":"anon"}';
 select is((select fee_tbilisi from public.settings), 15::numeric, 'guest reads delivery prices');
 select throws_ok('select * from public.admin_settings', '42501', null, 'guest cannot read admin settings');
 select throws_ok('select public.admin_telegram_status()', '42501', null, 'guest cannot ask about Telegram');
-update public.settings set fee_tbilisi = 0;
+select throws_ok('update public.settings set fee_tbilisi = 0', '42501', null, 'guest cannot write settings');
 reset role;
 
 -- ---------- a customer ----------

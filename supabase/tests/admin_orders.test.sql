@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin-orders@example.com'),
@@ -23,7 +23,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a2","r
 select is((select count(*) from public.orders), 0::bigint, 'customer does not see a stranger''s order');
 update public.orders set status = 'paid';
 update public.orders set seen = true;
-delete from public.orders;
+select throws_ok('delete from public.orders', '42501', null, 'customer cannot delete orders');
 
 reset role;
 select is((select status from public.orders o join before_change b using (id)), 'awaiting_payment',
@@ -35,7 +35,7 @@ select is((select count(*) from public.orders o join before_change b using (id))
 
 -- ---------- guest ----------
 set local role anon;
-update public.orders set status = 'cancelled';
+select throws_ok($$update public.orders set status = 'cancelled'$$,'42501', null, 'guest holds no write privilege on orders');
 reset role;
 select is((select status from public.orders o join before_change b using (id)), 'awaiting_payment',
   'guest cannot change an order''s status');

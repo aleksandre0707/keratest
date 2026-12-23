@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitWithin, productImageBase, sniffImage } from "./images";
+import { fitWithin, productImageBase, sniffImage, formatBytes, unusedImages } from "./images";
 
 const bytes = (...head: number[]) => Uint8Array.from([...head, ...new Array(16).fill(0)]);
 const text = (value: string) => [...value].map((char) => char.charCodeAt(0));
@@ -34,5 +34,35 @@ describe("helpers", () => {
     expect(fitWithin(4000, 3000, 1600)).toEqual({ width: 1600, height: 1200 });
     expect(fitWithin(900, 3000, 1600)).toEqual({ width: 480, height: 1600 });
     expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
+  });
+});
+
+describe("unusedImages", () => {
+  const base = "https://x.supabase.co/storage/v1/object/public/product-images";
+  const now = Date.parse("2026-12-25T12:00:00Z");
+  const image = (path: string, createdAt: string) => ({ path, createdAt, bytes: 1000 });
+
+  it("keeps photos a product shows and photos uploaded in the last day", () => {
+    const stored = [
+      image("products/used.webp", "2026-12-01T00:00:00Z"),
+      image("products/old.webp", "2026-12-01T00:00:00Z"),
+      image("products/fresh.webp", "2026-12-25T11:00:00Z"),
+    ];
+    const urls = [`${base}/products/used.webp`, "https://technoshop.ge/a.jpg"];
+    expect(unusedImages(stored, urls, base, now).map((i) => i.path)).toEqual(["products/old.webp"]);
+  });
+  it("does not mistake a similar address on another host for a use", () => {
+    const stored = [image("products/a.webp", "2026-12-01T00:00:00Z")];
+    expect(unusedImages(stored, ["https://evil.example/products/a.webp"], base, now)).toHaveLength(
+      1,
+    );
+  });
+});
+
+describe("formatBytes", () => {
+  it("is readable", () => {
+    expect(formatBytes(500)).toBe("1 კბ");
+    expect(formatBytes(250_000)).toBe("244 კბ");
+    expect(formatBytes(3_500_000)).toBe("3.3 მბ");
   });
 });
