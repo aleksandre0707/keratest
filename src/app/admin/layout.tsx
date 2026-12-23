@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { countUnseenOrders } from "@/lib/data/admin-orders";
 import { countUnseenRequests } from "@/lib/data/admin-requests";
 import { countPendingReviews } from "@/lib/data/admin-reviews";
+import { getAdmin } from "@/lib/supabase/admin";
 import { AdminNav, type AdminTab } from "./admin-nav";
 
 export const metadata: Metadata = {
@@ -23,6 +24,8 @@ const TABS: AdminTab[] = [
 ];
 
 async function LiveNav() {
+  // On the code page the admin is not confirmed yet: no tabs, no counts.
+  if (!(await getAdmin())) return null;
   const [orders, requests, reviews] = await Promise.all([
     countUnseenOrders(),
     countUnseenRequests(),

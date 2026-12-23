@@ -20,7 +20,7 @@ test.afterAll(() => {
 
 async function signInAsAdmin(page: Page): Promise<string> {
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   return email;
 }
 

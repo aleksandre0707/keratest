@@ -28,7 +28,7 @@ reset role;
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated","aal":"aal2"}';
 
 select is(
   public.admin_import_products('[

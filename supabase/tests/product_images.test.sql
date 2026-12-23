@@ -32,7 +32,7 @@ reset role;
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated","aal":"aal2"}';
 select lives_ok(
   $$insert into storage.objects (bucket_id, name) values ('product-images', 'products/admin.webp')$$,
   'admin uploads');

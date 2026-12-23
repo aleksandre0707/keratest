@@ -16,7 +16,7 @@ test.afterAll(() => {
 
 async function openNewProduct(page: Page) {
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   await page.goto("/admin/products/new");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ახალი პროდუქტი");
 }

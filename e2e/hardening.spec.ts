@@ -57,7 +57,7 @@ test("the policy does not get in the shop's own way", async ({ page }) => {
   }
   // The admin panel too, with its uploads and previews.
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   for (const path of [
     "/admin/orders",
     "/admin/products",
@@ -87,7 +87,7 @@ test("unused photos are removed from storage, used and fresh ones are kept", asy
   test.skip(testInfo.project.name !== "desktop", "the photo bucket is shared between projects");
 
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
   await page.goto("/admin/products/new");
   const picker = page.getByLabel("ფოტოების ატვირთვა").filter({ visible: true });
   for (const name of ["a.png", "b.png", "c.png"]) {

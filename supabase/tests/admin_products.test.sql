@@ -34,7 +34,7 @@ select is((select active from public.products where id = 9302), false, 'customer
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated","aal":"aal2"}';
 
 select is((select count(*) from public.products where id in (9301, 9302)), 2::bigint,
   'admin sees hidden products too');

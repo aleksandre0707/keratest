@@ -37,7 +37,7 @@ select is((select telegram_chat_id from public.admin_settings), '111222333', 'cu
 
 -- ---------- admin ----------
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated","aal":"aal2"}';
 update public.settings set fee_tbilisi = 20, fee_regions = 40, free_delivery_from = 700;
 update public.admin_settings set telegram_chat_id = '-1001234567890';
 select is((select telegram_chat_id from public.admin_settings), '-1001234567890', 'admin changes the chat id');

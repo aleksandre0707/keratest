@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { createClient } from "./server";
 
-export type SessionUser = { id: string; email: string };
+/** `secondFactor`: the session was confirmed with a code from an authenticator app. */
+export type SessionUser = { id: string; email: string; secondFactor: boolean };
 
 /**
  * The signed-in customer, or null. The token is verified, not just decoded.
@@ -15,5 +16,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub || claims.is_anonymous) return null;
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : "",
+    secondFactor: claims.aal === "aal2",
+  };
 }

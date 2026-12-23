@@ -44,8 +44,8 @@ test("an admin finds an order, opens it and changes its status", async ({ page }
   const number = placeOrder(phone, "ნინო სატესტო");
 
   const email = await register(page);
-  makeAdmin(email);
-  await page.reload();
+  await makeAdmin(page, email);
+  await page.goto("/account");
   await page.getByRole("link", { name: "ადმინ-პანელი" }).click();
   await expect(page).toHaveURL(/\/admin\/orders$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("შეკვეთები");
@@ -102,7 +102,7 @@ test("an admin finds an order, opens it and changes its status", async ({ page }
 test("admin pages do not scroll sideways", async ({ page }) => {
   const number = placeOrder(uniquePhone());
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
 
   for (const path of ["/admin/orders?status=all", `/admin/orders/${number}`]) {
     await page.goto(path);

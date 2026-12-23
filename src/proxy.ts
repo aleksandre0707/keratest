@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { loginPath, safeNext } from "@/lib/auth";
+import { ADMIN_2FA_PATH, admin2faPath, adminNext, loginPath, safeNext } from "@/lib/auth";
 import { isCategoryId } from "@/lib/catalog";
 import { isInfoSlug } from "@/lib/info";
 import { parseProductParam } from "@/lib/product";
@@ -59,6 +59,7 @@ type RefreshedCookie = { name: string; value: string; options?: Record<string, u
 async function refreshSession(request: NextRequest) {
   const none = {
     signedIn: false,
+    secondFactor: false,
     cookies: [] as RefreshedCookie[],
     headers: {} as Record<string, string>,
     isAdmin: async () => false,
@@ -104,9 +105,15 @@ async function refreshSession(request: NextRequest) {
     const { data } = await supabase.auth.getClaims();
     const claims = data?.claims;
     userId = claims?.sub && !claims.is_anonymous ? claims.sub : "";
-    return { signedIn: Boolean(claims?.sub), cookies, headers, isAdmin };
+    return {
+      signedIn: Boolean(claims?.sub),
+      secondFactor: claims?.aal === "aal2",
+      cookies,
+      headers,
+      isAdmin,
+    };
   } catch {
-    return { signedIn: false, cookies, headers, isAdmin };
+    return { signedIn: false, secondFactor: false, cookies, headers, isAdmin };
   }
 }
 
@@ -118,8 +125,21 @@ export async function proxy(request: NextRequest) {
   const [, section, param = ""] = pathname.split("/");
   const session = await refreshSession(request);
 
-  let response: NextResponse;
-  if (ACCOUNT_ONLY.has(section) && !session.signedIn) {
+  // An admin without the second factor sees one page of the panel: the code page.
+  const onCodePage = pathname === ADMIN_2FA_PATH;
+  let response: NextResponse | null = null;
+  if (section === "admin" && session.signedIn && (await session.isAdmin())) {
+    if (!session.secondFactor && !onCodePage) {
+      response = NextResponse.redirect(new URL(admin2faPath(pathname + search), request.url));
+    } else if (session.secondFactor && onCodePage) {
+      const next = adminNext(request.nextUrl.searchParams.get("next"));
+      response = NextResponse.redirect(new URL(next, request.url));
+    }
+  }
+
+  if (response) {
+    // Decided above.
+  } else if (ACCOUNT_ONLY.has(section) && !session.signedIn) {
     response = NextResponse.redirect(new URL(loginPath(pathname + search), request.url));
   } else if (GUEST_ONLY.has(section) && session.signedIn) {
     const next = safeNext(request.nextUrl.searchParams.get("next"));

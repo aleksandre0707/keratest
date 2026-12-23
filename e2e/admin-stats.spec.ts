@@ -75,7 +75,7 @@ test("statistics add up a month's sales, and export them", async ({ page }, test
   );
 
   const email = await register(page);
-  makeAdmin(email);
+  await makeAdmin(page, email);
 
   // Opens on the current month; the period is chosen from the list.
   await page.goto("/admin/stats");
