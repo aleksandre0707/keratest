@@ -1,4 +1,6 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { monitoringOrigin } from "./src/lib/monitoring";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -13,6 +15,7 @@ const nextConfig: NextConfig = {
           siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "",
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
           captcha: Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
+          monitoring: monitoringOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN ?? ""),
         }),
       },
     ];
@@ -32,4 +35,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Source maps are uploaded only when the build has SENTRY_AUTH_TOKEN (with
+// SENTRY_ORG and SENTRY_PROJECT); without it the build is the same as before.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: true,
+  // The browser starts Sentry itself, lazily (src/lib/report-error.ts), and sends no traces.
+  suppressOnRouterTransitionStartWarning: true,
+  telemetry: false,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});
