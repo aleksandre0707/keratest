@@ -50,8 +50,13 @@ test("product page has specifications, delivery terms and an order link", async 
 test("structured data matches the page", async ({ page }) => {
   const { href, price } = await openFirstProduct(page);
 
-  const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
-  const [product, breadcrumbs] = JSON.parse(raw!);
+  // The listing the test came from stays mounted (hidden) with its own structured data.
+  const handle = await page.waitForFunction(() =>
+    [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .map((script) => script.textContent ?? "")
+      .find((text) => text.includes('"Product"')),
+  );
+  const [product, breadcrumbs] = JSON.parse((await handle.jsonValue())!);
   expect(product["@type"]).toBe("Product");
   expect(product.offers.price).toBe(price);
   expect(product.offers.priceCurrency).toBe("GEL");
@@ -102,8 +107,12 @@ test("missing and malformed product URLs are 404", async ({ page }) => {
 
 test("product page does not scroll horizontally", async ({ page }) => {
   await openFirstProduct(page);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Measured once the page has settled: sections below the fold stream in.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
 });

@@ -6,6 +6,7 @@ import { CompareBar } from "@/components/lists/compare-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { isIndexable } from "@/lib/seo";
 import { SITE_URL, STORE } from "@/lib/store";
 import "./globals.css";
 
@@ -23,6 +24,14 @@ export const metadata: Metadata = {
   },
   description:
     "კერა — საოჯახო ტექნიკის ონლაინ მაღაზია: მაცივრები, სარეცხი მანქანები, ჩასაშენებელი ტექნიკა, კონდიციონერები. მიწოდება მთელ საქართველოში, განვადება.",
+  applicationName: STORE.name,
+  // Page titles and descriptions are filled in per page; these are the shared parts.
+  openGraph: { type: "website", siteName: STORE.name, locale: "ka_GE" },
+  twitter: { card: "summary_large_image" },
+  // Phone numbers are already real links; stop iOS from guessing at other digits.
+  formatDetection: { telephone: false },
+  // Previews, staging and local copies stay out of search engines.
+  ...(isIndexable(process.env) ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {

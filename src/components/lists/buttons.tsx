@@ -45,7 +45,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
   const wished = useWishlist().includes(productId);
   const compared = useCompare().includes(productId);
   const base =
-    "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold whitespace-nowrap transition-colors";
+    "flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors";
 
   return (
     <div className="mt-2.5 grid grid-cols-2 gap-2.5">
@@ -57,7 +57,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
         className={`${base} ${wished ? "border-accent/40 bg-accent/5 text-accent" : "border-line bg-white hover:border-faint/70"}`}
       >
         <HeartIcon filled={wished} className="size-4.5 shrink-0" />
-        {wished ? "სასურველებშია" : "სასურველებში"}
+        <span className="truncate">{wished ? "სასურველებშია" : "სასურველებში"}</span>
       </button>
       <button
         type="button"
@@ -67,7 +67,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
         className={`${base} ${compared ? "border-brand bg-brand-soft text-brand" : "border-line bg-white hover:border-faint/70"}`}
       >
         <CompareIcon className="size-4.5 shrink-0" />
-        {compared ? "შედარებაშია" : "შედარება"}
+        <span className="truncate">{compared ? "შედარებაშია" : "შედარება"}</span>
       </button>
     </div>
   );
