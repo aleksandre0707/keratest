@@ -106,3 +106,9 @@
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+/* The admin panel has its own sticky save bars; the storefront's floating
+   WhatsApp button and comparison bar would sit on top of them. */
+body:has([data-admin]) .storefront-float {
+  display: none;
+}

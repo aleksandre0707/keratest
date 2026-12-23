@@ -29,6 +29,9 @@ test("a customer gets a plain 404 and sees no admin link", async ({ page }) => {
     "/admin/orders/K-1001",
     "/admin/requests",
     "/admin/offers",
+    "/admin/products",
+    "/admin/products/new",
+    "/admin/products/1",
   ]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);

@@ -19,7 +19,7 @@ export function CompareBar() {
 
   return (
     <div
-      className="pointer-events-none fixed right-22 bottom-4 left-4 z-30 flex flex-col items-start gap-2 sm:right-auto sm:bottom-6 sm:left-6"
+      className="storefront-float pointer-events-none fixed right-22 bottom-4 left-4 z-30 flex flex-col items-start gap-2 sm:right-auto sm:bottom-6 sm:left-6"
       aria-live="polite"
     >
       {notice && (
