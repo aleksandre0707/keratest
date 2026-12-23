@@ -10,6 +10,7 @@ import {
 import { formatGel } from "@/lib/format";
 import { ApplianceIcon } from "./appliance-icon";
 import { QuickAdd } from "./cart/add-to-cart";
+import { CardListButtons } from "./lists/buttons";
 import { ProductImage } from "./product-image";
 
 const STOCK_STYLES: Record<StockTone, string> = {
@@ -43,6 +44,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             −{discount}%
           </span>
         )}
+        <CardListButtons productId={product.id} name={name} />
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">

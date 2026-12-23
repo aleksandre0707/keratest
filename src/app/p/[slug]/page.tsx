@@ -11,6 +11,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { AddToCart } from "@/components/cart/add-to-cart";
+import { ProductListButtons } from "@/components/lists/buttons";
 import { ProductGrid } from "@/components/product-card";
 import { ReviewBox } from "@/components/review-box";
 import { ProductGallery } from "@/components/product-gallery";
@@ -345,6 +346,7 @@ async function ProductBody({ params }: { params: Props["params"] }) {
                 {STORE.phone}
               </a>
             </div>
+            <ProductListButtons productId={product.id} />
             <p className="mt-3 text-sm text-muted">
               {soldOut ? "გჭირდებათ ეს მოდელი? " : "გჭირდებათ რამდენიმე ცალი ან საბითუმო ფასი? "}
               <Link

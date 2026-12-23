@@ -66,6 +66,16 @@ export function SiteFooter() {
                 ფასის მოთხოვნა · მოგვიძიეთ
               </Link>
             </li>
+            <li>
+              <Link href="/wishlist" className="text-muted transition-colors hover:text-brand">
+                სასურველები
+              </Link>
+            </li>
+            <li>
+              <Link href="/compare" className="text-muted transition-colors hover:text-brand">
+                შედარება
+              </Link>
+            </li>
             {INFO_PAGES.map((page) => (
               <li key={page.slug}>
                 <Link

@@ -5,6 +5,7 @@ import { formatGel } from "@/lib/format";
 import { getDeliverySettings } from "@/lib/data/catalog";
 import { STORE, telUrl } from "@/lib/store";
 import { CartButton } from "./cart/cart-button";
+import { WishlistLink } from "./lists/buttons";
 import { CategoryNav } from "./category-nav";
 import { PhoneIcon, TruckIcon, UserIcon } from "./icons";
 import { Logo } from "./logo";
@@ -64,6 +65,7 @@ export function SiteHeader() {
           >
             <UserIcon className="size-6" />
           </Link>
+          <WishlistLink />
           <CartButton />
         </div>
       </header>
