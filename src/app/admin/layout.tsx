@@ -13,6 +13,7 @@ const TABS: AdminTab[] = [
   { href: "/admin/orders", label: "შეკვეთები" },
   { href: "/admin/requests", label: "მოთხოვნები" },
   { href: "/admin/offers", label: "შეთავაზებები" },
+  { href: "/admin/products", label: "პროდუქტები" },
 ];
 
 async function LiveNav() {
@@ -23,7 +24,7 @@ async function LiveNav() {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="container-page py-6 sm:py-8">
+    <div data-admin className="container-page py-6 sm:py-8">
       <p className="text-[13px] font-bold tracking-widest text-brand uppercase">ადმინ-პანელი</p>
       <div className="mt-3 mb-6 sm:mb-8">
         {/* The tabs read the current address and the live count of new orders. */}
