@@ -62,6 +62,14 @@ describe("captcha", () => {
   });
 });
 
+describe("monitoring", () => {
+  it("lets the browser post error reports to the one given host, and nowhere by default", () => {
+    const on = contentSecurityPolicy({ ...live, monitoring: "https://o1.ingest.de.sentry.io" });
+    expect(directive(on, "connect-src")).toBe("connect-src 'self' https://o1.ingest.de.sentry.io");
+    expect(directive(contentSecurityPolicy(live), "connect-src")).toBe("connect-src 'self'");
+  });
+});
+
 describe("securityHeaders", () => {
   const keys = (options: typeof live) => securityHeaders(options).map((header) => header.key);
   it("sends the standard set", () => {

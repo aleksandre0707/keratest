@@ -10,6 +10,8 @@ type Options = {
   supabaseUrl: string;
   /** The captcha is on: its script and frame come from Cloudflare. */
   captcha?: boolean;
+  /** Where the browser posts error reports ("" when monitoring is off). */
+  monitoring?: string;
 };
 
 const origin = (url: string) => {
@@ -27,7 +29,13 @@ const origin = (url: string) => {
  */
 const CAPTCHA = "https://challenges.cloudflare.com";
 
-export function contentSecurityPolicy({ dev, siteUrl, supabaseUrl, captcha }: Options): string {
+export function contentSecurityPolicy({
+  dev,
+  siteUrl,
+  supabaseUrl,
+  captcha,
+  monitoring,
+}: Options): string {
   const https = siteUrl.startsWith("https://");
   const storage = origin(supabaseUrl);
   const directives = [
@@ -37,7 +45,7 @@ export function contentSecurityPolicy({ dev, siteUrl, supabaseUrl, captcha }: Op
     // Product photos may still be linked from the supplier's site (any https host).
     `img-src 'self' data: blob: https:${storage && !storage.startsWith("https://") ? ` ${storage}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${dev ? " ws: wss:" : ""}${monitoring ? ` ${monitoring}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -1,8 +1,15 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 import { STORE, telUrl } from "@/lib/store";
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
+  // This boundary catches the error, so nothing else would report it.
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
+
   return (
     <div className="container-page py-20 text-center">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">რაღაც ვერ ჩაიტვირთა</h1>
