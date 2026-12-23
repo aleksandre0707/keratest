@@ -14,6 +14,7 @@ const TABS: AdminTab[] = [
   { href: "/admin/requests", label: "მოთხოვნები" },
   { href: "/admin/offers", label: "შეთავაზებები" },
   { href: "/admin/products", label: "პროდუქტები" },
+  { href: "/admin/pricing", label: "ფასები და იმპორტი" },
 ];
 
 async function LiveNav() {
