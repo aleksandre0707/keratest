@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { logout } from "@/lib/auth-actions";
 import { ORDER_STATUS } from "@/lib/checkout";
-import { getMyOrders, getProfile } from "@/lib/data/account";
+import { getMyOrders, getMyRequests, getProfile } from "@/lib/data/account";
 import { formatGel } from "@/lib/format";
 import { getSessionUser } from "@/lib/supabase/session";
 import { ProfileForm } from "./profile-form";
+import { RequestsList } from "./requests-list";
 
 export const metadata: Metadata = {
   title: "ჩემი ანგარიში",
@@ -33,9 +34,10 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
   // The proxy already redirects signed-out visitors; this covers a session that ended since.
   if (!user) redirect("/login");
 
-  const [profile, orders, query] = await Promise.all([
+  const [profile, orders, requests, query] = await Promise.all([
     getProfile(user.id),
     getMyOrders(user.id),
+    getMyRequests(user.id),
     searchParams,
   ]);
 
@@ -79,65 +81,68 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
           <ProfileForm profile={profile} />
         </section>
 
-        <section
-          aria-labelledby="orders-title"
-          className="rounded-2xl border border-line p-4 sm:p-6"
-        >
-          <h2 id="orders-title" className="text-lg font-extrabold tracking-tight">
-            ჩემი შეკვეთები
-          </h2>
-          {orders.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">
-              ჯერ შეკვეთა არ გაქვთ.{" "}
-              <Link href="/" className="font-semibold text-brand hover:underline">
-                კატალოგში გადასვლა
-              </Link>
-            </p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line">
-              {orders.map((order) => {
-                const status = ORDER_STATUS[order.status] ?? {
-                  label: order.status,
-                  tone: "info" as const,
-                };
-                return (
-                  <li key={order.number}>
-                    <Link
-                      href={`/order/${order.number}`}
-                      data-testid="account-order"
-                      className="group -mx-2 flex items-start justify-between gap-4 rounded-xl px-2 py-3.5 transition-colors hover:bg-surface"
-                    >
-                      <span className="min-w-0">
-                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                          <span className="font-bold group-hover:text-brand">{order.number}</span>
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS_STYLES[status.tone]}`}
-                          >
-                            {status.label}
+        <div className="min-w-0 space-y-5">
+          <section
+            aria-labelledby="orders-title"
+            className="rounded-2xl border border-line p-4 sm:p-6"
+          >
+            <h2 id="orders-title" className="text-lg font-extrabold tracking-tight">
+              ჩემი შეკვეთები
+            </h2>
+            {orders.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">
+                ჯერ შეკვეთა არ გაქვთ.{" "}
+                <Link href="/" className="font-semibold text-brand hover:underline">
+                  კატალოგში გადასვლა
+                </Link>
+              </p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line">
+                {orders.map((order) => {
+                  const status = ORDER_STATUS[order.status] ?? {
+                    label: order.status,
+                    tone: "info" as const,
+                  };
+                  return (
+                    <li key={order.number}>
+                      <Link
+                        href={`/order/${order.number}`}
+                        data-testid="account-order"
+                        className="group -mx-2 flex items-start justify-between gap-4 rounded-xl px-2 py-3.5 transition-colors hover:bg-surface"
+                      >
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <span className="font-bold group-hover:text-brand">{order.number}</span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS_STYLES[status.tone]}`}
+                            >
+                              {status.label}
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-[13px] text-muted">
+                            <time dateTime={order.createdAt}>
+                              {orderDate.format(new Date(order.createdAt))}
+                            </time>
+                            {order.items && ` · ${order.items}`}
                           </span>
                         </span>
-                        <span className="mt-1 block text-[13px] text-muted">
-                          <time dateTime={order.createdAt}>
-                            {orderDate.format(new Date(order.createdAt))}
-                          </time>
-                          {order.items && ` · ${order.items}`}
+                        <span className="shrink-0 text-right">
+                          <span className="block font-bold tabular-nums">
+                            {formatGel(order.total)}
+                          </span>
+                          <span className="block max-w-36 text-[13px] text-muted">
+                            {order.payment}
+                          </span>
                         </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block font-bold tabular-nums">
-                          {formatGel(order.total)}
-                        </span>
-                        <span className="block max-w-36 text-[13px] text-muted">
-                          {order.payment}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+          <RequestsList requests={requests} />
+        </div>
       </div>
     </>
   );

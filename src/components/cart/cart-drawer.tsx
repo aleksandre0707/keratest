@@ -247,6 +247,16 @@ export function CartDrawer() {
               >
                 შოპინგის გაგრძელება
               </button>
+              <p className="pb-1 text-center text-[13px] text-muted">
+                დიდი რაოდენობა?{" "}
+                <Link
+                  href="/request?from=cart"
+                  onClick={close}
+                  className="font-semibold text-brand hover:underline"
+                >
+                  საბითუმო ფასის მოთხოვნა
+                </Link>
+              </p>
             </footer>
           </>
         )}

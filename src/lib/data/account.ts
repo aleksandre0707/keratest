@@ -1,5 +1,6 @@
 import { EMPTY_PROFILE, PROFILE_FIELDS, type Profile } from "@/lib/auth";
 import { parseOrder, type OrderView } from "@/lib/checkout";
+import { requestSummary } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
 
 // Everything here runs as the signed-in customer, so row level security
@@ -60,6 +61,35 @@ export async function findMyOrder(userId: string, number: string): Promise<Order
     .maybeSingle();
   if (error) throw new Error(`Failed to load order: ${error.message}`);
   return parseOrder(data);
+}
+
+export type MyRequest = {
+  id: number;
+  kind: string;
+  status: string;
+  items: string;
+  answer: string;
+  createdAt: string;
+};
+
+export async function getMyRequests(userId: string): Promise<MyRequest[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("requests")
+    .select("id,kind,status,items,admin_note,created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw new Error(`Failed to load requests: ${error.message}`);
+
+  return data.map((request) => ({
+    id: request.id,
+    kind: request.kind,
+    status: request.status,
+    items: requestSummary(request.items),
+    answer: request.admin_note,
+    createdAt: request.created_at,
+  }));
 }
 
 export type MyReview = { rating: number; body: string; approved: boolean };

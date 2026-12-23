@@ -72,15 +72,23 @@ function EmptyState({ query }: { query: CatalogQuery }) {
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
         მოგვწერეთ რა გჭირდებათ — მოვიძიებთ და ფასს შემოგთავაზებთ.
       </p>
-      <a
-        href={whatsappUrl(text)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-      >
-        <WhatsAppIcon className="size-5" />
-        მოგვწერეთ WhatsApp-ზე
-      </a>
+      <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+        <Link
+          href={query.q ? `/request?q=${encodeURIComponent(query.q)}` : "/request"}
+          className="inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+        >
+          მოგვიძიეთ
+        </Link>
+        <a
+          href={whatsappUrl(text)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <WhatsAppIcon className="size-5" />
+          მოგვწერეთ WhatsApp-ზე
+        </a>
+      </div>
     </div>
   );
 }
