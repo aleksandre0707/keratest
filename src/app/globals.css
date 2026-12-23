@@ -114,3 +114,24 @@ html:has(dialog[open]) {
 body:has([data-admin]) .storefront-float {
   display: none;
 }
+
+/* A printed invoice is the sheet alone: no site header, footer, floating
+   buttons or admin tabs, and no browser-drawn margins around a framed card. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body:has([data-invoice]) > :not(main),
+  body:has([data-invoice]) [data-print-hide] {
+    display: none !important;
+  }
+
+  body:has([data-invoice]) [data-admin] {
+    padding: 0;
+  }
+
+  [data-invoice] {
+    print-color-adjust: exact;
+  }
+}

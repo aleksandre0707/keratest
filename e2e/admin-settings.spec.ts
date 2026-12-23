@@ -11,7 +11,10 @@ const chatId = () => sql(`select telegram_chat_id from public.admin_settings`);
 const alert = (page: Page) =>
   page.locator('[role="alert"]:not(#__next-route-announcer__)').filter({ visible: true });
 
-test.afterAll(() => {
+test.afterAll(({}, testInfo) => {
+  // Only the project that writes the row clears it: the other one finishing
+  // first must not wipe the value in the middle of this test.
+  if (testInfo.project.name !== "desktop") return;
   sql(`update public.admin_settings set telegram_chat_id = ''`);
 });
 

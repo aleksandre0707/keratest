@@ -3,11 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CheckIcon, WhatsAppIcon } from "@/components/icons";
 import { findPayment, isOrderNumber, ORDER_STATUS, TRANSFER, type OrderView } from "@/lib/checkout";
-import { findMyOrder } from "@/lib/data/account";
-import { findOrder } from "@/lib/data/orders";
+import { findVisitorOrder } from "@/lib/data/order-access";
 import { formatGel } from "@/lib/format";
-import { readOrderAccess } from "@/lib/order-cookie";
-import { getSessionUser } from "@/lib/supabase/session";
 import { hasRequisites, REQUISITES, STORE, telUrl, whatsappUrl } from "@/lib/store";
 import { TrackForm } from "../../track/track-form";
 import { ClearCartAfterOrder } from "./placed";
@@ -96,6 +93,13 @@ function NextStep({ order }: { order: OrderView }) {
             {STORE.hours}).
           </p>
         )}
+        <Link
+          href={`/order/${order.number}/invoice`}
+          data-testid="invoice-link"
+          className="mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+        >
+          ინვოისის ნახვა და ბეჭდვა
+        </Link>
       </section>
     );
   }
@@ -130,23 +134,12 @@ function NextStep({ order }: { order: OrderView }) {
 }
 
 async function OrderBody({ params, searchParams }: Props) {
-  const [{ number }, query, access, user] = await Promise.all([
-    params,
-    searchParams,
-    readOrderAccess(),
-    getSessionUser(),
-  ]);
+  const [{ number }, query] = await Promise.all([params, searchParams]);
   // "1": placed from the cart, which is then emptied. "offer": placed from a personal offer.
   const justPlaced = query.placed === "1" || query.placed === "offer";
 
   // A signed-in customer sees their own orders; a guest needs the number + phone cookie.
-  let order: OrderView | null = null;
-  let mine = false;
-  if (isOrderNumber(number)) {
-    if (user) order = await findMyOrder(user.id, number);
-    mine = order !== null;
-    if (!order && access?.number === number) order = await findOrder(access);
-  }
+  const { order, mine } = await findVisitorOrder(number);
 
   if (!order) {
     return (
@@ -269,6 +262,16 @@ async function OrderBody({ params, searchParams }: Props) {
             {order.company && <Row label="კომპანია">{order.company}</Row>}
             {order.taxId && <Row label="ს/კ / პ/ნ">{order.taxId}</Row>}
             <Row label="გადახდა">{order.payment}</Row>
+            {order.invoiceNo && (
+              <Row label="ინვოისი">
+                <Link
+                  href={`/order/${order.number}/invoice`}
+                  className="text-brand underline underline-offset-2"
+                >
+                  № {order.invoiceNo}
+                </Link>
+              </Row>
+            )}
           </dl>
         </section>
 

@@ -221,6 +221,7 @@ test("order, offer and detail pages pass the automated accessibility rules", asy
     await page.getByRole("button", { name: "სტატუსის ნახვა" }).click();
     await expect(page.getByTestId("order-number")).toHaveText(number);
     await audit(page, `/order/${number}`, findings);
+    await audit(page, `/order/${number}/invoice`, findings);
     await audit(page, `/offer/${token}`, findings);
 
     // The code page, then the admin's detail pages.
@@ -229,7 +230,11 @@ test("order, offer and detail pages pass the automated accessibility rules", asy
     await audit(page, "/admin/2fa", findings);
     await enrollSecondFactor(page);
     const productId = sql("select min(id) from public.products where active").split("\n")[0];
-    for (const path of [`/admin/orders/${number}`, `/admin/products/${productId}`]) {
+    for (const path of [
+      `/admin/orders/${number}`,
+      `/admin/orders/${number}/invoice`,
+      `/admin/products/${productId}`,
+    ]) {
       await audit(page, path, findings);
     }
   } finally {
