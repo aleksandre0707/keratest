@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CompareBar } from "@/components/lists/compare-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { Notice } from "@/components/notice";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { isIndexable } from "@/lib/seo";
@@ -53,6 +54,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        {/* Reads the current path to pick up a confirmation after a redirect. */}
+        <Suspense fallback={null}>
+          <Notice />
+        </Suspense>
         <WhatsAppButton />
         {/* Reads the current path to close itself on navigation, hence the boundary. */}
         <Suspense fallback={null}>

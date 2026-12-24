@@ -10,6 +10,12 @@ export const INFO_PAGES = [
   { slug: "terms", title: "წესები და პირობები" },
 ] as const;
 
+/**
+ * The texts of these pages are samples until a lawyer has gone through them.
+ * Set to true together with the reviewed texts (admin launch list reads it).
+ */
+export const LEGAL_REVIEWED = false;
+
 export type InfoSlug = (typeof INFO_PAGES)[number]["slug"];
 
 export function isInfoSlug(value: string): value is InfoSlug {

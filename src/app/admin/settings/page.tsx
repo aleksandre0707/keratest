@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getUnusedImages } from "@/lib/data/admin-images";
+import { getLaunchFacts } from "@/lib/data/admin-launch";
 import { getAdminSettings } from "@/lib/data/admin-settings";
 import { formatBytes } from "@/lib/images";
+import { launchChecks } from "@/lib/launch";
 import { ImageCleanup } from "./image-cleanup";
+import { LaunchList } from "./launch-list";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "პარამეტრები" };
@@ -26,6 +29,7 @@ function Protection({ on, label, off }: { on: boolean; label: string; off: strin
 async function Settings() {
   const settings = await getAdminSettings();
   const { protection } = settings;
+  const checks = launchChecks(await getLaunchFacts(settings));
   return (
     <>
       <SettingsForm
@@ -37,6 +41,7 @@ async function Settings() {
         }}
         telegramToken={settings.telegramToken}
       />
+      <LaunchList checks={checks} />
       <section
         aria-labelledby="settings-protection"
         data-testid="protection"

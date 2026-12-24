@@ -22,6 +22,27 @@ export function safeNext(value: unknown, fallback = "/account"): string {
   return value;
 }
 
+/**
+ * Confirmations for actions that end in a redirect. The action leaves the key
+ * in a short-lived cookie and the next page shows the text once
+ * (src/components/notice.tsx). Not a secret and not trusted for anything.
+ */
+export const NOTICE_COOKIE = "kera-notice";
+export const NOTICES = {
+  welcome: {
+    tone: "ok",
+    title: "ანგარიში შეიქმნა",
+    text: "მოგესალმებით! აქ ნახავთ თქვენს შეკვეთებს და მოთხოვნებს.",
+  },
+  "signed-in": { tone: "ok", title: "შესული ხართ", text: "კეთილი იყოს თქვენი დაბრუნება." },
+  "signed-out": {
+    tone: "info",
+    title: "გასული ხართ ანგარიშიდან",
+    text: "თქვენი კალათა და სასურველები ამ მოწყობილობაზე რჩება.",
+  },
+} as const satisfies Record<string, { tone: "ok" | "info"; title: string; text: string }>;
+export type NoticeKey = keyof typeof NOTICES;
+
 export const ADMIN_2FA_PATH = "/admin/2fa";
 
 export function isAdminPath(path: string): boolean {

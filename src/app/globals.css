@@ -23,6 +23,37 @@
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.18);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
   --animate-slide-in: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-notice: 0 2px 6px rgb(15 23 42 / 0.06), 0 18px 44px -14px rgb(15 23 42 / 0.3);
+  --animate-notice-in: notice-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  --animate-notice-out: notice-out 0.2s ease-in both;
+  --animate-notice-timer: notice-timer 7s linear both;
+
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes notice-out {
+    to {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+
+  @keyframes notice-timer {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
 
   @keyframes slide-in {
     from {
