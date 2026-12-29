@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { STORE } from "@/lib/store";
+import { Link } from "@/components/link";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -24,14 +23,14 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /** Mark only on phones (the search field needs the room); mark + name from `sm` up. */
-export function Logo() {
+export function Logo({ name, label }: { name: string; label: string }) {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5">
       <LogoMark className="size-10" />
       {/* The link is named once, the same at every size; the visible words are decoration to a screen reader. */}
-      <span className="sr-only">{STORE.name} — მთავარი გვერდი</span>
+      <span className="sr-only">{label}</span>
       <span aria-hidden="true" className="hidden leading-tight sm:block">
-        <span className="block text-xl font-bold tracking-tight">{STORE.name}</span>
+        <span className="block text-xl font-bold tracking-tight">{name}</span>
       </span>
     </Link>
   );

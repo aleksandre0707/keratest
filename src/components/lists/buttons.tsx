@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { fmt } from "@/lib/i18n/dict";
+import { useUi } from "../locale";
 import { CompareIcon, HeartIcon } from "../icons";
 import { toggleCompare, toggleWish, useCompare, useWishlist } from "./store";
 
@@ -10,6 +12,7 @@ type Props = { productId: number; name: string };
 export function CardListButtons({ productId, name }: Props) {
   const wished = useWishlist().includes(productId);
   const compared = useCompare().includes(productId);
+  const ui = useUi();
   // Above the card's stretched link, so the buttons get their own clicks.
   const base =
     "relative z-10 flex size-9 cursor-pointer items-center justify-center rounded-full border bg-white/90 transition-colors";
@@ -20,7 +23,7 @@ export function CardListButtons({ productId, name }: Props) {
         type="button"
         data-testid="wish-toggle"
         aria-pressed={wished}
-        aria-label={`სასურველებში: ${name}`}
+        aria-label={fmt(ui.wishNamed, { name })}
         onClick={() => toggleWish(productId)}
         className={`${base} ${wished ? "border-accent/30 text-accent-strong" : "border-transparent text-muted hover:text-accent-strong"}`}
       >
@@ -30,7 +33,7 @@ export function CardListButtons({ productId, name }: Props) {
         type="button"
         data-testid="compare-toggle"
         aria-pressed={compared}
-        aria-label={`შედარება: ${name}`}
+        aria-label={fmt(ui.compareNamed, { name })}
         onClick={() => toggleCompare(productId)}
         className={`${base} ${compared ? "border-brand bg-brand! text-white" : "border-transparent text-muted hover:text-brand"}`}
       >
@@ -44,6 +47,7 @@ export function CardListButtons({ productId, name }: Props) {
 export function ProductListButtons({ productId }: { productId: number }) {
   const wished = useWishlist().includes(productId);
   const compared = useCompare().includes(productId);
+  const ui = useUi();
   const base =
     "flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors";
 
@@ -57,7 +61,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
         className={`${base} ${wished ? "border-accent/40 bg-accent-strong/5 text-accent-strong" : "border-line bg-white hover:border-faint/70"}`}
       >
         <HeartIcon filled={wished} className="size-4.5 shrink-0" />
-        <span className="truncate">{wished ? "სასურველებშია" : "სასურველებში"}</span>
+        <span className="truncate">{wished ? ui.wishAdded : ui.wishAdd}</span>
       </button>
       <button
         type="button"
@@ -67,7 +71,7 @@ export function ProductListButtons({ productId }: { productId: number }) {
         className={`${base} ${compared ? "border-brand bg-brand-soft text-brand" : "border-line bg-white hover:border-faint/70"}`}
       >
         <CompareIcon className="size-4.5 shrink-0" />
-        <span className="truncate">{compared ? "შედარებაშია" : "შედარება"}</span>
+        <span className="truncate">{compared ? ui.compareAdded : ui.compare}</span>
       </button>
     </div>
   );
@@ -76,11 +80,12 @@ export function ProductListButtons({ productId }: { productId: number }) {
 /** Header link to the wishlist with a count. On phones it appears once something is saved. */
 export function WishlistLink() {
   const count = useWishlist().length;
+  const ui = useUi();
   return (
     <Link
       href="/wishlist"
       data-testid="wishlist-link"
-      aria-label={count > 0 ? `სასურველები, ${count} პროდუქტი` : "სასურველები"}
+      aria-label={count > 0 ? fmt(ui.wishlistCount, { n: count }) : ui.wishlist}
       className={`relative size-11 shrink-0 items-center justify-center rounded-xl text-ink transition-colors hover:bg-surface ${
         count > 0 ? "flex" : "hidden sm:flex"
       }`}

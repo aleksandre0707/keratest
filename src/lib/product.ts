@@ -1,5 +1,8 @@
 // Product page logic. Pure functions only, so everything here is unit-tested.
 
+import { dictFor, fmt, plural } from "./i18n/dict";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
+import { noteText, subName, warrantyText } from "./i18n/terms";
 import {
   productName,
   productPath,
@@ -62,18 +65,20 @@ function cell(value: unknown): string {
  */
 export function productSpecs(
   p: Pick<ProductDetail, "specs" | "brand" | "model" | "sub" | "note" | "warranty">,
+  locale: Locale = DEFAULT_LOCALE,
 ): { rows: SpecRow[]; full: boolean } {
+  const t = dictFor(locale).product;
   const entered = (Array.isArray(p.specs) ? p.specs : [])
     .map((row) => (Array.isArray(row) ? { label: cell(row[0]), value: cell(row[1]) } : null))
     .filter((row): row is SpecRow => !!row && !!row.label && !!row.value);
   if (entered.length > 0) return { rows: entered, full: true };
 
   const basic: SpecRow[] = [
-    { label: "ბრენდი", value: p.brand },
-    { label: "მოდელი", value: p.model },
-    { label: "ტიპი", value: p.sub },
-    { label: "მოკლედ", value: p.note },
-    { label: "გარანტია", value: p.warranty },
+    { label: t.specBrand, value: p.brand },
+    { label: t.specModel, value: p.model },
+    { label: t.specType, value: subName(p.sub, locale) },
+    { label: t.specNote, value: noteText(p.note, locale) },
+    { label: t.specWarranty, value: warrantyText(p.warranty, locale) },
   ];
   return { rows: basic.filter((row) => row.value), full: false };
 }
@@ -99,47 +104,67 @@ export function reviewSummary(reviews: readonly Pick<Review, "rating">[]): {
   return { count: reviews.length, average: Math.round((total / reviews.length) * 10) / 10 };
 }
 
-export function reviewCountLabel(count: number): string {
-  return `${count} შეფასება`;
+export function reviewCountLabel(count: number, locale: Locale = DEFAULT_LOCALE): string {
+  const t = dictFor(locale).product;
+  return plural(count, t.reviewsOne, t.reviewsMany);
 }
 
 /** What the buyer is told about getting the product, next to the stock badge. */
-export function availability(p: Pick<CatalogProduct, "stock_status" | "lead_days">): {
+export function availability(
+  p: Pick<CatalogProduct, "stock_status" | "lead_days">,
+  locale: Locale = DEFAULT_LOCALE,
+): {
   label: string;
   tone: StockTone;
   detail: string;
 } {
-  const stock = stockInfo(p);
-  if (stock.tone === "out") return { ...stock, detail: "მოგვწერეთ — მოვიძიებთ" };
+  const t = dictFor(locale);
+  const stock = stockInfo(p, locale);
+  if (stock.tone === "out") return { ...stock, detail: t.product.availOut };
   if (stock.tone === "wait") {
     return {
-      label: "შეკვეთით",
+      label: t.catalog.stockOrder,
       tone: "wait",
       detail: p.lead_days
-        ? `მოგაწვდით შეკვეთიდან ${p.lead_days} დღეში`
-        : "მოგაწვდით რამდენიმე დღეში",
+        ? fmt(t.product.availOrderDays, { n: p.lead_days })
+        : t.product.availOrder,
     };
   }
-  return { ...stock, detail: "მიწოდება 1–3 სამუშაო დღეში" };
+  return { ...stock, detail: t.product.availOk };
 }
 
 /** Display-only estimate; the charged fee is always computed by the database. */
-export function deliveryLine(price: number, d: DeliveryInfo): string {
-  if (price >= d.freeDeliveryFrom) return "უფასო მთელ საქართველოში";
-  return `თბილისში ${formatGel(d.feeTbilisi)}, რეგიონებში ${formatGel(d.feeRegions)} · უფასო ${formatGel(d.freeDeliveryFrom)}-დან`;
+export function deliveryLine(
+  price: number,
+  d: DeliveryInfo,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const t = dictFor(locale).product;
+  if (price >= d.freeDeliveryFrom) return t.deliveryFree;
+  return fmt(t.deliveryPaid, {
+    tbilisi: formatGel(d.feeTbilisi),
+    regions: formatGel(d.feeRegions),
+    free: formatGel(d.freeDeliveryFrom),
+  });
 }
 
 export function savings(p: Pick<CatalogProduct, "price" | "old_price">): number {
   return p.old_price && p.old_price > p.price ? p.old_price - p.price : 0;
 }
 
-export function productMetaDescription(p: ProductDetail, d: DeliveryInfo): string {
+export function productMetaDescription(
+  p: ProductDetail,
+  d: DeliveryInfo,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const t = dictFor(locale).product;
   const name = productName(p);
+  const note = noteText(p.note, locale);
   return [
-    `${p.sub} ${name}${p.note ? `: ${p.note}` : ""}.`,
-    `ფასი ${formatGel(p.price)}.`,
-    p.warranty ? `გარანტია ${p.warranty}.` : "",
-    `მიწოდება უფასოა ${formatGel(d.freeDeliveryFrom)}-დან.`,
+    `${subName(p.sub, locale)} ${name}${note ? `: ${note}` : ""}.`,
+    fmt(t.metaPrice, { price: formatGel(p.price) }),
+    p.warranty ? fmt(t.metaWarranty, { warranty: warrantyText(p.warranty, locale) }) : "",
+    fmt(t.metaDelivery, { free: formatGel(d.freeDeliveryFrom) }),
   ]
     .filter(Boolean)
     .join(" ");

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import {
   discountPercent,
   productName,
@@ -8,6 +8,8 @@ import {
   type StockTone,
 } from "@/lib/catalog";
 import { formatGel } from "@/lib/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import { noteText, subName } from "@/lib/i18n/terms";
 import { ApplianceIcon } from "./appliance-icon";
 import { QuickAdd } from "./cart/add-to-cart";
 import { CardListButtons } from "./lists/buttons";
@@ -22,13 +24,16 @@ const STOCK_STYLES: Record<StockTone, string> = {
 export function ProductCard({
   product,
   heading: Heading = "h3",
+  locale = DEFAULT_LOCALE,
 }: {
   product: CatalogProduct;
+  /** The page's language; the card is shared by server and client pages, so it is passed in. */
+  locale?: Locale;
   /** h2 where the cards sit directly under the page title, h3 inside a titled section. */
   heading?: "h2" | "h3";
 }) {
   const discount = discountPercent(product);
-  const stock = stockInfo(product);
+  const stock = stockInfo(product, locale);
   const name = productName(product);
   const soldOut = stock.tone === "out";
 
@@ -57,7 +62,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col gap-1 px-0.5 pt-3">
         <p className="flex items-baseline justify-between gap-2 text-xs">
           <span className="font-semibold text-ink">{product.brand}</span>
-          <span className="truncate text-faint">{product.sub}</span>
+          <span className="truncate text-faint">{subName(product.sub, locale)}</span>
         </p>
         <Heading className="line-clamp-2 text-[15px] leading-snug font-medium break-words">
           {/* The link stretches over the whole card, so the card is one click target. */}
@@ -69,7 +74,9 @@ export function ProductCard({
             {product.model}
           </Link>
         </Heading>
-        {product.note && <p className="line-clamp-1 text-[13px] text-muted">{product.note}</p>}
+        {product.note && (
+          <p className="line-clamp-1 text-[13px] text-muted">{noteText(product.note, locale)}</p>
+        )}
 
         <div className="mt-auto pt-2.5">
           {/* In stock is the normal case and says nothing; only the exceptions are labelled. */}
@@ -102,15 +109,17 @@ export function ProductCard({
 export function ProductGrid({
   products,
   heading,
+  locale,
 }: {
   products: CatalogProduct[];
   heading?: "h2" | "h3";
+  locale?: Locale;
 }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
         <li key={product.id}>
-          <ProductCard product={product} heading={heading} />
+          <ProductCard product={product} heading={heading} locale={locale} />
         </li>
       ))}
     </ul>

@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { addToCart } from "@/lib/cart";
+import { fmt } from "@/lib/i18n/dict";
 import { CartIcon, CheckIcon } from "../icons";
+import { useUi } from "../locale";
 import { Quantity } from "./quantity";
 import { setCartOpen, updateCart } from "./store";
 
 /** Product page: choose a quantity, add, and see the cart open as confirmation. */
 export function AddToCart({ productId, name }: { productId: number; name: string }) {
   const [qty, setQty] = useState(1);
+  const ui = useUi();
 
   return (
     <div className="flex gap-2.5">
@@ -24,7 +27,7 @@ export function AddToCart({ productId, name }: { productId: number; name: string
         className="inline-flex h-13 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
       >
         <CartIcon className="size-5 shrink-0" />
-        <span className="truncate">კალათაში დამატება</span>
+        <span className="truncate">{ui.addToCart}</span>
       </button>
     </div>
   );
@@ -36,6 +39,7 @@ export function AddToCart({ productId, name }: { productId: number; name: string
  */
 export function QuickAdd({ productId, name }: { productId: number; name: string }) {
   const [added, setAdded] = useState(false);
+  const ui = useUi();
 
   useEffect(() => {
     if (!added) return;
@@ -51,7 +55,7 @@ export function QuickAdd({ productId, name }: { productId: number; name: string 
         updateCart((cart) => addToCart(cart, productId));
         setAdded(true);
       }}
-      aria-label={added ? `დაემატა კალათაში: ${name}` : `კალათაში დამატება: ${name}`}
+      aria-label={fmt(added ? ui.addedToCart : ui.addToCartNamed, { name })}
       aria-live="polite"
       // Above the card's stretched link, so it gets its own clicks.
       className={`relative z-10 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${

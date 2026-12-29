@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { fmt } from "@/lib/i18n/dict";
+import { useUi } from "./locale";
 import { ApplianceIcon } from "./appliance-icon";
 
 type Props = {
@@ -18,6 +20,7 @@ type Props = {
 
 /** Main photo with thumbnails. Photos that fail to load disappear instead of showing as broken. */
 export function ProductGallery({ images, alt, icon, discount, dimmed = false }: Props) {
+  const ui = useUi();
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -60,7 +63,7 @@ export function ProductGallery({ images, alt, icon, discount, dimmed = false }: 
               <button
                 type="button"
                 onClick={() => setSelected(src)}
-                aria-label={`სურათი ${index + 1}`}
+                aria-label={fmt(ui.image, { n: index + 1 })}
                 aria-current={src === current ? "true" : undefined}
                 className={`relative block size-16 cursor-pointer overflow-hidden rounded-xl border bg-surface transition-colors sm:size-20 ${
                   src === current

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { splitLocale } from "@/lib/i18n/locale";
 import { usePathname } from "next/navigation";
 import { MAX_COMPARE } from "@/lib/lists";
 import { CloseIcon, CompareIcon } from "../icons";
@@ -15,7 +16,7 @@ export function CompareBar() {
   const count = useCompare().length;
   const notice = useListNotice();
   const pathname = usePathname();
-  const onComparePage = pathname === "/compare";
+  const onComparePage = splitLocale(pathname).path === "/compare";
 
   return (
     <aside

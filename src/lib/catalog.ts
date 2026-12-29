@@ -1,6 +1,9 @@
 // Catalogue logic shared by the home, category and search pages.
 // Pure functions only — no data fetching — so everything here is unit-tested.
 
+import { dictFor, fmt, plural } from "./i18n/dict";
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
+import { noteText, subName } from "./i18n/terms";
 import { CATEGORY_IDS, type CategoryId } from "./store";
 
 /** The columns a product card needs. Never includes supplier price or cost. */
@@ -20,13 +23,21 @@ export type CatalogProduct = {
   lead_days: number | null;
 };
 
-export const SORT_OPTIONS = [
-  { id: "pop", label: "რეკომენდებული" },
-  { id: "asc", label: "ფასი: იაფიდან" },
-  { id: "desc", label: "ფასი: ძვირიდან" },
-  { id: "disc", label: "ყველაზე დიდი დანაზოგი" },
-] as const;
-export type SortId = (typeof SORT_OPTIONS)[number]["id"];
+export const SORT_IDS = ["pop", "asc", "desc", "disc"] as const;
+export type SortId = (typeof SORT_IDS)[number];
+
+/** The sort choices with their labels in the given language. */
+export function sortOptions(locale: Locale = DEFAULT_LOCALE): { id: SortId; label: string }[] {
+  const t = dictFor(locale).catalog;
+  return [
+    { id: "pop", label: t.sortPop },
+    { id: "asc", label: t.sortAsc },
+    { id: "desc", label: t.sortDesc },
+    { id: "disc", label: t.sortDisc },
+  ];
+}
+/** Georgian labels; kept for code that has no language to pass. */
+export const SORT_OPTIONS = sortOptions();
 
 export type CatalogQuery = {
   sub: string;
@@ -110,23 +121,34 @@ export function productName(p: Pick<CatalogProduct, "brand" | "model">): string 
 
 export type StockTone = "ok" | "wait" | "out";
 
-export function stockInfo(p: Pick<CatalogProduct, "stock_status" | "lead_days">): {
+export function stockInfo(
+  p: Pick<CatalogProduct, "stock_status" | "lead_days">,
+  locale: Locale = DEFAULT_LOCALE,
+): {
   label: string;
   tone: StockTone;
 } {
-  if (p.stock_status === "out") return { label: "ამოიწურა", tone: "out" };
+  const t = dictFor(locale).catalog;
+  if (p.stock_status === "out") return { label: t.stockOut, tone: "out" };
   if (p.stock_status === "order") {
-    return { label: p.lead_days ? `შეკვეთით · ${p.lead_days} დღე` : "შეკვეთით", tone: "wait" };
+    return {
+      label: p.lead_days ? fmt(t.stockOrderDays, { n: p.lead_days }) : t.stockOrder,
+      tone: "wait",
+    };
   }
-  return { label: "მარაგშია", tone: "ok" };
+  return { label: t.stockOk, tone: "ok" };
 }
 
 /** Case-insensitive match over brand, model, subcategory and note. */
 export function searchProducts<T extends CatalogProduct>(products: readonly T[], q: string): T[] {
   const needle = q.trim().toLowerCase();
   if (!needle) return [];
+  // The English names of the type and note are searched too, so "refrigerator"
+  // finds the same products as the Georgian word in either language.
   return products.filter((p) =>
-    `${p.brand} ${p.model} ${p.sub} ${p.note}`.toLowerCase().includes(needle),
+    `${p.brand} ${p.model} ${p.sub} ${p.note} ${subName(p.sub, "en")} ${noteText(p.note, "en")}`
+      .toLowerCase()
+      .includes(needle),
   );
 }
 
@@ -206,6 +228,7 @@ export function topDiscounts<T extends CatalogProduct>(products: readonly T[], l
   ).slice(0, limit);
 }
 
-export function productCountLabel(count: number): string {
-  return `${count} პროდუქტი`;
+export function productCountLabel(count: number, locale: Locale = DEFAULT_LOCALE): string {
+  const t = dictFor(locale).catalog;
+  return plural(count, t.countOne, t.countMany);
 }

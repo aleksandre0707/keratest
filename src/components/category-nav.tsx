@@ -1,20 +1,25 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { usePathname } from "next/navigation";
 import { categoryPath } from "@/lib/catalog";
-import { CATEGORIES } from "@/lib/store";
+import { splitLocale } from "@/lib/i18n/locale";
+import { CATEGORIES, categoryText } from "@/lib/store";
+import { useLocale, useUi } from "./locale";
 
 /**
  * Category bar under the header. On the wide home page the same categories are
  * listed beside the slider, so the bar steps aside there.
  */
 export function CategoryNav() {
-  const pathname = usePathname();
+  // Without the language, so "/en" is the home page too.
+  const pathname = splitLocale(usePathname()).path;
+  const locale = useLocale();
+  const ui = useUi();
 
   return (
     <div className={`border-b border-line bg-white ${pathname === "/" ? "lg:hidden" : ""}`}>
-      <nav aria-label="კატეგორიები" className="container-page scrollbar-none overflow-x-auto">
+      <nav aria-label={ui.categories} className="container-page scrollbar-none overflow-x-auto">
         <ul className="flex gap-6 sm:gap-8">
           {CATEGORIES.map((category) => {
             const href = categoryPath(category.id);
@@ -30,7 +35,7 @@ export function CategoryNav() {
                       : "border-transparent font-medium text-muted hover:text-ink"
                   }`}
                 >
-                  {category.name}
+                  {categoryText(category, locale).name}
                 </Link>
               </li>
             );

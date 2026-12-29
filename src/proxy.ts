@@ -2,6 +2,20 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_2FA_PATH, admin2faPath, adminNext, loginPath, safeNext } from "@/lib/auth";
 import { isCategoryId } from "@/lib/catalog";
+import {
+  DEFAULT_LOCALE,
+  GONE_SEGMENT,
+  LANG_COOKIE,
+  MISSING_SEGMENT,
+  type Locale,
+  isKnownRoute,
+  isLocale,
+  isPlainRoute,
+  isUnlocalized,
+  localePath,
+  localizeHref,
+  splitLocale,
+} from "@/lib/i18n/locale";
 import { isInfoSlug } from "@/lib/info";
 import { parseProductParam } from "@/lib/product";
 
@@ -46,6 +60,29 @@ async function productExists(id: number): Promise<boolean> {
     return exists;
   } catch {
     return true;
+  }
+}
+
+const MISSING_TTL = 5 * 60_000;
+const missingPages = new Map<Locale, { html: string; until: number }>();
+
+/**
+ * The 404 page of a language as HTML. It is an ordinary prerendered page, so
+ * it is read once from this same site and remembered; null if that fails.
+ */
+async function missingPage(locale: Locale, request: NextRequest): Promise<string | null> {
+  const cached = missingPages.get(locale);
+  if (cached && cached.until > Date.now()) return cached.html;
+  try {
+    const url = new URL(localePath(locale, `/${MISSING_SEGMENT}`), request.url);
+    // No cookies: the page is the same for everyone.
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return null;
+    const html = await response.text();
+    missingPages.set(locale, { html, until: Date.now() + MISSING_TTL });
+    return html;
+  } catch {
+    return null;
   }
 }
 
@@ -121,14 +158,39 @@ const ACCOUNT_ONLY = new Set(["account", "admin"]);
 const GUEST_ONLY = new Set(["login", "register", "forgot"]);
 
 export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { search } = request.nextUrl;
+  // The language comes from the address; everything below works on the path without it.
+  const { locale, path: pathname, prefixed } = splitLocale(request.nextUrl.pathname);
   const [, section, param = ""] = pathname.split("/");
   const session = await refreshSession(request);
+  if (!prefixed && isPlainRoute(pathname)) {
+    const plain = NextResponse.next({ request });
+    for (const { name, value, options } of session.cookies) plain.cookies.set(name, value, options);
+    for (const [key, value] of Object.entries(session.headers)) plain.headers.set(key, value);
+    return plain;
+  }
+  const remembered = request.cookies.get(LANG_COOKIE)?.value;
+  const to = (path: string) => new URL(localizeHref(locale, path), request.url);
 
   // An admin without the second factor sees one page of the panel: the code page.
   const onCodePage = pathname === ADMIN_2FA_PATH;
   let response: NextResponse | null = null;
-  if (section === "admin" && session.signedIn && (await session.isAdmin())) {
+  if (prefixed && (locale === DEFAULT_LOCALE || isUnlocalized(pathname))) {
+    // One address per page: Georgian has no prefix, and the panel has no English copy.
+    response = NextResponse.redirect(new URL(pathname + search, request.url), 308);
+  } else if (
+    !prefixed &&
+    request.method === "GET" &&
+    !isUnlocalized(pathname) &&
+    isKnownRoute(pathname) &&
+    isLocale(remembered) &&
+    remembered !== DEFAULT_LOCALE
+  ) {
+    // The visitor chose another language with the switch: a plain address opens in it.
+    response = NextResponse.redirect(
+      new URL(localePath(remembered, pathname) + search, request.url),
+    );
+  } else if (section === "admin" && session.signedIn && (await session.isAdmin())) {
     if (!session.secondFactor && !onCodePage) {
       response = NextResponse.redirect(new URL(admin2faPath(pathname + search), request.url));
     } else if (session.secondFactor && onCodePage) {
@@ -140,13 +202,15 @@ export async function proxy(request: NextRequest) {
   if (response) {
     // Decided above.
   } else if (ACCOUNT_ONLY.has(section) && !session.signedIn) {
-    response = NextResponse.redirect(new URL(loginPath(pathname + search), request.url));
+    response = NextResponse.redirect(to(loginPath(pathname + search)));
   } else if (GUEST_ONLY.has(section) && session.signedIn) {
     const next = safeNext(request.nextUrl.searchParams.get("next"));
-    response = NextResponse.redirect(new URL(next, request.url));
+    response = NextResponse.redirect(to(next));
   } else {
-    let found = true;
-    if (section === "admin") {
+    let found = isKnownRoute(pathname);
+    if (!found) {
+      // Nothing lives at this address.
+    } else if (section === "admin") {
       // Customers get the ordinary 404: the panel does not announce itself.
       found = await session.isAdmin();
     } else if (section === "c") {
@@ -157,10 +221,22 @@ export async function proxy(request: NextRequest) {
       const id = parseProductParam(param);
       found = id !== null && (await productExists(id));
     }
-    // No route matches /_not-found, so Next renders the not-found page with a 404.
-    response = found
-      ? NextResponse.next({ request })
-      : NextResponse.rewrite(new URL("/_not-found", request.url), { request });
+    // Pages live under a [lang] segment, which the address does not show.
+    const internal = (path: string) =>
+      new URL(`/${locale}${path === "/" ? "" : path}${search}`, request.url);
+    if (found) {
+      response = NextResponse.rewrite(internal(pathname), { request });
+    } else {
+      // A real 404 status with the whole page in the visitor's language.
+      const html = await missingPage(locale, request);
+      response =
+        html === null
+          ? NextResponse.rewrite(internal(`/${GONE_SEGMENT}`), { request })
+          : new NextResponse(html, {
+              status: 404,
+              headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+            });
+    }
   }
 
   for (const { name, value, options } of session.cookies) {
