@@ -2,11 +2,29 @@
 // and schema.org data. Pure functions; pages decide where to place them.
 
 import { categoryPath, productName, productPath, type CatalogProduct } from "./catalog";
+import { LOCALES, localePath, type Locale } from "./i18n/locale";
 import { INFO_PAGES, infoPath } from "./info";
 import { CATEGORIES, STORE } from "./store";
 
 export function absoluteUrl(path: string, siteUrl: string): string {
   return new URL(path, siteUrl).toString();
+}
+
+/**
+ * A page that exists in both languages: each version is its own canonical
+ * address and names the other one, so search engines show the right language.
+ */
+export function languageAlternates(
+  path: string,
+  locale: Locale,
+): { canonical: string; languages: Record<string, string> } {
+  return {
+    canonical: localePath(locale, path),
+    languages: {
+      ...Object.fromEntries(LOCALES.map((code) => [code, localePath(code, path)])),
+      "x-default": path,
+    },
+  };
 }
 
 // ---- crawling ----

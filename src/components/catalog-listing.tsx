@@ -1,11 +1,14 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import {
   catalogHref,
   productCountLabel,
-  SORT_OPTIONS,
+  sortOptions,
   type CatalogProduct,
   type CatalogQuery,
 } from "@/lib/catalog";
+import { fmt, type Dict } from "@/lib/i18n/dict";
+import { getDict, getLocale } from "@/lib/i18n/server";
+import { subName } from "@/lib/i18n/terms";
 import { whatsappUrl } from "@/lib/store";
 import { CheckIcon, WhatsAppIcon } from "./icons";
 import { ProductGrid } from "./product-card";
@@ -60,24 +63,22 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-function EmptyState({ query }: { query: CatalogQuery }) {
-  const text = query.q
-    ? `გამარჯობა! ვეძებ: ${query.q}`
-    : "გამარჯობა! ვერ ვიპოვე საიტზე ის, რაც მჭირდება.";
+function EmptyState({ query, t }: { query: CatalogQuery; t: Dict }) {
+  const text = query.q ? fmt(t.catalog.whatsappSearch, { q: query.q }) : t.catalog.whatsappEmpty;
   return (
     <div className="rounded-2xl border border-dashed border-line bg-surface px-6 py-14 text-center">
       <p className="text-lg font-bold">
-        {query.q ? `„${query.q}“ საიტზე არ გვაქვს` : "ამ ფილტრით პროდუქტი არ არის"}
+        {query.q ? fmt(t.catalog.emptySearch, { q: query.q }) : t.catalog.emptyFilter}
       </p>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-        მოგვწერეთ რა გჭირდებათ — მოვიძიებთ და ფასს შემოგთავაზებთ.
+        {t.catalog.emptyText}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2.5">
         <Link
           href={query.q ? `/request?q=${encodeURIComponent(query.q)}` : "/request"}
           className="inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          მოგვიძიეთ
+          {t.catalog.findForMe}
         </Link>
         <a
           href={whatsappUrl(text)}
@@ -86,7 +87,7 @@ function EmptyState({ query }: { query: CatalogQuery }) {
           className="inline-flex h-11 items-center gap-2 rounded-xl bg-whatsapp px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
         >
           <WhatsAppIcon className="size-5" />
-          მოგვწერეთ WhatsApp-ზე
+          {t.common.whatsappUs}
         </a>
       </div>
     </div>
@@ -98,7 +99,7 @@ function EmptyState({ query }: { query: CatalogQuery }) {
  * a link (or, for sorting, a select that navigates), so results are shareable
  * and work with the back button.
  */
-export function CatalogListing({
+export async function CatalogListing({
   basePath,
   query,
   products,
@@ -112,28 +113,31 @@ export function CatalogListing({
   brands?: { name: string; count: number }[];
 }) {
   const href = (patch: Partial<CatalogQuery>) => catalogHref(basePath, query, patch);
+  const [t, locale] = await Promise.all([getDict(), getLocale()]);
 
   return (
     <div className="space-y-5">
       {(subs.length > 1 || brands.length > 1) && (
         <div className="space-y-2.5">
           {subs.length > 1 && (
-            <ChipRow label="ტიპი">
+            <ChipRow label={t.catalog.type}>
               <Chip href={href({ sub: "", brand: "" })} active={!query.sub}>
-                ყველა<span className="sm:hidden"> ტიპი</span>
+                {t.catalog.all}
+                <span className="sm:hidden">{t.catalog.allTypesSuffix}</span>
               </Chip>
               {subs.map((sub) => (
                 // Changing the type resets the brand: it may not exist in the new type.
                 <Chip key={sub} href={href({ sub, brand: "" })} active={query.sub === sub}>
-                  {sub}
+                  {subName(sub, locale)}
                 </Chip>
               ))}
             </ChipRow>
           )}
           {brands.length > 1 && (
-            <ChipRow label="ბრენდი">
+            <ChipRow label={t.catalog.brand}>
               <Chip href={href({ brand: "" })} active={!query.brand}>
-                ყველა<span className="sm:hidden"> ბრენდი</span>
+                {t.catalog.all}
+                <span className="sm:hidden">{t.catalog.allBrandsSuffix}</span>
               </Chip>
               {brands.map((brand) => (
                 <Chip
@@ -152,7 +156,7 @@ export function CatalogListing({
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y border-line py-3">
         <p className="text-sm font-semibold text-muted tabular-nums" data-testid="result-count">
-          {productCountLabel(products.length)}
+          {productCountLabel(products.length, locale)}
         </p>
         <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3">
           <Link
@@ -169,11 +173,11 @@ export function CatalogListing({
             >
               {query.inStock && <CheckIcon className="size-3.5" />}
             </span>
-            მხოლოდ მარაგში
+            {t.catalog.inStockOnly}
           </Link>
           <SortSelect
             value={query.sort}
-            options={SORT_OPTIONS.map((option) => ({
+            options={sortOptions(locale).map((option) => ({
               id: option.id,
               label: option.label,
               href: href({ sort: option.id }),
@@ -183,9 +187,9 @@ export function CatalogListing({
       </div>
 
       {products.length > 0 ? (
-        <ProductGrid products={products} heading="h2" />
+        <ProductGrid products={products} heading="h2" locale={locale} />
       ) : (
-        <EmptyState query={query} />
+        <EmptyState query={query} t={t} />
       )}
     </div>
   );

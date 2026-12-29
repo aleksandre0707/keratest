@@ -3,7 +3,9 @@
 import Form from "next/form";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, type RefObject } from "react";
+import { localizeHref } from "@/lib/i18n/locale";
 import { SearchIcon } from "./icons";
+import { useLocale, useUi } from "./locale";
 
 /**
  * Keeps the field in step with `?q=` after navigation. It renders nothing and
@@ -29,11 +31,18 @@ function SyncFromUrl({ inputRef }: { inputRef: RefObject<HTMLInputElement | null
 /** Header search: a plain GET form to /search, enhanced with client navigation. */
 export function SearchBox() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const locale = useLocale();
+  const ui = useUi();
 
   return (
-    <Form action="/search" role="search" aria-label="საიტზე ძებნა" className="relative w-full">
+    <Form
+      action={localizeHref(locale, "/search")}
+      role="search"
+      aria-label={ui.siteSearch}
+      className="relative w-full"
+    >
       <label htmlFor="site-search" className="sr-only">
-        ძებნა
+        {ui.search}
       </label>
       <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-brand" />
       <input
@@ -41,7 +50,7 @@ export function SearchBox() {
         id="site-search"
         name="q"
         type="search"
-        placeholder="მოძებნე: მაცივარი, Beko, WSRE…"
+        placeholder={ui.searchPlaceholder}
         autoComplete="off"
         enterKeyHint="search"
         maxLength={80}

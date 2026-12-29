@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { fmt } from "@/lib/i18n/dict";
+import { useUi } from "./locale";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Slide = {
@@ -84,13 +86,14 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
     return () => window.clearTimeout(timer);
   }, [many, paused, held, index, go]);
 
+  const ui = useUi();
   const control =
     "flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-muted transition-colors hover:border-brand hover:text-brand";
 
   return (
     <section
-      aria-roledescription="კარუსელი"
-      aria-label="შეთავაზებები"
+      aria-roledescription={ui.carousel}
+      aria-label={ui.offers}
       data-testid="home-slider"
       className="relative min-w-0"
       onMouseEnter={() => setHeld(true)}
@@ -112,7 +115,7 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
           <div
             key={slide.id}
             role="group"
-            aria-roledescription="სლაიდი"
+            aria-roledescription={ui.slide}
             aria-label={`${i + 1} / ${slides.length}`}
             data-testid="home-slide"
             className="grid h-full w-full shrink-0 snap-start grid-rows-[10rem_1fr] gap-x-8 px-5 pt-5 pb-14 lg:grid-cols-2 lg:grid-rows-1 lg:items-center lg:px-12 lg:pt-8 lg:pb-14"
@@ -147,7 +150,8 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
                 href={slide.href}
                 className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
               >
-                ნახვა<span className="sr-only">: {slide.title}</span>
+                {ui.view}
+                <span className="sr-only">: {slide.title}</span>
               </Link>
             </div>
           </div>
@@ -158,7 +162,7 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
         <div className="absolute bottom-3 left-5 flex items-center gap-1.5 lg:left-12">
           <button
             type="button"
-            aria-label="წინა შეთავაზება"
+            aria-label={ui.prevOffer}
             onClick={() => go(index - 1)}
             className={control}
           >
@@ -169,7 +173,7 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
               <button
                 key={slide.id}
                 type="button"
-                aria-label={`შეთავაზება ${i + 1}`}
+                aria-label={fmt(ui.offerN, { n: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => go(i)}
                 className="group flex h-8 min-w-6 cursor-pointer items-center justify-center px-1"
@@ -184,7 +188,7 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
           </div>
           <button
             type="button"
-            aria-label="შემდეგი შეთავაზება"
+            aria-label={ui.nextOffer}
             onClick={() => go(index + 1)}
             className={control}
           >
@@ -193,7 +197,7 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
           <button
             type="button"
             aria-pressed={paused}
-            aria-label="ავტომატური გადართვის შეჩერება"
+            aria-label={ui.pauseRotation}
             data-testid="slider-pause"
             onClick={() => setPaused((value) => !value)}
             className={`${control} ml-1 ${paused ? "border-brand text-brand" : ""}`}

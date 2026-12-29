@@ -1,19 +1,22 @@
 "use client";
 
 import { cartCount } from "@/lib/cart";
+import { fmt } from "@/lib/i18n/dict";
 import { CartIcon } from "../icons";
+import { useUi } from "../locale";
 import { setCartOpen, useCart } from "./store";
 
 /** Header button that opens the cart panel and shows how many items it holds. */
 export function CartButton() {
   const count = cartCount(useCart());
+  const ui = useUi();
 
   return (
     <button
       type="button"
       onClick={() => setCartOpen(true)}
       aria-haspopup="dialog"
-      aria-label={count > 0 ? `კალათა, ${count} ნივთი` : "კალათა"}
+      aria-label={count > 0 ? fmt(ui.cartCount, { n: count }) : ui.cart}
       data-testid="cart-button"
       className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink transition-colors hover:bg-surface"
     >
