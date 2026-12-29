@@ -11,7 +11,9 @@ import {
   tbilisiToday,
   type AdminOffer,
 } from "@/lib/admin-requests";
-import { getAdminOffers, getAdminRequest, siteOrigin } from "@/lib/data/admin-requests";
+import { getAdminOffersPage, getAdminRequest, siteOrigin } from "@/lib/data/admin-requests";
+import { pageCount, pageHref, parsePage } from "@/lib/paging";
+import { Pager } from "../pager";
 import { formatGel } from "@/lib/format";
 import { changeOffer } from "../actions";
 import { CopyButton } from "./copy-button";
@@ -134,9 +136,28 @@ async function Draft({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
-async function Offers() {
-  const [offers, origin] = await Promise.all([getAdminOffers(), siteOrigin()]);
+async function Offers({ searchParams }: Pick<Props, "searchParams">) {
+  const page = parsePage(await searchParams);
+  const [{ offers, total }, origin] = await Promise.all([getAdminOffersPage(page), siteOrigin()]);
   const today = tbilisiToday();
+  const pager = (
+    <Pager
+      page={page}
+      pages={pageCount(total)}
+      label="შეთავაზებების გვერდები"
+      href={(target) => pageHref("/admin/offers", {}, target)}
+    />
+  );
+  if (offers.length === 0 && total > 0) {
+    return (
+      <>
+        <p className="mt-3 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center text-muted">
+          ამ გვერდზე შეთავაზება აღარ არის.
+        </p>
+        {pager}
+      </>
+    );
+  }
   if (offers.length === 0) {
     return (
       <p className="mt-3 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center text-muted">
@@ -145,11 +166,14 @@ async function Offers() {
     );
   }
   return (
-    <ul className="divide-y divide-line">
-      {offers.map((offer) => (
-        <OfferRow key={offer.id} offer={offer} today={today} origin={origin} />
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-line">
+        {offers.map((offer) => (
+          <OfferRow key={offer.id} offer={offer} today={today} origin={origin} />
+        ))}
+      </ul>
+      {pager}
+    </>
   );
 }
 
@@ -185,7 +209,7 @@ export default function AdminOffersPage({ searchParams }: Props) {
               <div aria-hidden="true" className="animate-shimmer mt-3 h-64 rounded-xl bg-surface" />
             }
           >
-            <Offers />
+            <Offers searchParams={searchParams} />
           </Suspense>
         </section>
       </div>

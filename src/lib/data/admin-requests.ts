@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { parseRequestItems, type AdminOffer, type AdminRequest } from "@/lib/admin-requests";
+import { PAGE_SIZE, pageRange } from "@/lib/paging";
 import { SITE_URL } from "@/lib/store";
 import { requireAdmin } from "@/lib/supabase/admin";
 
@@ -44,18 +45,38 @@ const toRequest = (row: RequestRow): AdminRequest => ({
 });
 
 /**
- * The latest requests, newest first. Showing the list is what marks them as
- * seen; the returned rows keep the flag they had, so new ones are still
- * highlighted on this visit.
+ * One page of requests under a filter, newest first, with the size of the
+ * whole filtered list. Showing a request is what marks it as seen; the
+ * returned rows keep the flag they had, so new ones are still highlighted on
+ * this visit. Requests on other pages stay new until they are shown.
  */
-export async function openAdminRequests(limit = 300): Promise<AdminRequest[]> {
+export async function getAdminRequestsPage(
+  filter: string,
+  page: number,
+): Promise<{ requests: AdminRequest[]; total: number }> {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase
-    .from("requests")
-    .select(REQUEST_COLUMNS)
+  let query = supabase.from("requests").select(REQUEST_COLUMNS, { count: "exact" });
+  if (filter === "open") query = query.neq("status", "closed");
+  else if (filter !== "all") query = query.eq("status", filter);
+  const [from, to] = pageRange(page, PAGE_SIZE);
+  const { data, error, count } = await query
     .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(`Failed to load requests: ${error.message}`);
+    .order("id", { ascending: false })
+    .range(from, to);
+  // Past the last page the API answers "range not satisfiable": an empty page.
+  if (error && error.code !== "PGRST103") {
+    throw new Error(`Failed to load requests: ${error.message}`);
+  }
+  if (error) {
+    const { count: all, error: countError } = await (() => {
+      let counting = supabase.from("requests").select("id", { count: "exact", head: true });
+      if (filter === "open") counting = counting.neq("status", "closed");
+      else if (filter !== "all") counting = counting.eq("status", filter);
+      return counting;
+    })();
+    if (countError) throw new Error(`Failed to count requests: ${countError.message}`);
+    return { requests: [], total: all ?? 0 };
+  }
 
   const requests = (data as RequestRow[]).map(toRequest);
   const unseen = requests.filter((request) => !request.seen).map((request) => request.id);
@@ -66,7 +87,7 @@ export async function openAdminRequests(limit = 300): Promise<AdminRequest[]> {
       .in("id", unseen);
     if (seenError) console.error("marking requests as seen failed:", seenError.message);
   }
-  return requests;
+  return { requests, total: count ?? requests.length };
 }
 
 export async function getAdminRequest(id: number): Promise<AdminRequest | null> {
@@ -90,15 +111,28 @@ export async function countUnseenRequests(): Promise<number> {
   return count ?? 0;
 }
 
-export async function getAdminOffers(limit = 300): Promise<AdminOffer[]> {
+/** One page of offers, newest first, with the size of the whole list. */
+export async function getAdminOffersPage(
+  page: number,
+): Promise<{ offers: AdminOffer[]; total: number }> {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase
+  const [from, to] = pageRange(page, PAGE_SIZE);
+  const { data, error, count } = await supabase
     .from("offers")
     .select(
       "id, token, customer_name, phone, name, type, note, qty, price, old_price, cost, expires_at, status, order_id, created_at",
+      { count: "exact" },
     )
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .order("id", { ascending: false })
+    .range(from, to);
+  if (error && error.code === "PGRST103") {
+    const { count: all, error: countError } = await supabase
+      .from("offers")
+      .select("id", { count: "exact", head: true });
+    if (countError) throw new Error(`Failed to count offers: ${countError.message}`);
+    return { offers: [], total: all ?? 0 };
+  }
   if (error) throw new Error(`Failed to load offers: ${error.message}`);
 
   const orderIds = data.flatMap((offer) => (offer.order_id === null ? [] : [offer.order_id]));
@@ -112,7 +146,7 @@ export async function getAdminOffers(limit = 300): Promise<AdminOffer[]> {
     for (const order of orders) numbers.set(order.id, order.number);
   }
 
-  return data.map((offer) => ({
+  const offers = data.map((offer) => ({
     id: offer.id,
     token: offer.token,
     customerName: offer.customer_name,
@@ -129,6 +163,7 @@ export async function getAdminOffers(limit = 300): Promise<AdminOffer[]> {
     orderNumber: offer.order_id === null ? null : (numbers.get(offer.order_id) ?? null),
     createdAt: offer.created_at,
   }));
+  return { offers, total: count ?? offers.length };
 }
 
 /**
