@@ -288,14 +288,14 @@ async function ProductBody({ params }: { params: Props["params"] }) {
           <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
             <span
               data-testid="product-price"
-              className={`text-[2rem] leading-none font-extrabold tracking-tight sm:text-4xl ${saved > 0 ? "text-accent-strong" : "text-ink"}`}
+              className={`text-[2rem] leading-none font-extrabold tracking-tight sm:text-4xl ${saved > 0 ? "text-brand" : "text-ink"}`}
             >
               {formatGel(product.price)}
             </span>
             {saved > 0 && product.old_price && (
               <>
-                <s className="text-lg text-faint">{formatGel(product.old_price)}</s>
-                <span className="rounded-lg bg-accent-soft px-2 py-1 text-[13px] font-semibold text-accent-strong">
+                <s className="text-lg text-ink">{formatGel(product.old_price)}</s>
+                <span className="rounded-lg bg-brand-soft px-2 py-1 text-[13px] font-semibold text-brand">
                   დანაზოგი {formatGel(saved)}
                 </span>
               </>

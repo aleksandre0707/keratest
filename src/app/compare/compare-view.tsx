@@ -126,12 +126,12 @@ export function CompareView() {
                       </Link>
                       <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                         <span
-                          className={`text-lg font-extrabold ${discount > 0 ? "text-accent-strong" : ""}`}
+                          className={`text-lg font-extrabold ${discount > 0 ? "text-brand" : ""}`}
                         >
                           {formatGel(product.price)}
                         </span>
                         {discount > 0 && product.old_price && (
-                          <s className="text-[13px] text-faint">{formatGel(product.old_price)}</s>
+                          <s className="text-[13px] text-ink">{formatGel(product.old_price)}</s>
                         )}
                       </p>
                     </div>

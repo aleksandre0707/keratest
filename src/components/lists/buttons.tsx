@@ -12,7 +12,7 @@ export function CardListButtons({ productId, name }: Props) {
   const compared = useCompare().includes(productId);
   // Above the card's stretched link, so the buttons get their own clicks.
   const base =
-    "relative z-10 flex size-9 cursor-pointer items-center justify-center rounded-full border bg-white/95 shadow-sm backdrop-blur transition-colors";
+    "relative z-10 flex size-9 cursor-pointer items-center justify-center rounded-full border bg-white/90 transition-colors";
 
   return (
     <div className="absolute top-2 right-2 flex flex-col gap-1.5">
@@ -22,7 +22,7 @@ export function CardListButtons({ productId, name }: Props) {
         aria-pressed={wished}
         aria-label={`სასურველებში: ${name}`}
         onClick={() => toggleWish(productId)}
-        className={`${base} ${wished ? "border-accent/30 text-accent-strong" : "border-line text-muted hover:text-accent-strong"}`}
+        className={`${base} ${wished ? "border-accent/30 text-accent-strong" : "border-transparent text-muted hover:text-accent-strong"}`}
       >
         <HeartIcon filled={wished} className="size-4.5" />
       </button>
@@ -32,7 +32,7 @@ export function CardListButtons({ productId, name }: Props) {
         aria-pressed={compared}
         aria-label={`შედარება: ${name}`}
         onClick={() => toggleCompare(productId)}
-        className={`${base} ${compared ? "border-brand bg-brand! text-white" : "border-line text-muted hover:text-brand"}`}
+        className={`${base} ${compared ? "border-brand bg-brand! text-white" : "border-transparent text-muted hover:text-brand"}`}
       >
         <CompareIcon className="size-4.5" />
       </button>

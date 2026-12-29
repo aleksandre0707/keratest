@@ -4,36 +4,39 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { categoryPath } from "@/lib/catalog";
 import { CATEGORIES } from "@/lib/store";
-import { ApplianceIcon } from "./appliance-icon";
 
+/**
+ * Category bar under the header. On the wide home page the same categories are
+ * listed beside the slider, so the bar steps aside there.
+ */
 export function CategoryNav() {
   const pathname = usePathname();
 
   return (
-    <nav
-      aria-label="კატეგორიები"
-      className="scrollbar-none -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-    >
-      <ul className="flex gap-1.5 sm:gap-2">
-        {CATEGORIES.map((category) => {
-          const href = categoryPath(category.id);
-          const active = pathname === href;
-          return (
-            <li key={category.id} className="shrink-0">
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors ${
-                  active ? "bg-ink text-white" : "text-ink hover:bg-surface"
-                }`}
-              >
-                <ApplianceIcon name={category.icon} className="size-4.5" />
-                {category.name}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className={`border-b border-line bg-white ${pathname === "/" ? "lg:hidden" : ""}`}>
+      <nav aria-label="კატეგორიები" className="container-page scrollbar-none overflow-x-auto">
+        <ul className="flex gap-6 sm:gap-8">
+          {CATEGORIES.map((category) => {
+            const href = categoryPath(category.id);
+            const active = pathname === href;
+            return (
+              <li key={category.id} className="shrink-0">
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-12 items-center border-b-2 text-sm whitespace-nowrap transition-colors ${
+                    active
+                      ? "border-brand font-semibold text-ink"
+                      : "border-transparent font-medium text-muted hover:text-ink"
+                  }`}
+                >
+                  {category.name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
   );
 }

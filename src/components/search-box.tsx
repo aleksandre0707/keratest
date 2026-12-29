@@ -35,7 +35,7 @@ export function SearchBox() {
       <label htmlFor="site-search" className="sr-only">
         ძებნა
       </label>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-faint" />
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-brand" />
       <input
         ref={inputRef}
         id="site-search"
@@ -45,7 +45,7 @@ export function SearchBox() {
         autoComplete="off"
         enterKeyHint="search"
         maxLength={80}
-        className="h-11 w-full rounded-xl border border-line bg-surface pr-4 pl-10 text-[15px] transition-colors outline-none placeholder:text-faint hover:border-faint/60 focus:border-brand focus:bg-white"
+        className="h-11 w-full rounded-xl border-[1.5px] border-brand/45 bg-white pr-4 pl-10 text-[15px] transition-[border-color,box-shadow] outline-none placeholder:text-faint hover:border-brand/70 focus:border-brand focus:shadow-[0_0_0_4px_rgb(114_80_201/0.14)]"
       />
       <Suspense fallback={null}>
         <SyncFromUrl inputRef={inputRef} />

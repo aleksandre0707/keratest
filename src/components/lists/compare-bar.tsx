@@ -42,7 +42,7 @@ export function CompareBar() {
           >
             <CompareIcon className="size-4.5 shrink-0" />
             <span className="truncate">შედარება</span>
-            <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs tabular-nums">
+            <span className="rounded-full bg-black/25 px-2 py-0.5 text-xs tabular-nums">
               {count}/{MAX_COMPARE}
             </span>
           </Link>

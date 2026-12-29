@@ -124,7 +124,7 @@ async function OfferBody({ params }: Props) {
             <span data-testid="offer-price" className="text-2xl font-extrabold text-accent-strong">
               {formatGel(offer.price)}
             </span>
-            {offer.oldPrice && <s className="text-sm text-faint">{formatGel(offer.oldPrice)}</s>}
+            {offer.oldPrice && <s className="text-sm text-ink">{formatGel(offer.oldPrice)}</s>}
             {offer.qty > 1 && <span className="text-sm text-muted">× {offer.qty} ცალი</span>}
           </p>
           {offer.expiresAt && (

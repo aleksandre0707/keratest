@@ -31,8 +31,7 @@ export function Logo() {
       {/* The link is named once, the same at every size; the visible words are decoration to a screen reader. */}
       <span className="sr-only">{STORE.name} — მთავარი გვერდი</span>
       <span aria-hidden="true" className="hidden leading-tight sm:block">
-        <span className="block text-lg font-extrabold tracking-tight">{STORE.name}</span>
-        <span className="block text-xs text-muted">{STORE.tagline}</span>
+        <span className="block text-xl font-bold tracking-tight">{STORE.name}</span>
       </span>
     </Link>
   );
