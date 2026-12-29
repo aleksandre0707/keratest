@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["html", { open: "never" }], ["list"]] : "list",
+  // "github" writes each failure as an annotation on the run.
+  reporter: process.env.CI ? [["html", { open: "never" }], ["list"], ["github"]] : "list",
   // Both projects run in parallel against one local stack; under that load a
   // sign-up or an order can take longer than the default five seconds.
   expect: { timeout: 10_000 },

@@ -1,9 +1,9 @@
 name: CI
 
+# Work happens on local branches that are merged by hand, so every pushed
+# branch is checked, not only pull requests.
 on:
-  pull_request:
   push:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,14 +14,9 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck, test, build
+    name: Lint, typecheck, test
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      # Placeholders so the build never needs real project credentials.
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:44321
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,15 +27,13 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
-      - run: npm run build
+      # The build prerenders pages that read the catalogue and settings, so it
+      # needs a database: it runs in the e2e job, next to the local Supabase.
 
   e2e:
     name: Playwright (desktop + 390px mobile)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:44321
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,9 +47,13 @@ jobs:
       # development key printed by the CLI, not a project secret.
       - name: Start local Supabase
         run: |
-          npx supabase start -x studio,imgproxy,inbucket,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+          # Storage (photo uploads) and the mail catcher are used by the tests.
+          npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor
           key=$(npx supabase status -o env | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')
           test -n "$key"
+          # The local values (site gate, mail catcher) are the ones in
+          # .env.example; only the local anon key is filled in.
+          cp .env.example .env.local
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm run test:e2e
