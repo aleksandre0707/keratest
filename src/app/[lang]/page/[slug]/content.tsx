@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import type { DeliverySettings } from "@/lib/data/catalog";
 import { formatGel } from "@/lib/format";
 import { infoPath, type InfoSlug } from "@/lib/info";

@@ -1,6 +1,8 @@
 // The printable invoice for a bank-transfer order. Pure functions: every
 // amount comes from the stored order, nothing is recalculated here.
 
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
+
 /** Days the buyer has to pay, counted from the order date. */
 export const INVOICE_DUE_DAYS = 3;
 
@@ -63,8 +65,16 @@ const day = new Intl.DateTimeFormat("ka-GE", {
   timeZone: "Asia/Tbilisi",
 });
 
-function formatDay(date: Date): string {
-  return Number.isNaN(date.getTime()) ? "" : day.format(date);
+const dayEn = new Intl.DateTimeFormat("en-GB", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "Asia/Tbilisi",
+});
+
+function formatDay(date: Date, locale: Locale): string {
+  if (Number.isNaN(date.getTime())) return "";
+  return (locale === "en" ? dayEn : day).format(date);
 }
 
 export function invoiceState(status: string): InvoiceState {
@@ -73,7 +83,20 @@ export function invoiceState(status: string): InvoiceState {
 }
 
 /** The invoice of an order, or null when the order has none (not a bank transfer). */
-export function buildInvoice(order: InvoiceOrder, seller: Seller): Invoice | null {
+/** The few words the invoice's own lines need; the dictionary's `invoice` provides them. */
+export type InvoiceWords = Record<"sellerTaxId" | "buyerTaxId" | "purposeValue", string>;
+const KA_WORDS: InvoiceWords = {
+  sellerTaxId: "ს/კ {id}",
+  buyerTaxId: "ს/კ / პ/ნ {id}",
+  purposeValue: "ინვოისი № {no}",
+};
+
+export function buildInvoice(
+  order: InvoiceOrder,
+  seller: Seller,
+  words: InvoiceWords = KA_WORDS,
+  locale: Locale = DEFAULT_LOCALE,
+): Invoice | null {
   if (!order.invoiceNo) return null;
   const state = invoiceState(order.status);
   const created = new Date(order.createdAt);
@@ -83,13 +106,15 @@ export function buildInvoice(order: InvoiceOrder, seller: Seller): Invoice | nul
     invoiceNo: order.invoiceNo,
     orderNumber: order.number,
     state,
-    issued: formatDay(created),
+    issued: formatDay(created, locale),
     due:
-      state === "due" ? formatDay(new Date(created.getTime() + INVOICE_DUE_DAYS * 86_400_000)) : "",
+      state === "due"
+        ? formatDay(new Date(created.getTime() + INVOICE_DUE_DAYS * 86_400_000), locale)
+        : "",
     seller: {
       name: seller.company || seller.name,
       lines: [
-        seller.taxId && `ს/კ ${seller.taxId}`,
+        seller.taxId && words.sellerTaxId.replace("{id}", seller.taxId),
         seller.address,
         seller.phone,
         seller.email,
@@ -99,7 +124,7 @@ export function buildInvoice(order: InvoiceOrder, seller: Seller): Invoice | nul
       name: order.company || order.customerName,
       lines: [
         order.company && order.customerName,
-        order.taxId && `ს/კ / პ/ნ ${order.taxId}`,
+        order.taxId && words.buyerTaxId.replace("{id}", order.taxId),
         order.phone,
         place,
       ].filter(Boolean),
@@ -120,7 +145,7 @@ export function buildInvoice(order: InvoiceOrder, seller: Seller): Invoice | nul
       seller.company && seller.bank && seller.iban
         ? { recipient: seller.company, bank: seller.bank, iban: formatIban(seller.iban) }
         : null,
-    purpose: `ინვოისი № ${order.invoiceNo}`,
+    purpose: words.purposeValue.replace("{no}", order.invoiceNo),
   };
 }
 

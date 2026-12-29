@@ -2,6 +2,7 @@
 
 import { Link } from "@/components/link";
 import { useLocale } from "@/components/locale";
+import type { Dict } from "@/lib/i18n/dict";
 import { useEffect } from "react";
 import { useHydrated } from "@/components/cart/store";
 import { HeartIcon } from "@/components/icons";
@@ -12,7 +13,7 @@ import type { CatalogProduct } from "@/lib/catalog";
 import { WISH_STORAGE_KEY } from "@/lib/lists";
 import { Message } from "@/components/message";
 
-export function WishlistView() {
+export function WishlistView({ t }: { t: Dict["lists"] }) {
   const hydrated = useHydrated();
   const locale = useLocale();
   const ids = useWishlist();
@@ -29,7 +30,7 @@ export function WishlistView() {
   }, [products, ids]);
 
   if (failed) {
-    return <Message tone="error">სია ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.</Message>;
+    return <Message tone="error">{t.wishFailed}</Message>;
   }
   if (!hydrated || !products) return <ProductGridSkeleton count={4} />;
 
@@ -39,15 +40,15 @@ export function WishlistView() {
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-white text-faint">
           <HeartIcon className="size-7" />
         </span>
-        <p className="mt-4 text-lg font-bold">სია ცარიელია</p>
+        <p className="mt-4 text-lg font-bold">{t.wishEmpty}</p>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-          პროდუქტის ბარათზე დააჭირეთ გულს — პროდუქტი აქ შეინახება და მოგვიანებით ადვილად იპოვით.
+          {t.wishEmptyHint}
         </p>
         <Link
           href="/"
           className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          კატალოგში გადასვლა
+          {t.toCatalog}
         </Link>
       </div>
     );

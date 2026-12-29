@@ -1,7 +1,8 @@
 "use client";
 
 import { Captcha } from "@/components/captcha";
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { LangField, useLocale } from "@/components/locale";
 import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { ApplianceIcon } from "@/components/appliance-icon";
 import { setCartOpen, useCart, useCartView, useHydrated } from "@/components/cart/store";
@@ -18,21 +19,25 @@ import {
 import { productName } from "@/lib/catalog";
 import {
   findPayment,
-  PAYMENT_GROUPS,
+  paymentGroups,
   TRANSFER,
   validateCheckout,
   type CheckoutField,
+  type CheckoutMessages,
   type Customer,
   type FieldErrors,
 } from "@/lib/checkout";
 import { formatGel } from "@/lib/format";
+import type { Dict } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
+import { localizeHref } from "@/lib/i18n/locale";
 import { checkPromo, placeOrder, type PlaceOrderState } from "./actions";
 import { Message } from "@/components/message";
 
 const EMPTY_CUSTOMER: Customer = {
   name: "",
   phone: "",
-  city: "თბილისი",
+  city: "",
   address: "",
   company: "",
   tax_id: "",
@@ -54,7 +59,8 @@ function Field({
 }: {
   label: string;
   error?: string;
-  optional?: boolean;
+  /** The word shown after the label of a field that may stay empty. */
+  optional?: string;
   children: (props: {
     id: string;
     "aria-invalid": boolean;
@@ -66,7 +72,7 @@ function Field({
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {label}
-        {optional && <span className="ml-1.5 font-normal text-faint">არასავალდებულო</span>}
+        {optional && <span className="ml-1.5 font-normal text-faint">{optional}</span>}
       </label>
       {children({
         id,
@@ -94,8 +100,8 @@ function Step({ title, children }: { title: string; children: React.ReactNode })
 type Promo = { code: string; discount: number; itemsKey: string };
 
 /** Profile values win only where they are filled in, so the Tbilisi default survives an empty city. */
-function startingCustomer(initial?: Partial<Customer>): Customer {
-  const customer = { ...EMPTY_CUSTOMER };
+function startingCustomer(city: string, initial?: Partial<Customer>): Customer {
+  const customer = { ...EMPTY_CUSTOMER, city };
   for (const [field, value] of Object.entries(initial ?? {})) {
     if (value) customer[field as keyof Customer] = value;
   }
@@ -103,13 +109,18 @@ function startingCustomer(initial?: Partial<Customer>): Customer {
 }
 
 export function CheckoutForm({
+  t,
+  messages,
   initial,
   signedIn = false,
 }: {
+  t: Dict["checkout"];
+  messages: CheckoutMessages;
   initial?: Partial<Customer>;
   signedIn?: boolean;
 }) {
   const hydrated = useHydrated();
+  const locale = useLocale();
   const cart = useCart();
   const view = useCartView(cart);
   const lines = orderableLines(view.lines);
@@ -117,7 +128,7 @@ export function CheckoutForm({
   const items = toOrderItems(lines);
   const itemsKey = JSON.stringify(items);
 
-  const [customer, setCustomer] = useState(() => startingCustomer(initial));
+  const [customer, setCustomer] = useState(() => startingCustomer(t.defaultCity, initial));
   const [payment, setPayment] = useState(TRANSFER);
   const [agreed, setAgreed] = useState(false);
   const [localErrors, setLocalErrors] = useState<FieldErrors | null>(null);
@@ -173,19 +184,15 @@ export function CheckoutForm({
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-white text-faint">
           <CartIcon className="size-7" />
         </span>
-        <p className="mt-4 text-lg font-bold">
-          {cartIsEmpty ? "კალათა ცარიელია" : "კალათაში შესაკვეთი პროდუქტი არ არის"}
-        </p>
+        <p className="mt-4 text-lg font-bold">{cartIsEmpty ? t.emptyCart : t.nothingOrderable}</p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-          {cartIsEmpty
-            ? "შეკვეთის გასაფორმებლად ჯერ დაამატეთ პროდუქტი კალათაში."
-            : "კალათაში დარჩენილი პროდუქტები ამოიწურა."}
+          {cartIsEmpty ? t.emptyHint : t.soldOutHint}
         </p>
         <Link
           href="/"
           className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          კატალოგში გადასვლა
+          {t.toCatalog}
         </Link>
       </div>
     );
@@ -199,7 +206,7 @@ export function CheckoutForm({
       action={formAction}
       noValidate
       onSubmit={(event) => {
-        const found = validateCheckout(customer, payment, agreed);
+        const found = validateCheckout(customer, payment, agreed, messages);
         if (Object.keys(found).length > 0) {
           event.preventDefault();
           setLocalErrors(found);
@@ -210,25 +217,26 @@ export function CheckoutForm({
       }}
       className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10"
     >
+      <LangField />
       <input type="hidden" name="items" value={itemsKey} />
       <input type="hidden" name="promo" value={appliedPromo?.code ?? ""} />
 
       <div className="space-y-4 sm:space-y-5">
         {!signedIn && (
           <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">
-            გაქვთ ანგარიში?{" "}
+            {t.haveAccount}{" "}
             <Link
-              href="/login?next=%2Fcheckout"
+              href={`/login?next=${encodeURIComponent(localizeHref(locale, "/checkout"))}`}
               className="font-semibold text-brand hover:underline"
             >
-              შედით
+              {t.signIn}
             </Link>{" "}
-            — მონაცემები ავტომატურად შეივსება და შეკვეთა ისტორიაში შეინახება.
+            {t.signInTail}
           </p>
         )}
-        <Step title="საკონტაქტო მონაცემები">
+        <Step title={t.contact}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="სახელი და გვარი" error={errors.name}>
+            <Field label={t.name} error={errors.name}>
               {(props) => (
                 <input
                   {...props}
@@ -240,7 +248,7 @@ export function CheckoutForm({
                 />
               )}
             </Field>
-            <Field label="მობილური" error={errors.phone}>
+            <Field label={t.phone} error={errors.phone}>
               {(props) => (
                 <input
                   {...props}
@@ -256,7 +264,7 @@ export function CheckoutForm({
               )}
             </Field>
             <div className="sm:col-span-2">
-              <Field label="ელ. ფოსტა" optional error={errors.email}>
+              <Field label={t.email} optional={t.optional} error={errors.email}>
                 {(props) => (
                   <input
                     {...props}
@@ -273,9 +281,9 @@ export function CheckoutForm({
           </div>
         </Step>
 
-        <Step title="მიწოდება">
+        <Step title={t.delivery}>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <Field label="ქალაქი">
+            <Field label={t.city}>
               {(props) => (
                 <input
                   {...props}
@@ -287,13 +295,13 @@ export function CheckoutForm({
                 />
               )}
             </Field>
-            <Field label="მისამართი" error={errors.address}>
+            <Field label={t.address} error={errors.address}>
               {(props) => (
                 <input
                   {...props}
                   name="address"
                   autoComplete="street-address"
-                  placeholder="ქუჩა, სახლი, ბინა"
+                  placeholder={t.addressPlaceholder}
                   value={customer.address}
                   onChange={(e) => set("address")(e.target.value)}
                   className={`${INPUT} ${borderFor("address")}`}
@@ -301,14 +309,14 @@ export function CheckoutForm({
               )}
             </Field>
             <div className="sm:col-span-2">
-              <Field label="კომენტარი" optional>
+              <Field label={t.comment} optional={t.optional}>
                 {(props) => (
                   <textarea
                     {...props}
                     name="note"
                     rows={2}
                     maxLength={500}
-                    placeholder="მაგ.: სასურველი მიტანის დრო, სართული"
+                    placeholder={t.commentPlaceholder}
                     value={customer.note}
                     onChange={(e) => set("note")(e.target.value)}
                     className={`${INPUT} h-auto border-line py-3 leading-relaxed`}
@@ -319,13 +327,13 @@ export function CheckoutForm({
           </div>
         </Step>
 
-        <Step title="გადახდა">
+        <Step title={t.payment}>
           <fieldset
             aria-describedby={errors.payment ? "payment-error" : undefined}
             className="space-y-4"
           >
-            <legend className="sr-only">გადახდის ფორმა</legend>
-            {PAYMENT_GROUPS.map((group) => (
+            <legend className="sr-only">{t.paymentMethod}</legend>
+            {paymentGroups(locale).map((group) => (
               <div key={group.title}>
                 <p className="mb-2 text-[13px] font-semibold tracking-wide text-faint uppercase">
                   {group.title}
@@ -370,11 +378,9 @@ export function CheckoutForm({
 
           {payment === TRANSFER ? (
             <div className="mt-5 border-t border-line pt-5">
-              <p className="mb-4 text-sm text-muted">
-                ინვოისი ამ მონაცემებით შეიქმნება. ფიზიკური პირისთვის საკმარისია პირადი ნომერი.
-              </p>
+              <p className="mb-4 text-sm text-muted">{t.invoiceHint}</p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="კომპანია" optional>
+                <Field label={t.company} optional={t.optional}>
                   {(props) => (
                     <input
                       {...props}
@@ -386,7 +392,7 @@ export function CheckoutForm({
                     />
                   )}
                 </Field>
-                <Field label="საიდენტიფიკაციო / პირადი ნომერი" optional>
+                <Field label={t.taxId} optional={t.optional}>
                   {(props) => (
                     <input
                       {...props}
@@ -402,8 +408,7 @@ export function CheckoutForm({
             </div>
           ) : (
             <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
-              შეკვეთის შემდეგ გადახვალთ {findPayment(payment)?.label}-ის გვერდზე განაცხადის
-              შესავსებად. შეკვეთა გაიგზავნება ბანკის დამტკიცების შემდეგ.
+              {fmt(t.bankNext, { bank: findPayment(payment, locale)?.label ?? "" })}
             </p>
           )}
         </Step>
@@ -411,13 +416,13 @@ export function CheckoutForm({
 
       <aside className="rounded-2xl border border-line p-4 sm:p-6 lg:sticky lg:top-24">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-lg font-extrabold tracking-tight">თქვენი შეკვეთა</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">{t.yourOrder}</h2>
           <button
             type="button"
             onClick={() => setCartOpen(true)}
             className="cursor-pointer text-sm font-semibold text-brand hover:underline"
           >
-            შეცვლა
+            {t.change}
           </button>
         </div>
 
@@ -458,13 +463,13 @@ export function CheckoutForm({
         )}
         {skipped > 0 && (
           <p className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent-strong">
-            ამოწურული პროდუქტი შეკვეთაში არ შედის.
+            {t.soldOutNote}
           </p>
         )}
 
         <div className="mt-4 border-t border-line pt-4">
           <label htmlFor="promo-code" className="mb-1.5 block text-sm font-semibold">
-            პრომო-კოდი
+            {t.promo}
           </label>
           <div className="flex gap-2">
             <input
@@ -493,7 +498,7 @@ export function CheckoutForm({
               disabled={checkingPromo || !promoInput.trim() || lines.length === 0}
               onClick={() =>
                 startPromoCheck(async () => {
-                  const result = await checkPromo(promoInput, items);
+                  const result = await checkPromo(promoInput, items, locale);
                   if (result.ok) {
                     setPromo({ code: result.code, discount: result.discount, itemsKey });
                     setPromoError("");
@@ -505,7 +510,7 @@ export function CheckoutForm({
               }
               className="h-11 shrink-0 cursor-pointer rounded-xl border border-line px-4 text-sm font-semibold transition-colors hover:border-faint/70 disabled:cursor-not-allowed disabled:text-faint"
             >
-              {checkingPromo ? "მოწმდება…" : "გამოყენება"}
+              {checkingPromo ? t.checking : t.apply}
             </button>
           </div>
           <div id="promo-message" aria-live="polite" className="mt-1.5 min-h-5">
@@ -515,7 +520,7 @@ export function CheckoutForm({
               </Message>
             ) : appliedPromo ? (
               <Message tone="ok" variant="inline">
-                კოდი {appliedPromo.code} გამოყენებულია
+                {fmt(t.promoApplied, { code: appliedPromo.code })}
               </Message>
             ) : null}
           </div>
@@ -523,26 +528,26 @@ export function CheckoutForm({
 
         <dl className="space-y-2 border-t border-line pt-4 text-sm tabular-nums">
           <div className="flex justify-between">
-            <dt className="text-muted">პროდუქტები ({linesCount(lines)})</dt>
+            <dt className="text-muted">{fmt(t.productsN, { n: linesCount(lines) })}</dt>
             <dd data-testid="summary-subtotal">{formatGel(subtotal)}</dd>
           </div>
           {discount > 0 && (
             <div className="flex justify-between text-ok">
-              <dt>ფასდაკლება</dt>
+              <dt>{t.discount}</dt>
               <dd data-testid="summary-discount">−{formatGel(discount)}</dd>
             </div>
           )}
           <div className="flex justify-between">
             <dt className="text-muted">
-              მიწოდება
-              {fee > 0 && (isTbilisi(customer.city) ? " (თბილისი)" : " (რეგიონი)")}
+              {t.delivery}
+              {fee > 0 && (isTbilisi(customer.city) ? t.inTbilisi : t.inRegions)}
             </dt>
             <dd data-testid="summary-delivery">
-              {!view.delivery ? "…" : fee > 0 ? formatGel(fee) : "უფასო"}
+              {!view.delivery ? "…" : fee > 0 ? formatGel(fee) : t.free}
             </dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-line pt-3 text-base font-extrabold">
-            <dt>სულ</dt>
+            <dt>{t.total}</dt>
             <dd data-testid="summary-total" className="text-2xl tracking-tight">
               {formatGel(total)}
             </dd>
@@ -564,21 +569,21 @@ export function CheckoutForm({
               className="mt-0.5 size-5 shrink-0 accent-brand"
             />
             <span>
-              ვეთანხმები{" "}
+              {t.agreeLead}{" "}
               <Link
                 href="/page/terms"
                 target="_blank"
                 className="font-semibold text-brand hover:underline"
               >
-                წესებსა და პირობებს
+                {t.terms}
               </Link>{" "}
-              და{" "}
+              {t.and}{" "}
               <Link
                 href="/page/returns"
                 target="_blank"
                 className="font-semibold text-brand hover:underline"
               >
-                დაბრუნების პირობებს
+                {t.returns}
               </Link>
             </span>
           </label>
@@ -604,11 +609,9 @@ export function CheckoutForm({
           disabled={pending || view.loading}
           className="mt-4 flex h-13 w-full cursor-pointer items-center justify-center rounded-xl bg-brand text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
         >
-          {pending ? "იგზავნება…" : "შეკვეთის დადასტურება"}
+          {pending ? t.sending : t.confirm}
         </button>
-        <p className="mt-2.5 text-center text-[13px] text-faint">
-          ადგილზე გადახდა არ ხდება. საბოლოო თანხას ნახავთ დადასტურების გვერდზე.
-        </p>
+        <p className="mt-2.5 text-center text-[13px] text-faint">{t.noCod}</p>
       </aside>
     </form>
   );

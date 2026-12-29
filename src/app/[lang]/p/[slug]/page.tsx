@@ -48,7 +48,7 @@ import {
   savings,
   type Review,
 } from "@/lib/product";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { LOCALE_INFO, localePath, type Locale } from "@/lib/i18n/locale";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { noteText, subName, warrantyText } from "@/lib/i18n/terms";

@@ -1,16 +1,19 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { dictFor, type UiDict } from "@/lib/i18n/dict";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
+import type { UiDict } from "@/lib/i18n/dict";
+import type { Locale } from "@/lib/i18n/locale";
 
-// The page's language for client components. The root layout provides it;
-// without a provider (unit tests, the admin panel's own parts) it is Georgian.
+// The page's language and the interface text client components need. The root
+// layout provides both, so the dictionary itself never reaches the browser.
 
-const LocaleContext = createContext<{ locale: Locale; ui: UiDict }>({
-  locale: DEFAULT_LOCALE,
-  ui: dictFor(DEFAULT_LOCALE).ui,
-});
+const LocaleContext = createContext<{ locale: Locale; ui: UiDict } | null>(null);
+
+function useLocaleContext() {
+  const value = useContext(LocaleContext);
+  if (!value) throw new Error("LocaleProvider is missing above this component");
+  return value;
+}
 
 export function LocaleProvider({
   locale,
@@ -25,10 +28,15 @@ export function LocaleProvider({
 }
 
 export function useLocale(): Locale {
-  return useContext(LocaleContext).locale;
+  return useLocaleContext().locale;
 }
 
 /** Interface text for client components, in the page's language. */
 export function useUi(): UiDict {
-  return useContext(LocaleContext).ui;
+  return useLocaleContext().ui;
+}
+
+/** Tells a server action which language the form was shown in. */
+export function LangField() {
+  return <input type="hidden" name="lang" value={useLocale()} />;
 }

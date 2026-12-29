@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getProfile } from "@/lib/data/account";
+import { getDict, getLocale } from "@/lib/i18n/server";
+import { languageAlternates } from "@/lib/seo";
 import { getSessionUser } from "@/lib/supabase/session";
 import { RequestForm } from "./request-form";
 
-export const metadata: Metadata = {
-  title: "ფასის მოთხოვნა და მოძიება",
-  description:
-    "მოითხოვეთ საბითუმო ფასი 1 ცალიდანაც ან აღწერეთ მოდელი, რომელიც საიტზე ვერ იპოვეთ — მოვიძიებთ და ფასს შემოგთავაზებთ.",
-  alternates: { canonical: "/request" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [dict, locale] = await Promise.all([getDict(), getLocale()]);
+  return {
+    title: dict.request.title,
+    description: dict.request.description,
+    alternates: languageAlternates("/request", locale),
+  };
+}
 
 async function RequestLoader() {
-  const user = await getSessionUser();
-  if (!user) return <RequestForm />;
+  const [user, dict] = await Promise.all([getSessionUser(), getDict()]);
+  const t = { ...dict.request, linesError: dict.errors.requestLines };
+  if (!user) return <RequestForm t={t} />;
   const profile = await getProfile(user.id);
   return (
     <RequestForm
+      t={t}
       signedIn
       initial={{
         name: profile.full_name,
@@ -29,16 +35,12 @@ async function RequestLoader() {
   );
 }
 
-export default function RequestPage() {
+export default async function RequestPage() {
+  const t = (await getDict()).request;
   return (
     <div className="container-page py-6 sm:py-10">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
-        ფასის მოთხოვნა და მოძიება
-      </h1>
-      <p className="mt-2 mb-6 max-w-2xl text-muted sm:mb-8">
-        საბითუმო ფასს გთავაზობთ 1 ცალიდანაც. საიტზე ვერ იპოვეთ სასურველი მოდელი? აღწერეთ — მოვიძიებთ
-        და გამოგიგზავნით პირად შეთავაზებას შესაძენი ბმულით.
-      </p>
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-muted sm:mb-8">{t.lead}</p>
       <Suspense
         fallback={
           <div

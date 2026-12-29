@@ -1,7 +1,7 @@
 "use client";
 
 import { Captcha } from "@/components/captcha";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { MIN_PASSWORD, safeNext } from "@/lib/auth";

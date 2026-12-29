@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/link";
 import type { MyRequest } from "@/lib/data/account";
 import { REQUEST_KIND, REQUEST_STATUS } from "@/lib/request";
 

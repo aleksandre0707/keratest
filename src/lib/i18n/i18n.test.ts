@@ -10,7 +10,11 @@ import {
   splitLocale,
   switchLocalePath,
 } from "./locale";
-import { noteText, subName, warrantyText } from "./terms";
+import { findPayment, orderStatus, paymentGroups, paymentLabel, TRANSFER } from "../checkout";
+import { buildInvoice } from "../invoice";
+import { compareRows, type CompareProduct } from "../lists";
+import { actionText, formLocale } from "./action";
+import { dbMessage, noteText, subName, warrantyText } from "./terms";
 
 describe("addresses", () => {
   it("reads the language from the address", () => {
@@ -144,5 +148,121 @@ describe("catalogue words", () => {
     expect(searchProducts([product], "freezer")).toHaveLength(1);
     expect(searchProducts([product], "მაცივ")).toHaveLength(1);
     expect(searchProducts([product], "oven")).toHaveLength(0);
+  });
+});
+
+describe("buying in English", () => {
+  it("shows payment choices in English but stores the same values", () => {
+    const ka = paymentGroups("ka").flatMap((group) => group.options.map((o) => o.value));
+    const en = paymentGroups("en").flatMap((group) => group.options.map((o) => o.value));
+    expect(en).toEqual(ka);
+    expect(paymentGroups("en").map((group) => group.title)).toEqual([
+      "Transfer",
+      "Instalments",
+      "Pay in parts",
+    ]);
+    expect(findPayment("განვადება — თიბისი", "en")?.label).toBe("TBC");
+    expect(paymentLabel(TRANSFER, "en")).toBe("Bank transfer");
+    expect(paymentLabel("ნაწილ-ნაწილ — საქართველოს ბანკი", "en")).toBe(
+      "Pay in parts — Bank of Georgia",
+    );
+    expect(paymentLabel(TRANSFER, "ka")).toBe(TRANSFER);
+    expect(paymentLabel("ძველი ფორმა", "en")).toBe("ძველი ფორმა");
+  });
+
+  it("names order statuses", () => {
+    expect(orderStatus("awaiting_payment", "en")).toEqual({
+      label: "Awaiting payment",
+      tone: "wait",
+    });
+    expect(orderStatus("paid").label).toBe("გადახდილი");
+    expect(orderStatus("mystery", "en")).toEqual({ label: "mystery", tone: "info" });
+  });
+
+  it("translates the messages the database writes for the customer", () => {
+    expect(dbMessage("პრომო-კოდი არ მოქმედებს", "en")).toBe("This promo code is not valid");
+    expect(dbMessage("პრომო-კოდი მოქმედებს 500 ₾-დან", "en")).toBe(
+      "This promo code applies to orders from 500 ₾",
+    );
+    expect(dbMessage("Beko B1754FN ამოიწურა", "en")).toBe("Beko B1754FN is sold out");
+    expect(dbMessage("შეთავაზების ვადა გავიდა", "en")).toBe("This offer has expired");
+    expect(dbMessage("პრომო-კოდი არ მოქმედებს", "ka")).toBe("პრომო-კოდი არ მოქმედებს");
+    // An unknown message is shown as it came rather than hidden.
+    expect(dbMessage("რაღაც ახალი", "en")).toBe("რაღაც ახალი");
+  });
+
+  it("answers a form in the language it was shown in", () => {
+    const form = new FormData();
+    expect(formLocale(form)).toBe("ka");
+    form.set("lang", "en");
+    expect(formLocale(form)).toBe("en");
+    form.set("lang", "ru");
+    expect(formLocale(form)).toBe("ka");
+
+    const en = actionText("en");
+    expect(en.to("/order/K-1001?placed=1")).toBe("/en/order/K-1001?placed=1");
+    expect(en.t.errors.name).toBe("Enter your full name.");
+    expect(actionText(undefined).to("/order/K-1001")).toBe("/order/K-1001");
+  });
+
+  it("compares products in English", () => {
+    const product = {
+      id: 1,
+      brand: "Beko",
+      model: "X1",
+      sub: "მაცივარი",
+      note: "საყინულე",
+      warranty: "2 წელი",
+      stock_status: "in_stock",
+      lead_days: null,
+      specs: null,
+    } as unknown as CompareProduct;
+    const rows = compareRows([product], dictFor("en").lists, "en");
+    expect(rows.map((row) => [row.label, row.values[0]])).toEqual([
+      ["Type", "Refrigerator"],
+      ["Availability", "In stock"],
+      ["Warranty", "2 years"],
+      ["In short", "Freezer"],
+    ]);
+    expect(compareRows([product]).map((row) => row.label)).toContain("გარანტია");
+  });
+
+  it("writes the invoice's own lines in English", () => {
+    const invoice = buildInvoice(
+      {
+        number: "K-1001",
+        status: "awaiting_payment",
+        invoiceNo: "INV-1001",
+        subtotal: 100,
+        discount: 0,
+        deliveryFee: 0,
+        promoCode: null,
+        total: 100,
+        createdAt: "2026-03-10T08:00:00Z",
+        customerName: "Nino",
+        phone: "555123456",
+        city: "Tbilisi",
+        address: "Street 1",
+        company: "",
+        taxId: "01001000000",
+        items: [{ name: "Beko X1", qty: 1, price: 100 }],
+      },
+      {
+        name: "კერა",
+        company: "",
+        taxId: "",
+        address: "",
+        bank: "",
+        iban: "",
+        phone: "",
+        email: "",
+      },
+      dictFor("en").invoice,
+      "en",
+    )!;
+    expect(invoice.purpose).toBe("Invoice No. INV-1001");
+    expect(invoice.buyer.lines).toContain("Company / personal ID 01001000000");
+    expect(invoice.issued).toBe("10 March 2026");
+    expect(invoice.due).toBe("13 March 2026");
   });
 });

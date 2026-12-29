@@ -117,12 +117,13 @@ export function readRequester(get: (field: RequesterField) => unknown): Requeste
 
 export type RequesterErrors = Partial<Record<"name" | "phone", string>>;
 
-export function validateRequester(requester: Requester): RequesterErrors {
+export function validateRequester(
+  requester: Requester,
+  messages: Record<"name" | "phone", string>,
+): RequesterErrors {
   const errors: RequesterErrors = {};
-  if (requester.name.length < 2) errors.name = "ჩაწერეთ სახელი და გვარი.";
-  if (!isValidPhone(requester.phone)) {
-    errors.phone = "ჩაწერეთ მობილურის ნომერი — მაგ.: 598 07 96 96";
-  }
+  if (requester.name.length < 2) errors.name = messages.name;
+  if (!isValidPhone(requester.phone)) errors.phone = messages.phone;
   return errors;
 }
 

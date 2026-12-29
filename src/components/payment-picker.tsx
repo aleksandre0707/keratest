@@ -1,22 +1,27 @@
 "use client";
 
-import { PAYMENT_GROUPS } from "@/lib/checkout";
+import { paymentGroups } from "@/lib/checkout";
+import { useLocale } from "./locale";
 
 /** Radio list of the payment methods, grouped as transfer / installment / split. */
 export function PaymentPicker({
+  legend,
   value,
   onChange,
   error,
 }: {
+  /** Names the group for screen readers. */
+  legend: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
 }) {
+  const locale = useLocale();
   return (
     <>
       <fieldset aria-describedby={error ? "payment-error" : undefined} className="space-y-4">
-        <legend className="sr-only">გადახდის ფორმა</legend>
-        {PAYMENT_GROUPS.map((group) => (
+        <legend className="sr-only">{legend}</legend>
+        {paymentGroups(locale).map((group) => (
           <div key={group.title}>
             <p className="mb-2 text-[13px] font-semibold tracking-wide text-faint uppercase">
               {group.title}

@@ -1,6 +1,7 @@
 // Product page logic. Pure functions only, so everything here is unit-tested.
 
-import { dictFor, fmt, plural } from "./i18n/dict";
+import { catalogWords } from "./i18n/dict-catalog";
+import { fmt, plural } from "./i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
 import { noteText, subName, warrantyText } from "./i18n/terms";
 import {
@@ -67,7 +68,7 @@ export function productSpecs(
   p: Pick<ProductDetail, "specs" | "brand" | "model" | "sub" | "note" | "warranty">,
   locale: Locale = DEFAULT_LOCALE,
 ): { rows: SpecRow[]; full: boolean } {
-  const t = dictFor(locale).product;
+  const t = catalogWords(locale).product;
   const entered = (Array.isArray(p.specs) ? p.specs : [])
     .map((row) => (Array.isArray(row) ? { label: cell(row[0]), value: cell(row[1]) } : null))
     .filter((row): row is SpecRow => !!row && !!row.label && !!row.value);
@@ -105,7 +106,7 @@ export function reviewSummary(reviews: readonly Pick<Review, "rating">[]): {
 }
 
 export function reviewCountLabel(count: number, locale: Locale = DEFAULT_LOCALE): string {
-  const t = dictFor(locale).product;
+  const t = catalogWords(locale).product;
   return plural(count, t.reviewsOne, t.reviewsMany);
 }
 
@@ -118,7 +119,7 @@ export function availability(
   tone: StockTone;
   detail: string;
 } {
-  const t = dictFor(locale);
+  const t = catalogWords(locale);
   const stock = stockInfo(p, locale);
   if (stock.tone === "out") return { ...stock, detail: t.product.availOut };
   if (stock.tone === "wait") {
@@ -139,7 +140,7 @@ export function deliveryLine(
   d: DeliveryInfo,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const t = dictFor(locale).product;
+  const t = catalogWords(locale).product;
   if (price >= d.freeDeliveryFrom) return t.deliveryFree;
   return fmt(t.deliveryPaid, {
     tbilisi: formatGel(d.feeTbilisi),
@@ -157,7 +158,7 @@ export function productMetaDescription(
   d: DeliveryInfo,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
-  const t = dictFor(locale).product;
+  const t = catalogWords(locale).product;
   const name = productName(p);
   const note = noteText(p.note, locale);
   return [

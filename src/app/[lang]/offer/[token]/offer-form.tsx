@@ -1,18 +1,26 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { LangField } from "@/components/locale";
 import { useActionState, useState } from "react";
 import { FormError, SubmitButton, TextField } from "@/components/auth/fields";
 import { PaymentPicker } from "@/components/payment-picker";
 import { estimateDelivery, isTbilisi, type DeliveryRates } from "@/lib/cart";
-import { TRANSFER, validateCheckout, type Customer, type FieldErrors } from "@/lib/checkout";
+import {
+  TRANSFER,
+  validateCheckout,
+  type CheckoutMessages,
+  type Customer,
+  type FieldErrors,
+} from "@/lib/checkout";
+import type { Dict } from "@/lib/i18n/dict";
 import { formatGel } from "@/lib/format";
 import { redeemOffer, type RedeemState } from "./actions";
 
 const EMPTY: Customer = {
   name: "",
   phone: "",
-  city: "თბილისი",
+  city: "",
   address: "",
   company: "",
   tax_id: "",
@@ -20,8 +28,8 @@ const EMPTY: Customer = {
   note: "",
 };
 
-function starting(initial?: Partial<Customer>): Customer {
-  const customer = { ...EMPTY };
+function starting(city: string, initial?: Partial<Customer>): Customer {
+  const customer = { ...EMPTY, city };
   for (const [field, value] of Object.entries(initial ?? {})) {
     if (value) customer[field as keyof Customer] = value;
   }
@@ -29,18 +37,25 @@ function starting(initial?: Partial<Customer>): Customer {
 }
 
 export function OfferForm({
+  t,
+  oneTime,
+  messages,
   token,
   subtotal,
   delivery,
   initial,
 }: {
+  /** The form shares its labels with the checkout. */
+  t: Dict["checkout"];
+  oneTime: string;
+  messages: CheckoutMessages;
   token: string;
   subtotal: number;
   delivery: DeliveryRates;
   initial?: Partial<Customer>;
 }) {
   const [state, action, pending] = useActionState<RedeemState, FormData>(redeemOffer, {});
-  const [customer, setCustomer] = useState(() => starting(initial));
+  const [customer, setCustomer] = useState(() => starting(t.defaultCity, initial));
   const [payment, setPayment] = useState(TRANSFER);
   const [agreed, setAgreed] = useState(false);
   const [localErrors, setLocalErrors] = useState<FieldErrors | null>(null);
@@ -63,7 +78,7 @@ export function OfferForm({
       action={action}
       noValidate
       onSubmit={(event) => {
-        const found = validateCheckout(customer, payment, agreed);
+        const found = validateCheckout(customer, payment, agreed, messages);
         if (Object.keys(found).length > 0) {
           event.preventDefault();
           setLocalErrors(found);
@@ -73,17 +88,13 @@ export function OfferForm({
       }}
       className="space-y-4"
     >
+      <LangField />
       <input type="hidden" name="token" value={token} />
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label={t.name} autoComplete="name" error={errors.name} {...bind("name")} />
         <TextField
-          label="სახელი და გვარი"
-          autoComplete="name"
-          error={errors.name}
-          {...bind("name")}
-        />
-        <TextField
-          label="მობილური"
+          label={t.phone}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -93,19 +104,20 @@ export function OfferForm({
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <TextField label="ქალაქი" autoComplete="address-level2" {...bind("city")} />
+        <TextField label={t.city} autoComplete="address-level2" {...bind("city")} />
         <TextField
-          label="მისამართი"
+          label={t.address}
           autoComplete="street-address"
-          placeholder="ქუჩა, სახლი, ბინა"
+          placeholder={t.addressPlaceholder}
           error={errors.address}
           {...bind("address")}
         />
       </div>
 
       <div className="border-t border-line pt-4">
-        <p className="mb-3 text-sm font-semibold">გადახდა</p>
+        <p className="mb-3 text-sm font-semibold">{t.payment}</p>
         <PaymentPicker
+          legend={t.paymentMethod}
           value={payment}
           onChange={(value) => {
             setPayment(value);
@@ -116,24 +128,25 @@ export function OfferForm({
       </div>
       {payment === TRANSFER && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="კომპანია" autoComplete="organization" {...bind("company")} />
-          <TextField label="ს/კ ან პ/ნ" inputMode="numeric" {...bind("tax_id")} />
+          <TextField label={t.company} autoComplete="organization" {...bind("company")} />
+          <TextField label={t.taxIdShort} inputMode="numeric" {...bind("tax_id")} />
         </div>
       )}
 
       <dl className="space-y-2 border-t border-line pt-4 text-sm tabular-nums">
         <div className="flex justify-between">
-          <dt className="text-muted">პროდუქტი</dt>
+          <dt className="text-muted">{t.product}</dt>
           <dd>{formatGel(subtotal)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted">
-            მიწოდება{fee > 0 && (isTbilisi(customer.city) ? " (თბილისი)" : " (რეგიონი)")}
+            {t.delivery}
+            {fee > 0 && (isTbilisi(customer.city) ? t.inTbilisi : t.inRegions)}
           </dt>
-          <dd data-testid="offer-delivery">{fee > 0 ? formatGel(fee) : "უფასო"}</dd>
+          <dd data-testid="offer-delivery">{fee > 0 ? formatGel(fee) : t.free}</dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-3 text-base font-extrabold">
-          <dt>სულ</dt>
+          <dt>{t.total}</dt>
           <dd data-testid="offer-total" className="text-2xl tracking-tight">
             {formatGel(subtotal + fee)}
           </dd>
@@ -155,13 +168,13 @@ export function OfferForm({
             className="mt-0.5 size-5 shrink-0 accent-brand"
           />
           <span>
-            ვეთანხმები{" "}
+            {t.agreeLead}{" "}
             <Link
               href="/page/terms"
               target="_blank"
               className="font-semibold text-brand hover:underline"
             >
-              წესებსა და პირობებს
+              {t.terms}
             </Link>
           </span>
         </label>
@@ -173,12 +186,10 @@ export function OfferForm({
       </div>
 
       {!localErrors && <FormError>{state.error}</FormError>}
-      <SubmitButton pending={pending} pendingLabel="იგზავნება…">
-        შეკვეთის დადასტურება
+      <SubmitButton pending={pending} pendingLabel={t.sending}>
+        {t.confirm}
       </SubmitButton>
-      <p className="text-center text-[13px] text-faint">
-        ბმული ერთჯერადია: შეკვეთის შემდეგ ის აღარ იმუშავებს.
-      </p>
+      <p className="text-center text-[13px] text-faint">{oneTime}</p>
     </form>
   );
 }

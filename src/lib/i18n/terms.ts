@@ -93,3 +93,42 @@ export function warrantyText(warranty: string, locale: Locale): string {
   if (months) return `${months[1]} ${months[1] === "1" ? "month" : "months"}`;
   return warranty;
 }
+
+// ---- messages the database raises on purpose (place_order, redeem_offer, check_promo) ----
+
+const DB_PHRASES_EN: Record<string, string> = {
+  "პრომო-კოდი არ მოქმედებს": "This promo code is not valid",
+  "პრომო-კოდის ვადა გავიდა": "This promo code has expired",
+  "პრომო-კოდი ამოიწურა": "This promo code has been used up",
+  "სახელი აუცილებელია": "A name is required",
+  "ტელეფონი არასწორია": "The phone number is not valid",
+  "აირჩიე გადახდის ფორმა": "Choose a payment method",
+  "კალათა ცარიელია": "The cart is empty",
+  "კალათაში ძალიან ბევრი პოზიციაა": "There are too many items in the cart",
+  "შეთავაზება ვერ მოიძებნა": "The offer was not found",
+  "ამ შეთავაზებით შეკვეთა უკვე გაფორმდა": "An order has already been placed with this offer",
+  "შეთავაზება გაუქმებულია": "This offer was cancelled",
+  "შეთავაზების ვადა გავიდა": "This offer has expired",
+};
+
+const DB_PATTERNS_EN: [RegExp, string][] = [
+  [/^პრომო-კოდი მოქმედებს (.+) ₾-დან$/, "This promo code applies to orders from $1 ₾"],
+  [/^პროდუქტი აღარ არის ხელმისაწვდომი \((.+)\)$/, "A product is no longer available ($1)"],
+  [/^(.+) ამოიწურა$/, "$1 is sold out"],
+];
+
+/**
+ * A message written for the customer by a database function, in the page's
+ * language. The functions answer in Georgian; a message this table does not
+ * know is shown as it came rather than hidden.
+ */
+export function dbMessage(message: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return message;
+  const text = message.trim();
+  const phrase = DB_PHRASES_EN[text];
+  if (phrase) return phrase;
+  for (const [pattern, replacement] of DB_PATTERNS_EN) {
+    if (pattern.test(text)) return text.replace(pattern, replacement);
+  }
+  return message;
+}

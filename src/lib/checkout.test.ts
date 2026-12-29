@@ -11,6 +11,7 @@ import {
   validateCheckout,
   type Customer,
 } from "./checkout";
+import { dictFor } from "./i18n/dict";
 
 function customer(patch: Partial<Customer> = {}): Customer {
   return {
@@ -73,8 +74,9 @@ describe("readCustomer", () => {
 });
 
 describe("validateCheckout", () => {
+  const messages = dictFor("ka").errors;
   it("passes a complete form", () => {
-    expect(validateCheckout(customer(), TRANSFER, true)).toEqual({});
+    expect(validateCheckout(customer(), TRANSFER, true, messages)).toEqual({});
   });
 
   it("reports each missing piece on its own field", () => {
@@ -82,6 +84,7 @@ describe("validateCheckout", () => {
       customer({ name: "", phone: "123", address: "", email: "nope" }),
       "ადგილზე გადახდა",
       false,
+      messages,
     );
     expect(Object.keys(errors).sort()).toEqual([
       "address",
@@ -94,7 +97,9 @@ describe("validateCheckout", () => {
   });
 
   it("does not require city, company or email", () => {
-    expect(validateCheckout(customer({ city: "" }), "განვადება — კრისტალი", true)).toEqual({});
+    expect(
+      validateCheckout(customer({ city: "" }), "განვადება — კრისტალი", true, messages),
+    ).toEqual({});
   });
 });
 

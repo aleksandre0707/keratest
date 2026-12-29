@@ -9,7 +9,7 @@ import { buildCategoryView, categoryPath, isCategoryId, parseCatalogQuery } from
 import { getActiveProducts } from "@/lib/data/catalog";
 import { jsonLdScript } from "@/lib/product";
 import { breadcrumbJsonLd, languageAlternates, productListJsonLd } from "@/lib/seo";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { CATEGORIES, CATEGORY_IDS, SITE_URL, categoryText, type CategoryId } from "@/lib/store";
 

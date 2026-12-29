@@ -1,7 +1,8 @@
 // Catalogue logic shared by the home, category and search pages.
 // Pure functions only — no data fetching — so everything here is unit-tested.
 
-import { dictFor, fmt, plural } from "./i18n/dict";
+import { catalogWords } from "./i18n/dict-catalog";
+import { fmt, plural } from "./i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
 import { noteText, subName } from "./i18n/terms";
 import { CATEGORY_IDS, type CategoryId } from "./store";
@@ -28,7 +29,7 @@ export type SortId = (typeof SORT_IDS)[number];
 
 /** The sort choices with their labels in the given language. */
 export function sortOptions(locale: Locale = DEFAULT_LOCALE): { id: SortId; label: string }[] {
-  const t = dictFor(locale).catalog;
+  const t = catalogWords(locale).catalog;
   return [
     { id: "pop", label: t.sortPop },
     { id: "asc", label: t.sortAsc },
@@ -128,7 +129,7 @@ export function stockInfo(
   label: string;
   tone: StockTone;
 } {
-  const t = dictFor(locale).catalog;
+  const t = catalogWords(locale).catalog;
   if (p.stock_status === "out") return { label: t.stockOut, tone: "out" };
   if (p.stock_status === "order") {
     return {
@@ -229,6 +230,6 @@ export function topDiscounts<T extends CatalogProduct>(products: readonly T[], l
 }
 
 export function productCountLabel(count: number, locale: Locale = DEFAULT_LOCALE): string {
-  const t = dictFor(locale).catalog;
+  const t = catalogWords(locale).catalog;
   return plural(count, t.countOne, t.countMany);
 }

@@ -5,9 +5,6 @@ export const CAPTCHA_FIELD = "cf-turnstile-response";
 export const CAPTCHA_ORIGIN = "https://challenges.cloudflare.com";
 const VERIFY_URL = `${CAPTCHA_ORIGIN}/turnstile/v0/siteverify`;
 
-export const CAPTCHA_MESSAGE =
-  "ვერ დავადასტურეთ, რომ რობოტი არ ხართ. განაახლეთ გვერდი და სცადეთ თავიდან, ან დაგვირეკეთ.";
-
 export function captchaSiteKey(): string {
   return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 }

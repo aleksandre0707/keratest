@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { Suspense } from "react";
 import { ApplianceIcon } from "@/components/appliance-icon";
 import { WhatsAppIcon } from "@/components/icons";
 import { getProfile } from "@/lib/data/account";
 import { getDeliverySettings } from "@/lib/data/catalog";
 import { formatGel } from "@/lib/format";
+import type { Dict } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { isUuid, parseOffer, type OfferView } from "@/lib/request";
 import { STORE, telUrl, whatsappUrl } from "@/lib/store";
 import { createClient } from "@/lib/supabase/server";
@@ -14,36 +17,43 @@ import { OfferForm } from "./offer-form";
 
 type Props = PageProps<"/[lang]/offer/[token]">;
 
-export const metadata: Metadata = {
-  title: "პირადი შეთავაზება",
-  // A private link: keep it out of search engines and out of referrers.
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: (await getDict()).offer.title,
+    // A private link: keep it out of search engines and out of referrers.
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
-const offerDate = new Intl.DateTimeFormat("ka-GE", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  timeZone: "UTC",
-});
+const offerDate = (locale: string) =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ka-GE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
-const CLOSED: Record<Exclude<OfferView["status"], "active">, { title: string; text: string }> = {
-  used: {
-    title: "ამ შეთავაზებით შეკვეთა უკვე გაფორმდა",
-    text: "ბმული ერთჯერადია. თუ შეკვეთა თქვენ გააფორმეთ, სტატუსს ნახავთ შეკვეთის სტატუსის გვერდზე.",
-  },
-  expired: {
-    title: "შეთავაზების ვადა გავიდა",
-    text: "დაგვიკავშირდით — ფასს გადავამოწმებთ და ახალ ბმულს გამოგიგზავნით.",
-  },
-  cancelled: {
-    title: "შეთავაზება გაუქმებულია",
-    text: "დაგვიკავშირდით, თუ პროდუქტი კვლავ გაინტერესებთ.",
-  },
-};
+function closed(
+  status: Exclude<OfferView["status"], "active">,
+  t: Dict["offer"],
+): { title: string; text: string } {
+  if (status === "used") return { title: t.usedTitle, text: t.usedText };
+  if (status === "expired") return { title: t.expiredTitle, text: t.expiredText };
+  return { title: t.cancelledTitle, text: t.cancelledText };
+}
 
-function Notice({ title, text, track }: { title: string; text: string; track?: boolean }) {
+function Notice({
+  t,
+  title,
+  text,
+  track,
+}: {
+  t: Dict["offer"];
+  title: string;
+  text: string;
+  track?: boolean;
+}) {
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-line bg-surface px-6 py-12 text-center">
       <h1 className="text-xl font-extrabold tracking-tight">{title}</h1>
@@ -54,11 +64,11 @@ function Notice({ title, text, track }: { title: string; text: string; track?: b
             href="/track"
             className="inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
-            შეკვეთის სტატუსი
+            {t.orderStatus}
           </Link>
         )}
         <a
-          href={whatsappUrl("გამარჯობა! პირად შეთავაზებაზე გწერთ.")}
+          href={whatsappUrl(t.whatsappText)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
@@ -78,13 +88,9 @@ function Notice({ title, text, track }: { title: string; text: string; track?: b
 }
 
 async function OfferBody({ params }: Props) {
-  const { token } = await params;
-  const missing = (
-    <Notice
-      title="შეთავაზება ვერ მოიძებნა"
-      text="შეამოწმეთ, რომ ბმული სრულად არის დაკოპირებული, ან დაგვიკავშირდით."
-    />
-  );
+  const [{ token }, dict, locale] = await Promise.all([params, getDict(), getLocale()]);
+  const t = dict.offer;
+  const missing = <Notice t={t} title={t.missingTitle} text={t.missingText} />;
   if (!isUuid(token)) return missing;
 
   const supabase = await createClient();
@@ -93,7 +99,7 @@ async function OfferBody({ params }: Props) {
   const offer = parseOffer(data);
   if (!offer) return missing;
   if (offer.status !== "active")
-    return <Notice {...CLOSED[offer.status]} track={offer.status === "used"} />;
+    return <Notice t={t} {...closed(offer.status, t)} track={offer.status === "used"} />;
 
   const [delivery, user] = await Promise.all([getDeliverySettings(), getSessionUser()]);
   const profile = user ? await getProfile(user.id) : null;
@@ -101,13 +107,13 @@ async function OfferBody({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <p className="text-sm font-semibold text-brand">პირადი შეთავაზება</p>
+      <p className="text-sm font-semibold text-brand">{t.title}</p>
       <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-        {offer.customerName ? `${offer.customerName}, თქვენთვის მოვიძიეთ` : "თქვენთვის მოვიძიეთ"}
+        {offer.customerName ? fmt(t.foundForName, { name: offer.customerName }) : t.foundForYou}
       </h1>
 
       <section
-        aria-label="შეთავაზება"
+        aria-label={t.label}
         className="mt-5 flex items-start gap-4 rounded-2xl border border-line p-4 sm:p-6"
       >
         <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-surface text-faint sm:size-20">
@@ -125,13 +131,18 @@ async function OfferBody({ params }: Props) {
               {formatGel(offer.price)}
             </span>
             {offer.oldPrice && <s className="text-sm text-ink">{formatGel(offer.oldPrice)}</s>}
-            {offer.qty > 1 && <span className="text-sm text-muted">× {offer.qty} ცალი</span>}
+            {offer.qty > 1 && (
+              <span className="text-sm text-muted">{fmt(t.pcs, { n: offer.qty })}</span>
+            )}
           </p>
           {offer.expiresAt && (
             <p className="mt-1.5 text-[13px] text-muted">
-              მოქმედებს{" "}
-              <time dateTime={offer.expiresAt}>{offerDate.format(new Date(offer.expiresAt))}</time>
-              -ის ჩათვლით
+              {t.validLead}{" "}
+              <time dateTime={offer.expiresAt}>
+                {offerDate(locale).format(new Date(offer.expiresAt))}
+              </time>
+              {locale === "en" ? " " : ""}
+              {t.validTail}
             </p>
           )}
         </div>
@@ -142,9 +153,19 @@ async function OfferBody({ params }: Props) {
         className="mt-5 rounded-2xl border border-line p-4 sm:p-6"
       >
         <h2 id="offer-order" className="mb-4 text-lg font-extrabold tracking-tight">
-          შეკვეთის გაფორმება
+          {t.checkout}
         </h2>
         <OfferForm
+          t={dict.checkout}
+          oneTime={t.oneTime}
+          messages={{
+            name: dict.errors.name,
+            phone: dict.errors.phone,
+            address: dict.errors.address,
+            email: dict.errors.email,
+            payment: dict.errors.payment,
+            agree: dict.errors.agree,
+          }}
           token={token}
           subtotal={subtotal}
           delivery={delivery}

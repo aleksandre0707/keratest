@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/link";
 import { Suspense } from "react";
 import { CheckIcon, WhatsAppIcon } from "@/components/icons";
-import { findPayment, isOrderNumber, ORDER_STATUS, TRANSFER, type OrderView } from "@/lib/checkout";
+import {
+  findPayment,
+  isOrderNumber,
+  orderStatus,
+  paymentLabel,
+  TRANSFER,
+  type OrderView,
+} from "@/lib/checkout";
 import { findVisitorOrder } from "@/lib/data/order-access";
 import { formatGel } from "@/lib/format";
+import type { Dict } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locale";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { hasRequisites, REQUISITES, STORE, telUrl, whatsappUrl } from "@/lib/store";
 import { TrackForm } from "../../track/track-form";
 import { ClearCartAfterOrder } from "./placed";
 
 type Props = PageProps<"/[lang]/order/[number]">;
 
-export const metadata: Metadata = {
-  title: "შეკვეთა",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).order.title, robots: { index: false, follow: false } };
+}
 
 const STATUS_STYLES = {
   info: "bg-brand-soft text-brand",
@@ -23,26 +33,29 @@ const STATUS_STYLES = {
   off: "bg-surface text-muted",
 } as const;
 
-const orderDate = new Intl.DateTimeFormat("ka-GE", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Tbilisi",
-});
+const orderDate = (locale: Locale) =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ka-GE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Tbilisi",
+  });
 
-function whatsappSummary(order: OrderView): string {
+type Text = { t: Dict["order"]; hours: string; locale: Locale };
+
+function whatsappSummary(order: OrderView, { t, locale }: Text, store: string): string {
   return [
-    `შეკვეთა ${order.number} — ${STORE.name}`,
+    fmt(t.waTitle, { number: order.number, store }),
     "",
     ...order.items.map(
       (item) => `• ${item.name} × ${item.qty} = ${formatGel(item.price * item.qty)}`,
     ),
     "",
-    `სულ: ${formatGel(order.total)}`,
-    `გადახდა: ${order.payment}`,
-    ...(order.invoiceNo ? [`ინვოისი № ${order.invoiceNo}`] : []),
+    fmt(t.waTotal, { total: formatGel(order.total) }),
+    fmt(t.waPayment, { payment: paymentLabel(order.payment, locale) }),
+    ...(order.invoiceNo ? [fmt(t.invoiceNo, { no: order.invoiceNo })] : []),
   ].join("\n");
 }
 
@@ -55,7 +68,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function NextStep({ order }: { order: OrderView }) {
+function NextStep({ order, text }: { order: OrderView; text: Text }) {
+  const { t, hours, locale } = text;
   if (order.status === "cancelled") return null;
 
   if (order.payment === TRANSFER && order.invoiceNo && order.status === "awaiting_payment") {
@@ -65,32 +79,28 @@ function NextStep({ order }: { order: OrderView }) {
         className="rounded-2xl border border-brand/25 bg-brand-soft p-4 sm:p-6"
       >
         <h2 id="pay-title" className="text-lg font-extrabold tracking-tight">
-          შემდეგი ნაბიჯი: გადარიცხვა
+          {t.nextTransfer}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          ჩარიცხეთ თანხა და დანიშნულებაში მიუთითეთ ინვოისის ნომერი. შეკვეთა გაიგზავნება თანხის
-          ჩარიცხვის შემდეგ.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t.transferHint}</p>
         <dl className="mt-4 space-y-2 text-sm">
-          <Row label="ინვოისი">
+          <Row label={t.invoice}>
             <span data-testid="invoice-number">№ {order.invoiceNo}</span>
           </Row>
-          <Row label="თანხა">{formatGel(order.total)}</Row>
+          <Row label={t.amount}>{formatGel(order.total)}</Row>
           {hasRequisites() && (
             <>
-              <Row label="მიმღები">{REQUISITES.company}</Row>
-              <Row label="ბანკი">{REQUISITES.bank}</Row>
+              <Row label={t.recipient}>{REQUISITES.company}</Row>
+              <Row label={t.bank}>{REQUISITES.bank}</Row>
               <Row label="IBAN">
                 <span className="font-mono text-[13px]">{REQUISITES.iban}</span>
               </Row>
             </>
           )}
-          <Row label="დანიშნულება">ინვოისი № {order.invoiceNo}</Row>
+          <Row label={t.purpose}>{fmt(t.invoiceNo, { no: order.invoiceNo })}</Row>
         </dl>
         {!hasRequisites() && (
           <p className="mt-4 rounded-xl bg-white px-3.5 py-3 text-sm">
-            საბანკო რეკვიზიტებს ოპერატორი გამოგიგზავნით მითითებულ ნომერზე სამუშაო საათებში (
-            {STORE.hours}).
+            {fmt(t.requisitesLater, { hours })}
           </p>
         )}
         <Link
@@ -98,26 +108,25 @@ function NextStep({ order }: { order: OrderView }) {
           data-testid="invoice-link"
           className="mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          ინვოისის ნახვა და ბეჭდვა
+          {t.viewInvoice}
         </Link>
       </section>
     );
   }
 
-  const bank = findPayment(order.payment);
+  const bank = findPayment(order.payment, locale);
   if (bank?.url && order.status === "new") {
-    const kind = bank.kind === "split" ? "ნაწილ-ნაწილ გადახდა" : "განვადება";
+    const kind = bank.kind === "split" ? t.kindSplit : t.kindInstallment;
     return (
       <section
         aria-labelledby="pay-title"
         className="rounded-2xl border border-brand/25 bg-brand-soft p-4 sm:p-6"
       >
         <h2 id="pay-title" className="text-lg font-extrabold tracking-tight">
-          შემდეგი ნაბიჯი: {kind} — {bank.label}
+          {fmt(t.nextBank, { kind, bank: bank.label })}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          გადადით ბანკის გვერდზე და შეავსეთ განაცხადი {formatGel(order.total)}-ზე. შეკვეთა
-          გაიგზავნება ბანკის დამტკიცების შემდეგ.
+          {fmt(t.bankHint, { total: formatGel(order.total) })}
         </p>
         <a
           href={bank.url}
@@ -125,7 +134,7 @@ function NextStep({ order }: { order: OrderView }) {
           rel="noopener noreferrer"
           className="mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          {bank.label}-ის გვერდზე გადასვლა
+          {fmt(t.toBank, { bank: bank.label })}
         </a>
       </section>
     );
@@ -134,7 +143,14 @@ function NextStep({ order }: { order: OrderView }) {
 }
 
 async function OrderBody({ params, searchParams }: Props) {
-  const [{ number }, query] = await Promise.all([params, searchParams]);
+  const [{ number }, query, dict, locale] = await Promise.all([
+    params,
+    searchParams,
+    getDict(),
+    getLocale(),
+  ]);
+  const t = dict.order;
+  const text: Text = { t, hours: dict.store.hours, locale };
   // "1": placed from the cart, which is then emptied. "offer": placed from a personal offer.
   const justPlaced = query.placed === "1" || query.placed === "offer";
 
@@ -144,16 +160,14 @@ async function OrderBody({ params, searchParams }: Props) {
   if (!order) {
     return (
       <div className="mx-auto max-w-md">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">შეკვეთის ნახვა</h1>
-        <p className="mt-2 mb-6 text-muted">
-          შეკვეთის სანახავად ჩაწერეთ მისი ნომერი და ტელეფონი, რომლითაც გააფორმეთ.
-        </p>
-        <TrackForm initialNumber={isOrderNumber(number) ? number : ""} />
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t.lookupTitle}</h1>
+        <p className="mt-2 mb-6 text-muted">{t.lookupLead}</p>
+        <TrackForm t={dict.track} initialNumber={isOrderNumber(number) ? number : ""} />
       </div>
     );
   }
 
-  const status = ORDER_STATUS[order.status] ?? { label: order.status, tone: "info" as const };
+  const status = orderStatus(order.status, locale);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -163,7 +177,7 @@ async function OrderBody({ params, searchParams }: Props) {
           href="/account"
           className="mb-4 inline-block text-sm font-semibold text-brand hover:underline"
         >
-          ← ჩემი შეკვეთები
+          {t.myOrders}
         </Link>
       )}
 
@@ -175,11 +189,11 @@ async function OrderBody({ params, searchParams }: Props) {
         )}
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {justPlaced ? "შეკვეთა მიღებულია" : "თქვენი შეკვეთა"}
+            {justPlaced ? t.placed : t.yours}
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
             <span>
-              ნომერი:{" "}
+              {t.number}{" "}
               <span data-testid="order-number" className="font-bold text-ink">
                 {order.number}
               </span>
@@ -191,21 +205,23 @@ async function OrderBody({ params, searchParams }: Props) {
               {status.label}
             </span>
             {order.createdAt && (
-              <time dateTime={order.createdAt}>{orderDate.format(new Date(order.createdAt))}</time>
+              <time dateTime={order.createdAt}>
+                {orderDate(locale).format(new Date(order.createdAt))}
+              </time>
             )}
           </p>
         </div>
       </div>
 
       <div className="mt-6 space-y-4 sm:space-y-5">
-        <NextStep order={order} />
+        <NextStep order={order} text={text} />
 
         <section
           aria-labelledby="items-title"
           className="rounded-2xl border border-line p-4 sm:p-6"
         >
           <h2 id="items-title" className="text-lg font-extrabold tracking-tight">
-            პროდუქტები
+            {t.products}
           </h2>
           <ul className="mt-2 divide-y divide-line">
             {order.items.map((item, index) => (
@@ -224,23 +240,27 @@ async function OrderBody({ params, searchParams }: Props) {
             ))}
           </ul>
           <dl className="space-y-2 border-t border-line pt-4 text-sm tabular-nums">
-            <Row label="პროდუქტები">
+            <Row label={t.products}>
               <span data-testid="order-subtotal">{formatGel(order.subtotal)}</span>
             </Row>
             {order.discount > 0 && (
-              <Row label={order.promoCode ? `ფასდაკლება (${order.promoCode})` : "ფასდაკლება"}>
+              <Row
+                label={
+                  order.promoCode ? fmt(t.discountCode, { code: order.promoCode }) : t.discount
+                }
+              >
                 <span data-testid="order-discount" className="text-ok">
                   −{formatGel(order.discount)}
                 </span>
               </Row>
             )}
-            <Row label="მიწოდება">
+            <Row label={t.delivery}>
               <span data-testid="order-delivery">
-                {order.deliveryFee > 0 ? formatGel(order.deliveryFee) : "უფასო"}
+                {order.deliveryFee > 0 ? formatGel(order.deliveryFee) : t.free}
               </span>
             </Row>
             <div className="flex items-baseline justify-between border-t border-line pt-3">
-              <dt className="text-base font-extrabold">სულ</dt>
+              <dt className="text-base font-extrabold">{t.total}</dt>
               <dd data-testid="order-total" className="text-2xl font-extrabold tracking-tight">
                 {formatGel(order.total)}
               </dd>
@@ -253,17 +273,17 @@ async function OrderBody({ params, searchParams }: Props) {
           className="rounded-2xl border border-line p-4 sm:p-6"
         >
           <h2 id="delivery-title" className="text-lg font-extrabold tracking-tight">
-            მიწოდება და გადახდა
+            {t.deliveryPayment}
           </h2>
           <dl className="mt-3 space-y-2 text-sm">
-            <Row label="მიმღები">{order.customerName}</Row>
-            <Row label="ტელეფონი">{order.phone}</Row>
-            <Row label="მისამართი">{[order.city, order.address].filter(Boolean).join(", ")}</Row>
-            {order.company && <Row label="კომპანია">{order.company}</Row>}
-            {order.taxId && <Row label="ს/კ / პ/ნ">{order.taxId}</Row>}
-            <Row label="გადახდა">{order.payment}</Row>
+            <Row label={t.recipient}>{order.customerName}</Row>
+            <Row label={t.phone}>{order.phone}</Row>
+            <Row label={t.address}>{[order.city, order.address].filter(Boolean).join(", ")}</Row>
+            {order.company && <Row label={t.company}>{order.company}</Row>}
+            {order.taxId && <Row label={t.taxId}>{order.taxId}</Row>}
+            <Row label={t.payment}>{paymentLabel(order.payment, locale)}</Row>
             {order.invoiceNo && (
-              <Row label="ინვოისი">
+              <Row label={t.invoice}>
                 <Link
                   href={`/order/${order.number}/invoice`}
                   className="text-brand underline underline-offset-2"
@@ -277,27 +297,27 @@ async function OrderBody({ params, searchParams }: Props) {
 
         <div className="grid gap-2.5 sm:grid-cols-2">
           <a
-            href={whatsappUrl(whatsappSummary(order))}
+            href={whatsappUrl(whatsappSummary(order, text, dict.store.name))}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold transition-colors hover:border-faint/70"
           >
             <WhatsAppIcon className="size-4.5 text-whatsapp" />
-            მოგვწერეთ ამ შეკვეთაზე
+            {t.writeUs}
           </a>
           <Link
             href="/"
             className="flex h-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold transition-colors hover:border-faint/70"
           >
-            შოპინგის გაგრძელება
+            {t.keepShopping}
           </Link>
         </div>
         <p className="text-center text-sm text-muted">
-          სტატუსს ნებისმიერ დროს ნახავთ{" "}
+          {t.statusLead}{" "}
           <Link href="/track" className="font-semibold text-brand hover:underline">
-            შეკვეთის სტატუსის
+            {t.statusLink}
           </Link>{" "}
-          გვერდზე ნომრით და ტელეფონით. კითხვებისთვის:{" "}
+          {t.statusTail}{" "}
           <a href={telUrl()} className="font-semibold whitespace-nowrap text-brand">
             {STORE.phone}
           </a>

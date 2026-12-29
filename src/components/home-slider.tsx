@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { useUi } from "./locale";
 import { useCallback, useEffect, useRef, useState } from "react";
 

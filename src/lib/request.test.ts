@@ -9,6 +9,7 @@ import {
   requestSummary,
   validateRequester,
 } from "./request";
+import { dictFor } from "./i18n/dict";
 
 const product = (over: Partial<CatalogProduct>): CatalogProduct => ({
   id: 1,
@@ -122,8 +123,11 @@ describe("requester", () => {
 
   it("needs a name and a phone", () => {
     const empty = readRequester(() => "");
-    expect(Object.keys(validateRequester(empty))).toEqual(["name", "phone"]);
-    expect(validateRequester({ ...empty, name: "ნინო", phone: "555 12 34 56" })).toEqual({});
+    const messages = dictFor("ka").errors;
+    expect(Object.keys(validateRequester(empty, messages))).toEqual(["name", "phone"]);
+    expect(validateRequester({ ...empty, name: "ნინო", phone: "555 12 34 56" }, messages)).toEqual(
+      {},
+    );
   });
 });
 
