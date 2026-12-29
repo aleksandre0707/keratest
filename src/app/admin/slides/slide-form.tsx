@@ -1,21 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { FormError, TextField } from "@/components/auth/fields";
 import { Message } from "@/components/message";
-import { EMPTY_SLIDE } from "@/lib/admin-slides";
-import { createSlide, uploadSlideImage, type SlideFormState } from "./actions";
+import { EMPTY_SLIDE, type SlideFields } from "@/lib/admin-slides";
+import { saveSlide, uploadSlideImage, type SlideFormState } from "./actions";
 
-export function SlideForm() {
-  const [state, action, pending] = useActionState<SlideFormState, FormData>(createSlide, {});
-  // After a failed attempt keep what was typed; after a success start clean.
-  const fields = state.fields ?? EMPTY_SLIDE;
+/** With `editing`, the form changes that slide; without it, it adds a new one. */
+export function SlideForm({ editing }: { editing?: { id: number; fields: SlideFields } }) {
+  const [state, action, pending] = useActionState<SlideFormState, FormData>(saveSlide, {});
+  // After a failed attempt keep what was typed; after adding a slide start clean.
+  const fields = state.fields ?? editing?.fields ?? EMPTY_SLIDE;
   const errors = state.errors ?? {};
 
   return (
     // Remounted after each answer, so the fields show what the server kept.
     <Fields
       key={state.created ? `done-${state.created}` : JSON.stringify(fields)}
+      slideId={editing?.id}
       fields={fields}
       errors={errors}
       state={state}
@@ -26,13 +29,15 @@ export function SlideForm() {
 }
 
 function Fields({
+  slideId,
   fields,
   errors,
   state,
   action,
   pending,
 }: {
-  fields: typeof EMPTY_SLIDE;
+  slideId?: number;
+  fields: SlideFields;
   errors: NonNullable<SlideFormState["errors"]>;
   state: SlideFormState;
   action: (data: FormData) => void;
@@ -56,6 +61,7 @@ function Fields({
 
   return (
     <form action={action} noValidate className="space-y-4">
+      {slideId !== undefined && <input type="hidden" name="id" value={slideId} />}
       <TextField
         label="სათაური"
         name="title"
@@ -177,8 +183,22 @@ function Fields({
           disabled={pending || uploading}
           className="h-12 cursor-pointer rounded-xl bg-brand px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {pending ? "ინახება…" : "სლაიდის დამატება"}
+          {pending ? "ინახება…" : slideId === undefined ? "სლაიდის დამატება" : "ცვლილების შენახვა"}
         </button>
+        {slideId !== undefined && (
+          <Link
+            href="/admin/slides"
+            prefetch={false}
+            className="text-sm font-semibold text-brand hover:underline"
+          >
+            {state.saved ? "ახალი სლაიდი" : "გაუქმება"}
+          </Link>
+        )}
+        {state.saved && !pending && (
+          <Message tone="ok" variant="inline">
+            შენახულია
+          </Message>
+        )}
         {state.created && !pending && (
           <Message tone="ok" variant="inline">
             სლაიდი „{state.created}“ დაემატა

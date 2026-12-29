@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { isImageUrl } from "@/lib/admin-products";
 import {
   readSlideFields,
+  slideUploadPath,
   validateSlide,
   type SlideErrors,
   type SlideFields,
@@ -28,9 +29,12 @@ export type SlideFormState = {
   errors?: SlideErrors;
   error?: string;
   created?: string;
+  /** Set after an existing slide was changed. */
+  saved?: boolean;
 };
 
-export async function createSlide(
+/** Adds a slide, or changes the one named by the form's hidden id. */
+export async function saveSlide(
   _previous: SlideFormState,
   formData: FormData,
 ): Promise<SlideFormState> {
@@ -41,6 +45,25 @@ export async function createSlide(
   const bucket = ownBucket();
   const result = validateSlide(fields, (url) => isImageUrl(url, bucket));
   if ("errors" in result) return { fields, errors: result.errors };
+
+  const rawId = formData.get("id");
+  if (typeof rawId === "string" && rawId !== "") {
+    const id = Number(rawId);
+    if (!Number.isSafeInteger(id) || id <= 0) return { fields, error: "სლაიდი ვერ მოიძებნა." };
+    const { data, error } = await admin.supabase
+      .from("slides")
+      .update(result.row)
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
+    if (error || !data) {
+      if (error) console.error("slide update failed:", error.code, error.message);
+      return { fields, error: "სლაიდი ვერ შეინახა. სცადეთ თავიდან." };
+    }
+    updateTag("slides");
+    refresh();
+    return { fields, saved: true };
+  }
 
   const { error } = await admin.supabase.from("slides").insert(result.row);
   if (error) {
@@ -62,16 +85,29 @@ export async function changeSlide(formData: FormData): Promise<void> {
   if (!Number.isSafeInteger(id) || id <= 0) return;
 
   const table = admin.supabase.from("slides");
-  const query =
-    intent === "on" || intent === "off"
-      ? table.update({ active: intent === "on" }).eq("id", id)
-      : intent === "delete"
-        ? table.delete().eq("id", id)
-        : null;
-  if (!query) return;
-
-  const { error } = await query;
-  if (error) console.error("slide change failed:", error.code, error.message);
+  if (intent === "on" || intent === "off") {
+    const { error } = await table.update({ active: intent === "on" }).eq("id", id);
+    if (error) console.error("slide change failed:", error.code, error.message);
+  } else if (intent === "delete") {
+    const { data, error } = await table.delete().eq("id", id).select("image_url").maybeSingle();
+    if (error) console.error("slide delete failed:", error.code, error.message);
+    // An uploaded picture goes with its slide, unless another slide shows it too.
+    const path = data ? slideUploadPath(data.image_url, ownBucket()) : null;
+    if (data && path) {
+      const { count, error: usedError } = await admin.supabase
+        .from("slides")
+        .select("id", { count: "exact", head: true })
+        .eq("image_url", data.image_url);
+      if (!usedError && count === 0) {
+        const { error: removeError } = await admin.supabase.storage
+          .from(PRODUCT_IMAGES_BUCKET)
+          .remove([path]);
+        if (removeError) console.error("slide image removal failed:", removeError.message);
+      }
+    }
+  } else {
+    return;
+  }
   updateTag("slides");
   refresh();
 }
