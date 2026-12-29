@@ -54,8 +54,10 @@ export function QuickAdd({ productId, name }: { productId: number; name: string 
       aria-label={added ? `დაემატა კალათაში: ${name}` : `კალათაში დამატება: ${name}`}
       aria-live="polite"
       // Above the card's stretched link, so it gets its own clicks.
-      className={`relative z-10 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors ${
-        added ? "bg-ok text-white" : "bg-brand-soft text-brand hover:bg-brand hover:text-white"
+      className={`relative z-10 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+        added
+          ? "border-ok bg-ok text-white"
+          : "border-line bg-white text-ink hover:border-brand hover:bg-brand hover:text-white"
       }`}
     >
       {added ? <CheckIcon className="size-5" /> : <CartIcon className="size-5" />}

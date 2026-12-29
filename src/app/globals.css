@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand: monogram blue and accent orange (see CLAUDE.md). */
-  --color-brand: #1d4fd6;
-  --color-brand-dark: #173fb0;
-  --color-brand-soft: #eef3ff;
+  /* The interface is neutral with one colour: "brand" is the lilac used for
+     buttons, links, selected states and the discounted price (5.6:1 on white,
+     so it also carries white text). The monogram keeps its blue (--color-logo)
+     and orange, and blue also marks keyboard focus. */
+  --color-brand: #7250c9;
+  --color-brand-dark: #5c3db0;
+  --color-brand-soft: #f3effc;
+  --color-logo: #1d4fd6;
   --color-accent: #f2542d;
   /* The accent, dark enough for text and for white text on it (4.5:1). */
   --color-accent-strong: #c93a12;
   --color-accent-soft: #fff1ec;
-  --color-ink: #0f172a;
-  --color-muted: #5b6577;
-  --color-faint: #68717f;
-  --color-line: #e3e8f0;
-  --color-surface: #f6f8fc;
+  --color-ink: #141414;
+  --color-muted: #5c5c5c;
+  --color-faint: #696969;
+  --color-line: #e7e7e4;
+  --color-surface: #f6f6f4;
   --color-ok: #0f7a4d;
   --color-ok-soft: #e7f6ee;
   --color-wait: #9a5b00;
   --color-wait-soft: #fff4dc;
   --color-whatsapp: #128045;
   --font-sans: var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.18);
+  --shadow-card: 0 0 0 1px rgb(20 20 20 / 0.16);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
   --animate-slide-in: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  --shadow-notice: 0 2px 6px rgb(15 23 42 / 0.06), 0 18px 44px -14px rgb(15 23 42 / 0.3);
+  --shadow-notice: 0 2px 6px rgb(20 20 20 / 0.05), 0 16px 40px -16px rgb(20 20 20 / 0.28);
   --animate-notice-in: notice-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
   --animate-notice-out: notice-out 0.2s ease-in both;
   --animate-notice-timer: notice-timer 7s linear both;
@@ -89,7 +93,7 @@
 
   /* One consistent, clearly visible keyboard focus ring everywhere. */
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-logo);
     outline-offset: 2px;
     border-radius: 6px;
   }

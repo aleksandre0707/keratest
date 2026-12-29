@@ -28,17 +28,17 @@ async function DeliveryNotice() {
 export function SiteHeader() {
   return (
     <>
-      <aside aria-label="მაღაზიის ინფორმაცია" className="bg-ink text-white">
+      <aside aria-label="მაღაზიის ინფორმაცია" className="border-b border-line bg-white text-muted">
         <div className="container-page flex h-9 items-center justify-between gap-4 text-[13px]">
           <p className="flex min-w-0 items-center gap-2 font-medium">
-            <TruckIcon className="size-4 shrink-0 text-white/70" />
+            <TruckIcon className="size-4 shrink-0 text-brand" />
             <span className="truncate">
               <Suspense fallback={FALLBACK_NOTICE}>
                 <DeliveryNotice />
               </Suspense>
             </span>
           </p>
-          <p className="hidden shrink-0 text-white/70 sm:block">{STORE.hours}</p>
+          <p className="hidden shrink-0 text-faint sm:block">{STORE.hours}</p>
         </div>
       </aside>
 
@@ -70,13 +70,9 @@ export function SiteHeader() {
         </div>
       </header>
 
-      <div className="border-b border-line bg-white">
-        <div className="container-page py-2">
-          <Suspense fallback={<div className="h-10" />}>
-            <CategoryNav />
-          </Suspense>
-        </div>
-      </div>
+      <Suspense fallback={<div className="h-12 border-b border-line" />}>
+        <CategoryNav />
+      </Suspense>
     </>
   );
 }
