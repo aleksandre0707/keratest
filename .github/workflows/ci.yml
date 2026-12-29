@@ -54,6 +54,8 @@ jobs:
           # The local values (site gate, mail catcher) are the ones in
           # .env.example; only the local anon key is filled in.
           cp .env.example .env.local
+          # Some tests read the key from the file itself.
+          sed -i "s|^NEXT_PUBLIC_SUPABASE_ANON_KEY=.*|NEXT_PUBLIC_SUPABASE_ANON_KEY=$key|" .env.local
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm run test:e2e
