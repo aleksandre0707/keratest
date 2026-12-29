@@ -1,7 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  NOTICE_COOKIE,
+  type NoticeKey,
   admin2faPath,
   isAdminPath,
   authErrorMessage,
@@ -33,6 +36,11 @@ export type AuthState = {
   values?: { name?: string; phone?: string; email?: string };
 };
 
+/** Shown once on the page the visitor lands on; readable by the page script, so not httpOnly. */
+async function leaveNotice(key: NoticeKey): Promise<void> {
+  (await cookies()).set(NOTICE_COOKIE, key, { path: "/", maxAge: 60, sameSite: "lax" });
+}
+
 export async function login(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const email = text(formData.get("email")).toLowerCase();
   const password =
@@ -62,6 +70,7 @@ export async function login(_previous: AuthState, formData: FormData): Promise<A
       .maybeSingle();
     if (profile?.is_admin) redirect(admin2faPath(next));
   }
+  await leaveNotice("signed-in");
   redirect(next);
 }
 
@@ -91,6 +100,7 @@ export async function register(_previous: AuthState, formData: FormData): Promis
 
   // With e-mail confirmation on there is no session yet: the visitor must open the link first.
   if (!data.session) return { sentTo: input.email };
+  await leaveNotice("welcome");
   redirect(safeNext(formData.get("next")));
 }
 
@@ -131,6 +141,7 @@ export async function logout(): Promise<void> {
   const supabase = await createClient();
   // This browser only; other devices stay signed in.
   await supabase.auth.signOut({ scope: "local" });
+  await leaveNotice("signed-out");
   redirect("/");
 }
 

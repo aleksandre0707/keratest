@@ -1,6 +1,14 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { productionProblems } from "./src/lib/launch";
 import { monitoringOrigin } from "./src/lib/monitoring";
+
+// A production build without these would break the shop for customers, so it
+// fails here instead: the previous deployment stays live.
+const problems = productionProblems(process.env);
+if (problems.length > 0) {
+  throw new Error(`Not ready for production:\n- ${problems.join("\n- ")}`);
+}
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {

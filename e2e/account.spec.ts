@@ -79,6 +79,10 @@ test("registration checks its fields before creating anything", async ({ page })
 test("register, edit the profile, sign out and back in", async ({ page }) => {
   const user = newUser();
   await register(page, user);
+  // The new customer is told it worked, once.
+  await expect(page.getByTestId("notice")).toContainText("ანგარიში შეიქმნა");
+  await page.reload();
+  await expect(page.getByTestId("notice")).toHaveCount(0);
 
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByText(user.email)).toBeVisible();
@@ -100,6 +104,7 @@ test("register, edit the profile, sign out and back in", async ({ page }) => {
   await expect(page).toHaveURL(/\/account$/);
 
   await signOut(page);
+  await expect(page.getByTestId("notice")).toHaveText(/გასული ხართ/);
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login$/);
 
@@ -109,6 +114,10 @@ test("register, edit the profile, sign out and back in", async ({ page }) => {
 
   await signIn(page, user.email, user.password);
   await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByTestId("notice")).toHaveText(/შესული ხართ/);
+  // It can be dismissed, and goes away by itself otherwise.
+  await page.getByRole("button", { name: "შეტყობინების დახურვა" }).click();
+  await expect(page.getByTestId("notice")).toHaveCount(0);
 
   // The same address cannot be registered twice.
   await signOut(page);

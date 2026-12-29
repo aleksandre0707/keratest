@@ -44,6 +44,17 @@ test("an admin reviews and saves the shop settings", async ({ page }, testInfo) 
   await page.getByRole("button", { name: "სატესტო შეტყობინება" }).click();
   await expect(alert(page)).toContainText("ბოტის ტოკენი");
 
+  // The launch list says what a real launch still needs; locally that is most of it.
+  const launch = page.getByTestId("launch").filter({ visible: true });
+  await expect(launch.getByTestId("launch-summary")).toContainText("აუცილებელი");
+  await expect(launch.getByTestId("launch-site-url")).toHaveAttribute("data-ok", "false");
+  await expect(launch.getByTestId("launch-requisites")).toContainText("IBAN");
+  await expect(launch.getByTestId("launch-mail")).toHaveAttribute("data-ok", "true");
+  await expect(launch.getByTestId("launch-protection")).toContainText("3-დან 2");
+  await expect(launch.getByTestId("launch-products")).toContainText("საიტზე ჩანს");
+  // Whether something is set, never what it is.
+  await expect(launch).not.toContainText("local-site-gate");
+
   // One project is enough to write the shared row.
   test.skip(testInfo.project.name !== "desktop", "the settings row is shared between projects");
   await field(page, "თბილისი, ₾").fill("15");
