@@ -15,6 +15,7 @@ import {
 import { getFirstOrderDate, getOrdersForStats } from "@/lib/data/admin-orders";
 import { formatGel } from "@/lib/format";
 import { PeriodSelect } from "./period-select";
+import { Message } from "@/components/message";
 
 export const metadata: Metadata = { title: "სტატისტიკა" };
 
@@ -125,10 +126,10 @@ async function Stats({ searchParams }: Pick<Props, "searchParams">) {
       </div>
 
       {!complete && (
-        <p role="alert" className="mb-4 rounded-xl bg-wait-soft px-3.5 py-3 text-sm text-wait">
+        <Message tone="warn" className="mb-4">
           ამ პერიოდში ძალიან ბევრი შეკვეთაა — ნაჩვენებია ბოლო {orders.length}. ზუსტი რიცხვებისთვის
           აირჩიეთ თვე.
-        </p>
+        </Message>
       )}
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

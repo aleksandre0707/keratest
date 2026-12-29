@@ -122,6 +122,33 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+export function AlertIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5v.01" />
+    </Base>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.5v.01" />
+    </Base>
+  );
+}
+
+export function WarnIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M12 4 2.8 19.5h18.4L12 4z" />
+      <path d="M12 10v4.5M12 17v.01" />
+    </Base>
+  );
+}
+
 export function TrashIcon(props: IconProps) {
   return (
     <Base {...props}>

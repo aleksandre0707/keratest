@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Captcha } from "@/components/captcha";
 import { trackOrder, type TrackState } from "./actions";
+import { Message } from "@/components/message";
 
 const INPUT =
   "h-12 w-full rounded-xl border border-line bg-white px-3.5 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-brand";
@@ -45,14 +46,7 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
         <p className="mt-1.5 text-[13px] text-faint">ნომერი, რომლითაც შეკვეთა გააფორმეთ.</p>
       </div>
       <Captcha resetOn={state} />
-      {state.error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
-        >
-          {state.error}
-        </p>
-      )}
+      {state.error && <Message tone="error">{state.error}</Message>}
       <button
         type="submit"
         disabled={pending}

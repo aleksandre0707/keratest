@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { margin, parseMoney, STOCK_OPTIONS } from "@/lib/admin-products";
 import { formatGel } from "@/lib/format";
 import { quickSaveProduct, type QuickState } from "./actions";
+import { Message } from "@/components/message";
 
 export type QuickProduct = {
   id: number;
@@ -142,9 +143,9 @@ export function QuickRow({ product }: { product: QuickProduct }) {
           </button>
         </div>
         {state.error && !pending && (
-          <p role="alert" className="text-[13px] text-accent-strong lg:col-span-full">
+          <Message tone="error" variant="inline" className="lg:col-span-full">
             {state.error}
-          </p>
+          </Message>
         )}
       </form>
     </li>

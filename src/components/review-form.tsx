@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { REVIEW_MAX } from "@/lib/auth";
 import { submitReview, type ReviewState } from "@/lib/auth-actions";
 import { FormError } from "./auth/fields";
+import { Message } from "@/components/message";
 
 const STAR = "M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z";
 const LABELS = ["ძალიან ცუდი", "ცუდი", "საშუალო", "კარგი", "ძალიან კარგი"];
@@ -14,11 +15,7 @@ export function ReviewForm({ productId }: { productId: number }) {
   const [hover, setHover] = useState(0);
 
   if (state.sent) {
-    return (
-      <p role="status" className="rounded-xl bg-ok-soft px-3.5 py-3 text-sm font-semibold text-ok">
-        მადლობა! შეფასება გამოჩნდება შემოწმების შემდეგ.
-      </p>
-    );
+    return <Message tone="ok">მადლობა! შეფასება გამოჩნდება შემოწმების შემდეგ.</Message>;
   }
 
   const shown = hover || rating;

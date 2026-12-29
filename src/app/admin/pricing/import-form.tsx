@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { IMPORT_TEMPLATE, MAX_IMPORT_BYTES } from "@/lib/admin-import";
 import { previewImport, runImport, type ImportPreview, type ImportResult } from "./actions";
+import { Message } from "@/components/message";
 
 const LINK =
   "inline-flex h-11 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold transition-colors hover:border-faint/70";
@@ -101,17 +102,12 @@ export function ImportForm() {
         {fileName && <p className="min-w-0 text-sm break-all text-muted">{fileName}</p>}
       </div>
 
-      <p aria-live="polite" className="text-sm font-semibold text-brand empty:hidden">
-        {busy}
-      </p>
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
-        >
-          {problem}
-        </p>
+      {busy && (
+        <Message tone="info" variant="inline">
+          {busy}
+        </Message>
       )}
+      {problem && <Message tone="error">{problem}</Message>}
 
       {preview && (
         <div data-testid="import-preview" className="space-y-3">
@@ -158,13 +154,10 @@ export function ImportForm() {
       )}
 
       {result && !("error" in result) && (
-        <p
-          role="status"
-          className="rounded-xl bg-ok-soft px-3.5 py-3 text-sm font-semibold text-ok"
-        >
+        <Message tone="ok">
           იმპორტი დასრულდა: განახლდა {result.updated}, დაემატა {result.added}
           {result.skipped > 0 && `, გამოტოვდა ${result.skipped}`}.
-        </p>
+        </Message>
       )}
     </div>
   );

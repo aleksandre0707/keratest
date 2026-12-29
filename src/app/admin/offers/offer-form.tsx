@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { OFFER_DAYS, OFFER_TYPES, type OfferFields } from "@/lib/admin-requests";
 import { createOffer, type OfferState } from "../actions";
 import { CopyButton } from "./copy-button";
+import { Message } from "@/components/message";
 
 const SELECT =
   "h-12 w-full rounded-xl border border-line bg-white px-3 text-[15px] outline-none focus:border-brand";
@@ -126,9 +127,12 @@ export function OfferForm({ initial }: { initial: OfferFields }) {
       </button>
 
       {state.created && !pending && (
-        <div role="status" data-testid="offer-created" className="rounded-xl bg-ok-soft p-4">
-          <p className="font-bold text-ok">შეთავაზება {state.created.id} შეიქმნა</p>
-          <p data-testid="offer-url" className="mt-1.5 text-[13px] break-all text-ink">
+        <Message
+          tone="ok"
+          data-testid="offer-created"
+          title={<>შეთავაზება {state.created.id} შეიქმნა</>}
+        >
+          <p data-testid="offer-url" className="text-[13px] break-all text-ink">
             {state.created.url}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -145,7 +149,7 @@ export function OfferForm({ initial }: { initial: OfferFields }) {
               </a>
             )}
           </div>
-        </div>
+        </Message>
       )}
     </form>
   );

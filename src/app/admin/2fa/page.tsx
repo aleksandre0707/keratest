@@ -5,6 +5,7 @@ import { adminNext } from "@/lib/auth";
 import { logout } from "@/lib/auth-actions";
 import { getAdminCandidate } from "@/lib/supabase/admin";
 import { EnrollForm, VerifyForm } from "./code-form";
+import { Message } from "@/components/message";
 
 export const metadata: Metadata = { title: "ორფაქტორიანი შესვლა" };
 
@@ -19,9 +20,9 @@ async function Gate({ searchParams }: Pick<Props, "searchParams">) {
   const { data, error } = await admin.supabase.auth.mfa.listFactors();
   if (error) {
     return (
-      <p role="alert" className="text-sm text-accent-strong">
+      <Message tone="error" variant="inline">
         ვერ ჩაიტვირთა. გვერდი განაახლეთ.
-      </p>
+      </Message>
     );
   }
   const enrolled = data.totp.length > 0;

@@ -5,6 +5,7 @@ import { markupPrice } from "@/lib/admin-import";
 import { formatGel } from "@/lib/format";
 import { CATEGORIES } from "@/lib/store";
 import { applyMarkup, type MarkupState } from "./actions";
+import { Message } from "@/components/message";
 
 export type PricedProduct = {
   id: number;
@@ -183,17 +184,12 @@ export function MarkupForm({ products, total }: { products: PricedProduct[]; tot
       )}
 
       {state.error && !pending && (
-        <p role="alert" className="text-sm text-accent-strong">
+        <Message tone="error" variant="inline">
           {state.error}
-        </p>
+        </Message>
       )}
       {state.changed !== undefined && !pending && (
-        <p
-          role="status"
-          className="rounded-xl bg-ok-soft px-3.5 py-3 text-sm font-semibold text-ok"
-        >
-          განახლდა {state.changed} პროდუქტის ფასი.
-        </p>
+        <Message tone="ok">განახლდა {state.changed} პროდუქტის ფასი.</Message>
       )}
     </form>
   );

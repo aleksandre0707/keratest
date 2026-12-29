@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { MAX_IMAGES } from "@/lib/admin-products";
 import { fitWithin, MAX_IMAGE_SIDE, MAX_UPLOAD_BYTES } from "@/lib/images";
 import { uploadProductImage } from "./actions";
+import { Message } from "@/components/message";
 
 const MAX_PHOTOS = MAX_IMAGES + 1;
 const SMALL_BUTTON =
@@ -210,13 +211,15 @@ export function ImageManager({ initialMain, initialExtra, errors }: Props) {
         </div>
       </div>
 
-      <p aria-live="polite" className="text-sm font-semibold text-brand empty:hidden">
-        {busy}
-      </p>
+      {busy && (
+        <Message tone="info" variant="inline">
+          {busy}
+        </Message>
+      )}
       {(problem || errors.image_url || errors.images) && (
-        <p role="alert" className="text-[13px] text-accent-strong">
+        <Message tone="error" variant="inline">
           {problem || errors.image_url || errors.images}
-        </p>
+        </Message>
       )}
     </div>
   );

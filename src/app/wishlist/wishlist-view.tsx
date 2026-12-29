@@ -9,6 +9,7 @@ import { useListProducts } from "@/components/lists/use-products";
 import { ProductGrid, ProductGridSkeleton } from "@/components/product-card";
 import type { CatalogProduct } from "@/lib/catalog";
 import { WISH_STORAGE_KEY } from "@/lib/lists";
+import { Message } from "@/components/message";
 
 export function WishlistView() {
   const hydrated = useHydrated();
@@ -26,11 +27,7 @@ export function WishlistView() {
   }, [products, ids]);
 
   if (failed) {
-    return (
-      <p role="alert" className="rounded-2xl border border-line bg-surface px-6 py-10 text-center">
-        სია ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.
-      </p>
-    );
+    return <Message tone="error">სია ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.</Message>;
   }
   if (!hydrated || !products) return <ProductGridSkeleton count={4} />;
 

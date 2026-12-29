@@ -2,9 +2,9 @@
 
 import { useActionState } from "react";
 import { FormError, SubmitButton, TextField } from "@/components/auth/fields";
-import { CheckIcon } from "@/components/icons";
 import type { Profile } from "@/lib/auth";
 import { updateProfile, type ProfileState } from "@/lib/auth-actions";
+import { Message } from "@/components/message";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {});
@@ -65,10 +65,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </p>
       <FormError>{state.error}</FormError>
       {state.saved && !pending && (
-        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-ok">
-          <CheckIcon className="size-4" />
+        <Message tone="ok" variant="inline">
           შენახულია
-        </p>
+        </Message>
       )}
       <SubmitButton pending={pending} pendingLabel="ინახება…">
         შენახვა

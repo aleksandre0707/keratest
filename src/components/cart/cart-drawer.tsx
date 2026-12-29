@@ -20,6 +20,7 @@ import { CartIcon, CheckIcon, CloseIcon, TrashIcon } from "../icons";
 import { ProductImage } from "../product-image";
 import { Quantity } from "./quantity";
 import { setCartOpen, updateCart, useCart, useCartOpen, useCartView } from "./store";
+import { Message } from "@/components/message";
 
 function FreeDeliveryBar({ subtotal, rates }: { subtotal: number; rates: DeliveryRates }) {
   const { remaining, percent } = freeDeliveryProgress(subtotal, rates);
@@ -179,12 +180,9 @@ export function CartDrawer() {
           <>
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
               {view.failed && (
-                <p
-                  role="alert"
-                  className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
-                >
+                <Message tone="error">
                   კალათის ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ ინტერნეტი და სცადეთ თავიდან.
-                </p>
+                </Message>
               )}
               {view.delivery && view.lines.length > 0 && (
                 <FreeDeliveryBar subtotal={subtotal} rates={view.delivery} />

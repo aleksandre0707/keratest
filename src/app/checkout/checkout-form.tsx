@@ -27,6 +27,7 @@ import {
 } from "@/lib/checkout";
 import { formatGel } from "@/lib/format";
 import { checkPromo, placeOrder, type PlaceOrderState } from "./actions";
+import { Message } from "@/components/message";
 
 const EMPTY_CUSTOMER: Customer = {
   name: "",
@@ -507,13 +508,17 @@ export function CheckoutForm({
               {checkingPromo ? "მოწმდება…" : "გამოყენება"}
             </button>
           </div>
-          <p id="promo-message" aria-live="polite" className="mt-1.5 min-h-5 text-[13px]">
+          <div id="promo-message" aria-live="polite" className="mt-1.5 min-h-5">
             {promoError ? (
-              <span className="text-accent-strong">{promoError}</span>
+              <Message tone="error" variant="inline" role="status">
+                {promoError}
+              </Message>
             ) : appliedPromo ? (
-              <span className="font-semibold text-ok">კოდი {appliedPromo.code} გამოყენებულია</span>
+              <Message tone="ok" variant="inline">
+                კოდი {appliedPromo.code} გამოყენებულია
+              </Message>
             ) : null}
-          </p>
+          </div>
         </div>
 
         <dl className="space-y-2 border-t border-line pt-4 text-sm tabular-nums">
@@ -585,12 +590,9 @@ export function CheckoutForm({
         </div>
 
         {state.error && !localErrors && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
-          >
+          <Message tone="error" className="mt-4">
             {state.error}
-          </p>
+          </Message>
         )}
 
         <div className="mt-4 empty:hidden">

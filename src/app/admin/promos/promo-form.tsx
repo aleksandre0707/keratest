@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormError, TextField } from "@/components/auth/fields";
 import { EMPTY_PROMO } from "@/lib/admin-promos";
 import { createPromo, type PromoFormState } from "./actions";
+import { Message } from "@/components/message";
 
 export function PromoForm({ today }: { today: string }) {
   const [state, action, pending] = useActionState<PromoFormState, FormData>(createPromo, {});
@@ -80,9 +81,9 @@ export function PromoForm({ today }: { today: string }) {
           {pending ? "იქმნება…" : "კოდის შექმნა"}
         </button>
         {state.created && !pending && (
-          <p role="status" className="text-sm font-semibold text-ok">
+          <Message tone="ok" variant="inline">
             კოდი {state.created} შეიქმნა
-          </p>
+          </Message>
         )}
       </div>
     </form>

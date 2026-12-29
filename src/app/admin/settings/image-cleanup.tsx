@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { ConfirmSubmit } from "../confirm-submit";
 import { removeUnusedImages, type CleanupState } from "./actions";
+import { Message } from "@/components/message";
 
 /** `count` is null when the storage could not be read. */
 export function ImageCleanup({ count, size }: { count: number | null; size: string }) {
@@ -22,14 +23,14 @@ export function ImageCleanup({ count, size }: { count: number | null; size: stri
       )}
       {pending && <p className="text-sm text-muted">იშლება…</p>}
       {state.removed !== undefined && !pending && (
-        <p role="status" className="text-sm font-semibold text-ok">
+        <Message tone="ok" variant="inline">
           წაიშალა {state.removed} ფოტო
-        </p>
+        </Message>
       )}
       {state.error && !pending && (
-        <p role="alert" className="text-[13px] text-accent-strong">
+        <Message tone="error" variant="inline">
           {state.error}
-        </p>
+        </Message>
       )}
     </form>
   );

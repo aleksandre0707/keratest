@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { FormError, TextField } from "@/components/auth/fields";
 import { deliverySummary, validateSettings, type SettingsFields } from "@/lib/admin-settings";
 import { saveSettings, testTelegram, type SettingsState, type TelegramTestState } from "./actions";
+import { Message } from "@/components/message";
 
 type Props = { initial: SettingsFields; telegramToken: boolean };
 
@@ -111,9 +112,9 @@ export function SettingsForm({ initial, telegramToken }: Props) {
             {pending ? "ინახება…" : "შენახვა"}
           </button>
           {state.saved && !pending && (
-            <p role="status" className="text-sm font-semibold text-ok">
+            <Message tone="ok" variant="inline">
               შენახულია
-            </p>
+            </Message>
           )}
         </div>
       </form>
@@ -139,14 +140,14 @@ export function SettingsForm({ initial, telegramToken }: Props) {
               {testing ? "იგზავნება…" : "სატესტო შეტყობინება"}
             </button>
             {test.sent && !testing && (
-              <p role="status" className="text-sm font-semibold text-ok">
+              <Message tone="ok" variant="inline">
                 გაიგზავნა — შეამოწმეთ Telegram
-              </p>
+              </Message>
             )}
             {test.error && !testing && (
-              <p role="alert" className="text-[13px] text-accent-strong">
+              <Message tone="error" variant="inline">
                 {test.error}
-              </p>
+              </Message>
             )}
           </form>
         </section>
