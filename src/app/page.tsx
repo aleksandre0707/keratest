@@ -14,7 +14,8 @@ import {
   topDiscounts,
   type CatalogProduct,
 } from "@/lib/catalog";
-import { getActiveProducts } from "@/lib/data/catalog";
+import { MAX_ACTIVE_SLIDES } from "@/lib/admin-slides";
+import { getActiveProducts, getActiveSlides } from "@/lib/data/catalog";
 import { formatGel } from "@/lib/format";
 import { jsonLdScript } from "@/lib/product";
 import { storeJsonLd, websiteJsonLd } from "@/lib/seo";
@@ -94,7 +95,22 @@ function CategoryMenu() {
 async function HomeOffers() {
   // Prices and stock are live data: resolved per request, not at build time.
   await connection();
-  const slides = pickSlides(await getActiveProducts());
+  // The admin's own slides win; without any, the offers are picked from the catalogue.
+  const own = await getActiveSlides(MAX_ACTIVE_SLIDES);
+  const slides: Slide[] =
+    own.length > 0
+      ? own.map((slide) => ({
+          id: slide.id,
+          href: slide.href,
+          label: slide.label,
+          title: slide.title,
+          note: slide.note,
+          price: "",
+          oldPrice: null,
+          discount: 0,
+          image: slide.image_url,
+        }))
+      : pickSlides(await getActiveProducts());
   if (slides.length === 0) {
     return (
       <div className={`flex flex-col items-start justify-center px-5 lg:px-12 ${SLIDER_BOX}`}>

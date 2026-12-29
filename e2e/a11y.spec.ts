@@ -103,6 +103,7 @@ test("admin pages pass the automated accessibility rules", async ({ page }) => {
     "/admin/products/new",
     "/admin/pricing",
     "/admin/promos",
+    "/admin/slides",
     "/admin/reviews?status=all",
     "/admin/stats?m=all",
     "/admin/settings",

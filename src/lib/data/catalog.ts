@@ -93,3 +93,36 @@ export async function getApprovedReviews(productId: number): Promise<Review[]> {
   if (error) throw new Error(`Failed to load reviews for ${productId}: ${error.message}`);
   return data;
 }
+
+export type HomeSlide = {
+  id: number;
+  label: string;
+  title: string;
+  note: string;
+  href: string;
+  image_url: string;
+};
+
+/**
+ * Slides the admin switched on, in their order. Empty when there are none —
+ * and also when they cannot be read, so the home page falls back to its
+ * automatic offers instead of failing.
+ */
+export async function getActiveSlides(limit: number): Promise<HomeSlide[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("slides");
+
+  const { data, error } = await createPublicClient()
+    .from("slides")
+    .select("id, label, title, note, href, image_url")
+    .eq("active", true)
+    .order("sort")
+    .order("id")
+    .limit(limit);
+  if (error) {
+    console.error("loading slides failed:", error.message);
+    return [];
+  }
+  return data;
+}

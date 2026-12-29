@@ -9,6 +9,7 @@ export type Slide = {
   label: string;
   title: string;
   note: string;
+  /** Empty for a slide that is not a single product. */
   price: string;
   oldPrice: string | null;
   discount: number;
@@ -132,14 +133,16 @@ export function HomeSlider({ slides }: { slides: Slide[] }) {
               {slide.note && (
                 <p className="mt-1.5 line-clamp-1 text-[15px] text-muted">{slide.note}</p>
               )}
-              <p className="mt-3 flex items-baseline gap-2 tabular-nums">
-                <span
-                  className={`text-2xl font-bold tracking-tight ${slide.oldPrice ? "text-brand" : ""}`}
-                >
-                  {slide.price}
-                </span>
-                {slide.oldPrice && <s className="text-sm text-ink">{slide.oldPrice}</s>}
-              </p>
+              {slide.price && (
+                <p className="mt-3 flex items-baseline gap-2 tabular-nums">
+                  <span
+                    className={`text-2xl font-bold tracking-tight ${slide.oldPrice ? "text-brand" : ""}`}
+                  >
+                    {slide.price}
+                  </span>
+                  {slide.oldPrice && <s className="text-sm text-ink">{slide.oldPrice}</s>}
+                </p>
+              )}
               <Link
                 href={slide.href}
                 className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-brand px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-dark"
