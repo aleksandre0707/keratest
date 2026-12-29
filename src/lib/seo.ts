@@ -39,7 +39,8 @@ export const PRIVATE_PATHS = [
  */
 export function isIndexable(env: Record<string, string | undefined>): boolean {
   if (env.VERCEL_ENV && env.VERCEL_ENV !== "production") return false;
-  return !/localhost|127\.0\.0\.1/.test(env.NEXT_PUBLIC_SITE_URL ?? "");
+  // A *.vercel.app address is a test deployment, never the shop itself.
+  return !/localhost|127\.0\.0\.1|\.vercel\.app/.test(env.NEXT_PUBLIC_SITE_URL ?? "");
 }
 
 export type SitemapEntry = {
