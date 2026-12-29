@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/fields";
 import { ForgotForm } from "@/components/auth/forms";
+import { Message } from "@/components/message";
 
 export const metadata: Metadata = {
   title: "პაროლის აღდგენა",
@@ -12,12 +13,9 @@ export const metadata: Metadata = {
 async function ExpiredNotice({ searchParams }: Pick<PageProps<"/forgot">, "searchParams">) {
   if ((await searchParams).link !== "expired") return null;
   return (
-    <p
-      role="alert"
-      className="mb-4 rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong"
-    >
+    <Message tone="error" className="mb-4">
       ბმული ვადაგასულია ან უკვე გამოყენებულია. მოითხოვეთ ახალი.
-    </p>
+    </Message>
   );
 }
 

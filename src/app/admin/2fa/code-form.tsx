@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { startEnrollment, verifyCode, type CodeState, type EnrollState } from "./actions";
+import { Message } from "@/components/message";
 
 const BUTTON =
   "h-12 cursor-pointer rounded-xl bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50";
@@ -41,9 +42,9 @@ function CodeField({
           }`}
         />
         {state.error && (
-          <p id="totp-error" role="alert" className="mt-1.5 text-[13px] text-accent-strong">
+          <Message tone="error" variant="inline" className="mt-1.5" id="totp-error">
             {state.error}
-          </p>
+          </Message>
         )}
       </div>
       <button type="submit" disabled={pending} className={`${BUTTON} w-full`}>
@@ -71,9 +72,9 @@ export function EnrollForm({ next }: { next: string }) {
           <li>შეიყვანეთ აპში გამოჩენილი 6-ნიშნა კოდი.</li>
         </ol>
         {state.error && (
-          <p role="alert" className="text-[13px] text-accent-strong">
+          <Message tone="error" variant="inline">
             {state.error}
-          </p>
+          </Message>
         )}
         <button type="submit" disabled={starting} className={`${BUTTON} w-full`}>
           {starting ? "მზადდება…" : "დაყენების დაწყება"}

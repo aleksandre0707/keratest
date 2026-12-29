@@ -31,6 +31,18 @@
   --animate-notice-in: notice-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
   --animate-notice-out: notice-out 0.2s ease-in both;
   --animate-notice-timer: notice-timer 7s linear both;
+  --animate-message-in: message-in 0.22s ease-out both;
+
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes notice-in {
     from {

@@ -12,6 +12,7 @@ import {
 import { CATEGORIES } from "@/lib/store";
 import { saveProduct, type ProductState } from "./actions";
 import { ImageManager } from "./image-manager";
+import { Message } from "@/components/message";
 
 const CONTROL =
   "w-full rounded-xl border bg-white px-3.5 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-brand";
@@ -321,9 +322,9 @@ export function ProductForm({ productId, initial, subs, brands }: Props) {
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
         {state.error && <FormError>{state.error}</FormError>}
         {errorCount > 0 && (
-          <p role="alert" className="mb-2 text-sm font-semibold text-accent-strong">
+          <Message tone="error" variant="inline" className="mb-2">
             გასასწორებელია {errorCount} ველი — იხილეთ ზემოთ.
-          </p>
+          </Message>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -337,9 +338,9 @@ export function ProductForm({ productId, initial, subs, brands }: Props) {
             სიაში დაბრუნება
           </Link>
           {state.saved && !pending && (
-            <p role="status" className="text-sm font-semibold text-ok">
+            <Message tone="ok" variant="inline">
               შენახულია
-            </p>
+            </Message>
           )}
         </div>
       </div>

@@ -20,6 +20,7 @@ import {
 } from "@/lib/request";
 import { whatsappUrl } from "@/lib/store";
 import { submitRequest, type RequestState } from "./actions";
+import { Message } from "@/components/message";
 
 type Line = { key: number; qty: number } & ({ productId: number } | { custom: string });
 
@@ -289,9 +290,9 @@ function Form({
           })}
         </ul>
         {linesError && (
-          <p role="alert" className="mb-3 text-[13px] text-accent-strong">
+          <Message tone="error" variant="inline" className="mb-3">
             {linesError}
-          </p>
+          </Message>
         )}
         {lines.length < MAX_REQUEST_LINES && (
           <button

@@ -12,6 +12,7 @@ import { addToCart } from "@/lib/cart";
 import { discountPercent, productName, productPath } from "@/lib/catalog";
 import { formatGel } from "@/lib/format";
 import { COMPARE_STORAGE_KEY, compareRows, MAX_COMPARE, type CompareProduct } from "@/lib/lists";
+import { Message } from "@/components/message";
 
 const LABEL_CELL =
   "sticky left-0 z-10 w-28 min-w-28 border-r border-line bg-white px-3 py-3 text-left align-top text-[13px] font-semibold text-muted sm:w-44 sm:min-w-44 sm:px-4";
@@ -32,11 +33,7 @@ export function CompareView() {
   }, [products, ids]);
 
   if (failed) {
-    return (
-      <p role="alert" className="rounded-2xl border border-line bg-surface px-6 py-10 text-center">
-        შედარება ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.
-      </p>
-    );
+    return <Message tone="error">შედარება ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.</Message>;
   }
   if (!hydrated || !products) {
     return <div aria-hidden="true" className="h-96 animate-shimmer rounded-2xl bg-surface" />;

@@ -10,6 +10,7 @@ import { getAdminCandidate } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/supabase/session";
 import { ProfileForm } from "./profile-form";
 import { RequestsList } from "./requests-list";
+import { Message } from "@/components/message";
 
 export const metadata: Metadata = {
   title: "ჩემი ანგარიში",
@@ -74,12 +75,9 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/account">, "search
       </div>
 
       {query.password === "changed" && (
-        <p
-          role="status"
-          className="mt-5 rounded-xl bg-ok-soft px-3.5 py-3 text-sm font-semibold text-ok"
-        >
+        <Message tone="ok" className="mt-5">
           პაროლი შეიცვალა.
-        </p>
+        </Message>
       )}
 
       <div className="mt-6 grid items-start gap-5 sm:mt-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-8">

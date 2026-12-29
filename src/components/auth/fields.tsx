@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Message } from "@/components/message";
 
 const INPUT =
   "h-12 w-full rounded-xl border bg-white px-3.5 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-brand";
@@ -44,11 +45,7 @@ export function TextField({ label, error, hint, ...input }: Props) {
 
 export function FormError({ children }: { children?: string }) {
   if (!children) return null;
-  return (
-    <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-3 text-sm text-accent-strong">
-      {children}
-    </p>
-  );
+  return <Message tone="error">{children}</Message>;
 }
 
 export function SubmitButton({

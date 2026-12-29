@@ -1,14 +1,46 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { MAX_ADMIN_NOTE, REQUEST_STATUS_IDS } from "@/lib/admin-requests";
 import { REQUEST_STATUS } from "@/lib/request";
 import { saveRequestReply, type ReplyState } from "../actions";
+import { Message } from "@/components/message";
+
+/**
+ * Saving refreshes the list, and the refresh can remount this form — which
+ * would drop the "saved" confirmation the moment it appears. So the fact that
+ * a reply was just saved lives outside the component, for a few seconds.
+ */
+const SAVED_FOR = 8000;
+const justSaved = new Set<number>();
+const watchers = new Set<() => void>();
+const watch = (notify: () => void) => {
+  watchers.add(notify);
+  return () => void watchers.delete(notify);
+};
+function setSaved(id: number, saved: boolean) {
+  if (saved) justSaved.add(id);
+  else justSaved.delete(id);
+  watchers.forEach((notify) => notify());
+}
 
 type Props = { requestId: number; status: string; adminNote: string };
 
 export function ReplyForm({ requestId, status, adminNote }: Props) {
-  const [state, action, pending] = useActionState<ReplyState, FormData>(saveRequestReply, {});
+  const [state, action, pending] = useActionState<ReplyState, FormData>(async (previous, data) => {
+    setSaved(requestId, false);
+    const result = await saveRequestReply(previous, data);
+    if (result.saved) {
+      setSaved(requestId, true);
+      window.setTimeout(() => setSaved(requestId, false), SAVED_FOR);
+    }
+    return result;
+  }, {});
+  const saved = useSyncExternalStore(
+    watch,
+    () => justSaved.has(requestId),
+    () => false,
+  );
   const noteId = `reply-${requestId}`;
   const statusId = `status-${requestId}`;
 
@@ -50,15 +82,15 @@ export function ReplyForm({ requestId, status, adminNote }: Props) {
         >
           {pending ? "ინახება…" : "შენახვა"}
         </button>
-        {state.saved && !pending && (
-          <p role="status" className="text-[13px] font-semibold text-ok">
+        {saved && !pending && (
+          <Message tone="ok" variant="inline">
             შენახულია
-          </p>
+          </Message>
         )}
         {state.error && (
-          <p role="alert" className="text-[13px] text-accent-strong">
+          <Message tone="error" variant="inline">
             {state.error}
-          </p>
+          </Message>
         )}
       </div>
     </form>

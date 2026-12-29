@@ -13,6 +13,7 @@ import {
   type AuthState,
 } from "@/lib/auth-actions";
 import { FormError, SubmitButton, TextField } from "./fields";
+import { Message } from "@/components/message";
 
 const LINK = "font-semibold text-brand hover:underline";
 
@@ -34,10 +35,9 @@ export function AuthLink({ href, children }: { href: "/login" | "/register"; chi
 
 function Sent({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div role="status" className="rounded-2xl border border-line bg-surface p-5">
-      <p className="font-bold">{title}</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted">{children}</p>
-    </div>
+    <Message tone="ok" title={title}>
+      {children}
+    </Message>
   );
 }
 

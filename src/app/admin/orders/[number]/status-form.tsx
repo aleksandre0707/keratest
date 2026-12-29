@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { ORDER_STATUS_IDS } from "@/lib/admin-orders";
 import { ORDER_STATUS } from "@/lib/checkout";
 import { setOrderStatus, type StatusMail, type StatusState } from "../../actions";
+import { Message } from "@/components/message";
 
 const MAIL: Record<StatusMail, { text: string; warn?: boolean }> = {
   sent: { text: "მყიდველს წერილი გაეგზავნა." },
@@ -46,23 +47,24 @@ export function StatusForm({ orderId, status }: { orderId: number; status: strin
         </button>
       </div>
       {state.error && (
-        <p role="alert" className="text-[13px] text-accent-strong">
+        <Message tone="error" variant="inline">
           {state.error}
-        </p>
+        </Message>
       )}
       {state.saved && choice === current && (
-        <p role="status" className="text-[13px] font-semibold text-ok">
+        <Message tone="ok" variant="inline">
           სტატუსი შეიცვალა: {ORDER_STATUS[state.saved]?.label ?? state.saved}
-        </p>
+        </Message>
       )}
       {state.saved && state.mail && choice === current && (
-        <p
+        <Message
+          tone={MAIL[state.mail].warn ? "warn" : "info"}
+          variant="inline"
           role="status"
           data-testid="status-mail"
-          className={`text-[13px] ${MAIL[state.mail].warn ? "font-semibold text-accent-strong" : "text-muted"}`}
         >
           {MAIL[state.mail].text}
-        </p>
+        </Message>
       )}
     </form>
   );

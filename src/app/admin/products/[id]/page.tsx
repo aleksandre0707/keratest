@@ -6,16 +6,17 @@ import { productToFields } from "@/lib/admin-products";
 import { productName, productPath } from "@/lib/catalog";
 import { getAdminProduct, getProductVocabulary } from "@/lib/data/admin-products";
 import { ProductForm } from "../product-form";
+import { Message, type MessageTone } from "@/components/message";
 
 export const metadata: Metadata = { title: "პროდუქტის რედაქტირება" };
 
 type Props = PageProps<"/admin/products/[id]">;
 
-const NOTICES: Record<string, { text: string; tone: string }> = {
-  new: { text: "პროდუქტი დაემატა.", tone: "bg-ok-soft text-ok" },
+const NOTICES: Record<string, { text: string; tone: MessageTone }> = {
+  new: { text: "პროდუქტი დაემატა.", tone: "ok" },
   partial: {
     text: "პროდუქტი დაემატა, მაგრამ თვითღირებულება ან მომწოდებლის ფასი ვერ შეინახა — შეავსეთ და შეინახეთ თავიდან.",
-    tone: "bg-wait-soft text-wait",
+    tone: "warn",
   },
 };
 
@@ -49,12 +50,9 @@ async function Editor({ params, searchParams }: Props) {
         </p>
       </div>
       {notice && (
-        <p
-          role="status"
-          className={`mb-5 rounded-xl px-3.5 py-3 text-sm font-semibold ${notice.tone}`}
-        >
+        <Message tone={notice.tone} role="status" className="mb-5">
           {notice.text}
-        </p>
+        </Message>
       )}
       <ProductForm
         productId={product.id}
