@@ -16,8 +16,24 @@ export async function register(page: Page): Promise<string> {
   await field(page, "მობილური").fill(uniquePhone());
   await field(page, "ელ. ფოსტა").fill(email);
   await field(page, "პაროლი").fill(PASSWORD);
+  const sent = Date.now();
   await page.getByRole("button", { name: "ანგარიშის შექმნა" }).click();
-  await expect(page).toHaveURL(/\/account$/);
+  try {
+    await expect(page).toHaveURL(/\/account$/);
+  } catch (error) {
+    // Say what the page showed, so a stuck sign-up can be told from a slow one.
+    const main = await page
+      .getByRole("main")
+      .innerText()
+      .catch(() => "(no main)");
+    const typed = await field(page, "ელ. ფოსტა")
+      .inputValue()
+      .catch(() => "(no field)");
+    throw new Error(
+      `sign-up did not reach /account after ${Date.now() - sent} ms; url ${page.url()}; e-mail field "${typed}"; page: ${main.replace(/\s+/g, " ").slice(0, 600)}`,
+      { cause: error },
+    );
+  }
   return email;
 }
 
