@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { MAX_ACTIVE_SLIDES, type AdminSlide } from "@/lib/admin-slides";
-import { getAdminSlides } from "@/lib/data/admin-slides";
+import { MAX_ACTIVE_SLIDES, slideToFields, type AdminSlide } from "@/lib/admin-slides";
+import { getAdminSlide, getAdminSlides } from "@/lib/data/admin-slides";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { ConfirmSubmit } from "../confirm-submit";
 import { changeSlide } from "./actions";
 import { SlideForm } from "./slide-form";
 
 export const metadata: Metadata = { title: "სლაიდები" };
+
+type Props = PageProps<"/admin/slides">;
 
 const SMALL_BUTTON =
   "inline-flex h-10 cursor-pointer items-center rounded-xl border border-line bg-white px-3.5 text-[13px] font-semibold transition-colors hover:border-faint/70";
@@ -60,6 +63,9 @@ function SlideRow({ slide, shown }: { slide: AdminSlide; shown: boolean }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <Link href={`/admin/slides?edit=${slide.id}`} prefetch={false} className={SMALL_BUTTON}>
+          შეცვლა<span className="sr-only">: {slide.title}</span>
+        </Link>
         <form action={changeSlide}>
           <input type="hidden" name="id" value={slide.id} />
           <input type="hidden" name="intent" value={slide.active ? "off" : "on"} />
@@ -77,9 +83,30 @@ function SlideRow({ slide, shown }: { slide: AdminSlide; shown: boolean }) {
   );
 }
 
-async function NewSlide() {
+async function SlideEditor({ searchParams }: Pick<Props, "searchParams">) {
   await requireAdmin();
-  return <SlideForm />;
+  const raw = (await searchParams).edit;
+  const id = typeof raw === "string" && /^\d{1,12}$/.test(raw) ? Number(raw) : 0;
+  const slide = id > 0 ? await getAdminSlide(id) : null;
+  if (id > 0 && !slide) {
+    return (
+      <>
+        <p className="mb-4 text-sm text-muted">
+          ეს სლაიდი აღარ არსებობს — შეგიძლიათ ახალი დაამატოთ.
+        </p>
+        <SlideForm key="new" />
+      </>
+    );
+  }
+  if (!slide) return <SlideForm key="new" />;
+  return (
+    <>
+      <p data-testid="slide-editing" className="mb-4 text-sm font-semibold">
+        იცვლება: {slide.title}
+      </p>
+      <SlideForm key={slide.id} editing={{ id: slide.id, fields: slideToFields(slide) }} />
+    </>
+  );
 }
 
 async function Slides() {
@@ -114,14 +141,14 @@ async function Slides() {
   );
 }
 
-export default function AdminSlidesPage() {
+export default function AdminSlidesPage({ searchParams }: Props) {
   return (
     <>
       <h1 className="mb-5 text-2xl font-extrabold tracking-tight sm:text-3xl">სლაიდები</h1>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-8">
         <section aria-labelledby="new-slide" className="rounded-2xl border border-line p-4 sm:p-6">
           <h2 id="new-slide" className="mb-1 text-lg font-extrabold tracking-tight">
-            ახალი სლაიდი
+            სლაიდი
           </h2>
           <p className="mb-4 text-[13px] leading-relaxed text-muted">
             მთავარი გვერდის სლაიდერი. როცა ერთი მაინც ჩანს, ავტომატური ფასდაკლებების ნაცვლად თქვენი
@@ -132,7 +159,7 @@ export default function AdminSlidesPage() {
               <div aria-hidden="true" className="animate-shimmer h-96 rounded-xl bg-surface" />
             }
           >
-            <NewSlide />
+            <SlideEditor searchParams={searchParams} />
           </Suspense>
         </section>
         <section

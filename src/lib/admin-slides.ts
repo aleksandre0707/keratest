@@ -109,3 +109,26 @@ export function validateSlide(
     },
   };
 }
+
+/** The form filled in from a stored slide. */
+export function slideToFields(slide: SlideRow): SlideFields {
+  return {
+    label: slide.label,
+    title: slide.title,
+    note: slide.note,
+    href: slide.href,
+    image_url: slide.image_url,
+    sort: String(slide.sort),
+    active: slide.active ? "on" : "",
+  };
+}
+
+/**
+ * Where an uploaded slide picture sits in the bucket ("slides/<file>"), or
+ * null for a linked picture and for anything that is not a slide upload.
+ */
+export function slideUploadPath(url: string, bucketBase: string): string | null {
+  if (!bucketBase || !url.startsWith(`${bucketBase}/slides/`)) return null;
+  const name = url.slice(bucketBase.length + "/slides/".length);
+  return /^[0-9a-f-]{36}\.(jpg|png|webp|avif)$/.test(name) ? `slides/${name}` : null;
+}
