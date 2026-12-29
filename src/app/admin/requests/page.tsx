@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { customerWhatsappUrl } from "@/lib/admin-orders";
-import {
-  filterRequests,
-  parseRequestFilter,
-  REQUEST_FILTERS,
-  type AdminRequest,
-} from "@/lib/admin-requests";
-import { openAdminRequests } from "@/lib/data/admin-requests";
+import { parseRequestFilter, REQUEST_FILTERS, type AdminRequest } from "@/lib/admin-requests";
+import { getAdminRequestsPage } from "@/lib/data/admin-requests";
 import { formatGel } from "@/lib/format";
+import { pageCount, pageHref, parsePage } from "@/lib/paging";
 import { REQUEST_KIND, REQUEST_STATUS } from "@/lib/request";
+import { Pager } from "../pager";
 import { ReplyForm } from "./reply-form";
 
 export const metadata: Metadata = { title: "მოთხოვნები" };
@@ -128,9 +125,12 @@ function RequestCard({ request }: { request: AdminRequest }) {
 }
 
 async function Requests({ searchParams }: Pick<Props, "searchParams">) {
-  const [requests, params] = await Promise.all([openAdminRequests(), searchParams]);
+  const params = await searchParams;
   const filter = parseRequestFilter(params);
-  const shown = filterRequests(requests, filter);
+  const page = parsePage(params);
+  const { requests: shown, total } = await getAdminRequestsPage(filter, page);
+  const pages = pageCount(total);
+  const kept: Record<string, string> = filter === "open" ? {} : { status: filter };
 
   return (
     <>
@@ -157,10 +157,12 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           );
         })}
       </ul>
-      <p className="mt-4 text-sm text-muted">ნაჩვენებია {shown.length}</p>
+      <p data-testid="request-count" className="mt-4 text-sm text-muted">
+        {total === shown.length ? `სულ ${total}` : `ნაჩვენებია ${shown.length} · სულ ${total}`}
+      </p>
       {shown.length === 0 ? (
         <p className="mt-3 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center text-muted">
-          ამ ფილტრით მოთხოვნა არ არის.
+          {total === 0 ? "ამ ფილტრით მოთხოვნა არ არის." : "ამ გვერდზე მოთხოვნა აღარ არის."}
         </p>
       ) : (
         <ul className="mt-3 space-y-3">
@@ -169,6 +171,12 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           ))}
         </ul>
       )}
+      <Pager
+        page={page}
+        pages={pages}
+        label="მოთხოვნების გვერდები"
+        href={(target) => pageHref("/admin/requests", kept, target)}
+      />
     </>
   );
 }

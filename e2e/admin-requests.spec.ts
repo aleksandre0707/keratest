@@ -166,3 +166,36 @@ test("request and offer pages do not scroll sideways", async ({ page }) => {
       .toBeLessThanOrEqual(0);
   }
 });
+
+test("a long list of requests is split into pages", async ({ page }) => {
+  // 21 closed requests: one more than a page holds, whatever else is in the list.
+  const name = `გვერდი ${unique()}`;
+  sql(
+    `insert into public.requests (kind, status, customer_name, phone, items, seen)
+     select 'find', 'closed', ${lit(name)}, '599000000', '[{"custom":"x","qty":1}]'::jsonb, true
+     from generate_series(1, 21)`,
+  );
+  const email = await register(page);
+  await makeAdmin(page, email);
+
+  await page.goto("/admin/requests?status=closed");
+  const cards = page.getByTestId("admin-request").filter({ visible: true });
+  await expect(cards).toHaveCount(20);
+  const pager = page.getByTestId("pager");
+  await expect(pager).toContainText("გვერდი 1 /");
+  await expect(pager.getByRole("link", { name: /წინა/ })).toHaveCount(0);
+
+  await pager.getByRole("link", { name: /შემდეგი/ }).click();
+  await expect(page).toHaveURL(/\/admin\/requests\?status=closed&page=2$/);
+  await expect(page.getByTestId("pager")).toContainText("გვერდი 2 /");
+  await expect(cards.first()).toBeVisible();
+
+  await page.getByTestId("pager").getByRole("link", { name: /წინა/ }).click();
+  await expect(page).toHaveURL(/\/admin\/requests\?status=closed$/);
+  await expect(cards).toHaveCount(20);
+
+  // Far past the end: an empty page with a way back, not an error.
+  await page.goto("/admin/requests?status=closed&page=99999");
+  await expect(page.getByRole("main")).toContainText("ამ გვერდზე მოთხოვნა აღარ არის.");
+  await expect(page.getByTestId("pager").getByRole("link", { name: /წინა/ })).toBeVisible();
+});
