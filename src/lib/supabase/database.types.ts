@@ -261,6 +261,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"slides": {
+                  Row: {
+                    "active": boolean,"created_at": string,"href": string,"id": number,"image_url": string,"label": string,"note": string,"sort": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"href": string,"id"?: never,"image_url"?: string,"label"?: string,"note"?: string,"sort"?: number,"title": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"href"?: string,"id"?: never,"image_url"?: string,"label"?: string,"note"?: string,"sort"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
