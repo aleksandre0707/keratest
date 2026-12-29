@@ -1,7 +1,7 @@
 "use client";
 
 import { cartCount } from "@/lib/cart";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { CartIcon } from "../icons";
 import { useUi } from "../locale";
 import { setCartOpen, useCart } from "./store";

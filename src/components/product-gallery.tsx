@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { useUi } from "./locale";
 import { ApplianceIcon } from "./appliance-icon";
 

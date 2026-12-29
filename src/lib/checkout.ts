@@ -1,19 +1,28 @@
 // Checkout rules shared by the form (instant feedback) and the server action
 // (the check that counts). Pure functions only.
 
+import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
+
 /** Payment method strings are stored on the order and read by the database. */
 export const TRANSFER = "საბანკო გადარიცხვა";
 
 // Bank application links. Placeholders until partnership links exist (see CLAUDE.md, stage 5).
-export const BANKS: readonly { name: string; installment?: string; split?: string }[] = [
+export const BANKS: readonly {
+  /** Part of the stored payment value: never changes with the page's language. */
+  name: string;
+  en: string;
+  installment?: string;
+  split?: string;
+}[] = [
   {
     name: "საქართველოს ბანკი",
+    en: "Bank of Georgia",
     installment: "https://bankofgeorgia.ge",
     split: "https://bankofgeorgia.ge",
   },
-  { name: "კრედო ბანკი", installment: "https://credobank.ge" },
-  { name: "თიბისი", installment: "https://tbcbank.ge", split: "https://tbcbank.ge" },
-  { name: "კრისტალი", installment: "https://crystal.ge" },
+  { name: "კრედო ბანკი", en: "Credo Bank", installment: "https://credobank.ge" },
+  { name: "თიბისი", en: "TBC", installment: "https://tbcbank.ge", split: "https://tbcbank.ge" },
+  { name: "კრისტალი", en: "Crystal", installment: "https://crystal.ge" },
 ];
 
 export type PaymentKind = "transfer" | "installment" | "split";
@@ -28,35 +37,80 @@ export type PaymentOption = {
   url?: string;
 };
 
-export const PAYMENT_GROUPS: readonly { title: string; options: PaymentOption[] }[] = [
-  {
-    title: "გადარიცხვა",
-    options: [{ value: TRANSFER, kind: "transfer", label: TRANSFER, hint: "ინვოისით · წინასწარ" }],
+// Kept here and not in the dictionary: these rules also run in the browser,
+// and the Georgian words are the stored values.
+const PAYMENT_WORDS: Record<
+  Locale,
+  { transferTitle: string; transfer: string; hint: string; installment: string; split: string }
+> = {
+  ka: {
+    transferTitle: "გადარიცხვა",
+    transfer: TRANSFER,
+    hint: "ინვოისით · წინასწარ",
+    installment: "განვადება",
+    split: "ნაწილ-ნაწილ",
   },
-  {
-    title: "განვადება",
-    options: BANKS.filter((b) => b.installment).map((b) => ({
-      value: `განვადება — ${b.name}`,
-      kind: "installment" as const,
-      label: b.name,
-      url: b.installment,
-    })),
+  en: {
+    transferTitle: "Transfer",
+    transfer: "Bank transfer",
+    hint: "By invoice · in advance",
+    installment: "Instalments",
+    split: "Pay in parts",
   },
-  {
-    title: "ნაწილ-ნაწილ",
-    options: BANKS.filter((b) => b.split).map((b) => ({
-      value: `ნაწილ-ნაწილ — ${b.name}`,
-      kind: "split" as const,
-      label: b.name,
-      url: b.split,
-    })),
-  },
-];
+};
 
-const PAYMENT_OPTIONS = PAYMENT_GROUPS.flatMap((group) => group.options);
+export type PaymentGroup = { title: string; options: PaymentOption[] };
 
-export function findPayment(value: string): PaymentOption | undefined {
-  return PAYMENT_OPTIONS.find((option) => option.value === value);
+/** The payment choices. `value` is always the Georgian string the order stores. */
+export function paymentGroups(locale: Locale = DEFAULT_LOCALE): PaymentGroup[] {
+  const words = PAYMENT_WORDS[locale];
+  const bank = (b: (typeof BANKS)[number]) => (locale === "en" ? b.en : b.name);
+  return [
+    {
+      title: words.transferTitle,
+      options: [{ value: TRANSFER, kind: "transfer", label: words.transfer, hint: words.hint }],
+    },
+    {
+      title: words.installment,
+      options: BANKS.filter((b) => b.installment).map((b) => ({
+        value: `${PAYMENT_WORDS.ka.installment} — ${b.name}`,
+        kind: "installment" as const,
+        label: bank(b),
+        url: b.installment,
+      })),
+    },
+    {
+      title: words.split,
+      options: BANKS.filter((b) => b.split).map((b) => ({
+        value: `${PAYMENT_WORDS.ka.split} — ${b.name}`,
+        kind: "split" as const,
+        label: bank(b),
+        url: b.split,
+      })),
+    },
+  ];
+}
+
+export const PAYMENT_GROUPS: readonly PaymentGroup[] = paymentGroups();
+
+export function findPayment(
+  value: string,
+  locale: Locale = DEFAULT_LOCALE,
+): PaymentOption | undefined {
+  return paymentGroups(locale)
+    .flatMap((group) => group.options)
+    .find((option) => option.value === value);
+}
+
+/** A stored payment value as the visitor reads it; an unknown value is shown as stored. */
+export function paymentLabel(value: string, locale: Locale = DEFAULT_LOCALE): string {
+  if (locale === DEFAULT_LOCALE) return value;
+  for (const group of paymentGroups(locale)) {
+    const option = group.options.find((o) => o.value === value);
+    if (option)
+      return option.kind === "transfer" ? option.label : `${group.title} — ${option.label}`;
+  }
+  return value;
 }
 
 export function phoneDigits(phone: string): string {
@@ -106,22 +160,27 @@ export function readCustomer(get: (field: CustomerField) => unknown): Customer {
   return customer;
 }
 
+/** The wording of each mistake, from the dictionary's `errors` in the page's language. */
+export type CheckoutMessages = Record<
+  "name" | "phone" | "address" | "email" | "payment" | "agree",
+  string
+>;
+
 export function validateCheckout(
   customer: Customer,
   payment: string,
   agreed: boolean,
+  messages: CheckoutMessages,
 ): FieldErrors {
   const errors: FieldErrors = {};
-  if (!customer.name) errors.name = "ჩაწერეთ სახელი და გვარი.";
-  if (!isValidPhone(customer.phone)) {
-    errors.phone = "ჩაწერეთ მობილურის ნომერი — მაგ.: 598 07 96 96";
-  }
-  if (!customer.address) errors.address = "ჩაწერეთ მიწოდების მისამართი.";
+  if (!customer.name) errors.name = messages.name;
+  if (!isValidPhone(customer.phone)) errors.phone = messages.phone;
+  if (!customer.address) errors.address = messages.address;
   if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
-    errors.email = "ელ. ფოსტის მისამართი არასწორია.";
+    errors.email = messages.email;
   }
-  if (!findPayment(payment)) errors.payment = "აირჩიეთ გადახდის ფორმა.";
-  if (!agreed) errors.agree = "მონიშნეთ, რომ ეთანხმებით წესებსა და პირობებს.";
+  if (!findPayment(payment)) errors.payment = messages.payment;
+  if (!agreed) errors.agree = messages.agree;
   return errors;
 }
 
@@ -146,6 +205,25 @@ export const ORDER_STATUS: Record<string, { label: string; tone: "info" | "wait"
     delivered: { label: "მიტანილი", tone: "ok" },
     cancelled: { label: "გაუქმებული", tone: "off" },
   };
+
+const STATUS_EN: Record<string, string> = {
+  new: "New",
+  awaiting_payment: "Awaiting payment",
+  paid: "Paid",
+  shipped: "On its way",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
+/** An order's status as the visitor reads it; an unknown status is shown as stored. */
+export function orderStatus(
+  status: string,
+  locale: Locale = DEFAULT_LOCALE,
+): { label: string; tone: "info" | "wait" | "ok" | "off" } {
+  const known = ORDER_STATUS[status];
+  if (!known) return { label: status, tone: "info" };
+  return locale === "en" ? { ...known, label: STATUS_EN[status] ?? known.label } : known;
+}
 
 export type OrderView = {
   number: string;

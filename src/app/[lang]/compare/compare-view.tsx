@@ -1,6 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { useLocale } from "@/components/locale";
+import type { Dict } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { useEffect } from "react";
 import { ApplianceIcon } from "@/components/appliance-icon";
 import { setCartOpen, updateCart, useHydrated } from "@/components/cart/store";
@@ -18,8 +21,9 @@ const LABEL_CELL =
   "sticky left-0 z-10 w-28 min-w-28 border-r border-line bg-white px-3 py-3 text-left align-top text-[13px] font-semibold text-muted sm:w-44 sm:min-w-44 sm:px-4";
 const VALUE_CELL = "min-w-40 px-3 py-3 align-top text-sm break-words sm:min-w-52 sm:px-4";
 
-export function CompareView() {
+export function CompareView({ t }: { t: Dict["lists"] }) {
   const hydrated = useHydrated();
+  const locale = useLocale();
   const ids = useCompare();
   const { products, failed } = useListProducts<CompareProduct>("/api/compare", ids);
 
@@ -33,7 +37,7 @@ export function CompareView() {
   }, [products, ids]);
 
   if (failed) {
-    return <Message tone="error">შედარება ვერ ჩაიტვირთა. გადატვირთეთ გვერდი.</Message>;
+    return <Message tone="error">{t.compareFailed}</Message>;
   }
   if (!hydrated || !products) {
     return <div aria-hidden="true" className="h-96 animate-shimmer rounded-2xl bg-surface" />;
@@ -45,36 +49,33 @@ export function CompareView() {
         <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-white text-faint">
           <CompareIcon className="size-7" />
         </span>
-        <p className="mt-4 text-lg font-bold">შესადარებელი პროდუქტი არ არის</p>
+        <p className="mt-4 text-lg font-bold">{t.compareEmpty}</p>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-          პროდუქტის ბარათზე დააჭირეთ შედარების ღილაკს — ერთდროულად {MAX_COMPARE} პროდუქტამდე
-          შეგიძლიათ შეადაროთ.
+          {fmt(t.compareEmptyHint, { n: MAX_COMPARE })}
         </p>
         <Link
           href="/"
           className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
         >
-          კატალოგში გადასვლა
+          {t.toCatalog}
         </Link>
       </div>
     );
   }
 
-  const rows = compareRows(products);
+  const rows = compareRows(products, t, locale);
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {products.length > 1
-            ? "განსხვავებული მნიშვნელობები გამოყოფილია ფერით."
-            : "დაამატეთ კიდევ ერთი პროდუქტი, რომ შეადაროთ."}
+          {products.length > 1 ? t.compareDiffers : t.compareAddMore}
         </p>
         <button
           type="button"
           onClick={clearCompare}
           className="h-10 cursor-pointer rounded-xl border border-line px-4 text-sm font-semibold transition-colors hover:border-faint/70"
         >
-          სიის გასუფთავება
+          {t.clearList}
         </button>
       </div>
 
@@ -82,7 +83,7 @@ export function CompareView() {
       <div
         tabIndex={0}
         role="region"
-        aria-label="შედარების ცხრილი"
+        aria-label={t.compareTable}
         className="overflow-x-auto rounded-2xl border border-line outline-none focus-visible:border-brand"
       >
         <table data-testid="compare-table" className="w-full border-collapse">
@@ -103,7 +104,7 @@ export function CompareView() {
                       <button
                         type="button"
                         onClick={() => toggleCompare(product.id)}
-                        aria-label={`ამოღება: ${name}`}
+                        aria-label={fmt(t.removeNamed, { name })}
                         className="absolute -top-1 -right-1 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-faint transition-colors hover:text-accent-strong"
                       >
                         <CloseIcon className="size-4" />
@@ -166,7 +167,7 @@ export function CompareView() {
                       href={`/request?p=${product.id}`}
                       className="text-sm font-semibold text-brand hover:underline"
                     >
-                      მოითხოვეთ მოძიება
+                      {t.askToFind}
                     </Link>
                   ) : (
                     <button
@@ -178,7 +179,7 @@ export function CompareView() {
                       className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
                     >
                       <CartIcon className="size-4.5" />
-                      კალათაში
+                      {t.toCart}
                     </button>
                   )}
                 </td>

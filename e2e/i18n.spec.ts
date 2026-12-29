@@ -83,3 +83,78 @@ test("one address per page, and real 404s in both languages", async ({ page, req
     "/en",
   );
 });
+
+test("an order placed in English stays in English, with the same stored payment", async ({
+  page,
+}) => {
+  await page.goto("/en/c/home?sort=asc");
+  const card = page.getByTestId("product-card").filter({ visible: true }).first();
+  const href = (await card.getByRole("link").first().getAttribute("href"))!;
+  expect(href).toMatch(/^\/en\/p\//);
+  await page.goto(href);
+
+  const dialog = page.getByRole("dialog");
+  await expect(async () => {
+    await page.getByTestId("add-to-cart").click();
+    await expect(dialog).toBeVisible({ timeout: 1500 });
+  }).toPass();
+  await expect(dialog.getByRole("heading", { name: /^Cart/ })).toBeVisible();
+  await dialog.getByRole("link", { name: "Checkout" }).click();
+  await expect(page).toHaveURL(/\/en\/checkout$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkout");
+
+  // Mistakes are explained in English, by the browser and by the server alike.
+  const submit = page.getByRole("button", { name: "Place order" });
+  await submit.click();
+  await expect(page.getByText("Enter your full name.")).toBeVisible();
+
+  await expect(page.getByLabel("City", { exact: true })).toHaveValue("Tbilisi");
+  await page.getByLabel("Full name", { exact: true }).fill("Test Buyer");
+  const phone = `5${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+  await page.getByLabel("Mobile phone", { exact: true }).fill(phone);
+  await page.getByLabel("Address", { exact: true }).fill("Rustaveli 1, flat 2");
+  await expect(page.getByRole("radio", { name: /Bank transfer/ })).toBeChecked();
+  await expect(page.getByTestId("summary-delivery")).toContainText("15");
+  await page.getByRole("checkbox").check();
+  await submit.click();
+
+  await expect(page).toHaveURL(/\/en\/order\/K-\d+\?placed=1$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order received");
+  await expect(page.getByTestId("order-status")).toHaveText("Awaiting payment");
+  await expect(page.getByText("Next step: bank transfer")).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Bank transfer");
+
+  await page.getByTestId("invoice-link").click();
+  await expect(page).toHaveURL(/\/en\/order\/K-\d+\/invoice$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Invoice");
+  await expect(page.getByTestId("invoice-transfer")).toContainText("Invoice No.");
+  await expect(page.getByRole("button", { name: "Print / save as PDF" })).toBeVisible();
+
+  // The same order read in Georgian: the stored payment value did not change.
+  const number = page.url().match(/K-\d+/)![0];
+  await page.goto(`/order/${number}`);
+  await expect(page.getByRole("main")).toContainText("საბანკო გადარიცხვა");
+});
+
+test("order lookup, request and lists speak English", async ({ page }) => {
+  await page.goto("/en/track");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order status");
+  await page.getByLabel("Order number").fill("K-999999999");
+  await page.getByLabel("Phone", { exact: true }).fill("555000000");
+  await page.getByRole("button", { name: "Show status" }).click();
+  await expect(page.getByText("No order was found with this number and phone.")).toBeVisible();
+
+  await page.goto("/en/request?q=LG%20dryer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request a price or a model");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Enter your full name.")).toBeVisible();
+  await page.getByLabel("Full name").fill("Test Buyer");
+  await page.getByLabel("Mobile phone").fill("555123456");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Request received")).toBeVisible();
+
+  await page.goto("/en/wishlist");
+  await expect(page.getByText("Your wishlist is empty")).toBeVisible();
+  await page.goto("/en/compare");
+  await expect(page.getByText("Nothing to compare yet")).toBeVisible();
+});

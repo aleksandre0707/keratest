@@ -1,11 +1,13 @@
 import { formatGel } from "@/lib/format";
+import { fmt } from "@/lib/i18n/format";
+import { getDict } from "@/lib/i18n/server";
 import type { Invoice } from "@/lib/invoice";
 import { STORE } from "@/lib/store";
 
-const STATE = {
+const STATE_STYLE = {
   due: null,
-  paid: { label: "გადახდილია", className: "border-ok text-ok" },
-  cancelled: { label: "შეკვეთა გაუქმებულია", className: "border-faint text-muted" },
+  paid: "border-ok text-ok",
+  cancelled: "border-faint text-muted",
 } as const;
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -16,8 +18,14 @@ function Label({ children }: { children: React.ReactNode }) {
  * The invoice as a sheet of paper. On screen it sits in a frame; printed,
  * everything around it disappears (see `[data-invoice]` in globals.css).
  */
-export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
-  const state = STATE[invoice.state];
+export async function InvoiceSheet({ invoice }: { invoice: Invoice }) {
+  const dict = await getDict();
+  const t = dict.invoice;
+  const style = STATE_STYLE[invoice.state];
+  const state = style && {
+    className: style,
+    label: invoice.state === "paid" ? t.paid : t.cancelled,
+  };
   return (
     <article
       data-invoice
@@ -27,14 +35,14 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-b-[3px] border-brand pb-5">
         <div>
           <h1 id="invoice-title" className="text-3xl font-extrabold tracking-tight">
-            ინვოისი
+            {t.title}
           </h1>
           <p className="mt-1">
             №{" "}
             <span data-testid="invoice-no" className="font-bold">
               {invoice.invoiceNo}
             </span>
-            <span className="text-muted"> · შეკვეთა {invoice.orderNumber}</span>
+            <span className="text-muted"> · {fmt(t.order, { number: invoice.orderNumber })}</span>
           </p>
           {state && (
             <p
@@ -57,7 +65,7 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
 
       <div className="grid gap-5 py-5 sm:grid-cols-2">
         <div data-testid="invoice-buyer">
-          <Label>მყიდველი</Label>
+          <Label>{t.buyer}</Label>
           <p className="mt-1 font-bold break-words">{invoice.buyer.name}</p>
           {invoice.buyer.lines.map((line, index) => (
             <p key={index} className="break-words text-muted">
@@ -68,14 +76,14 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
         <dl className="grid grid-cols-2 gap-4 sm:block sm:space-y-3">
           <div>
             <dt>
-              <Label>თარიღი</Label>
+              <Label>{t.date}</Label>
             </dt>
             <dd className="mt-1 font-semibold">{invoice.issued}</dd>
           </div>
           {invoice.due && (
             <div>
               <dt>
-                <Label>გადახდის ვადა</Label>
+                <Label>{t.due}</Label>
               </dt>
               <dd className="mt-1 font-semibold" data-testid="invoice-due">
                 {invoice.due}
@@ -86,7 +94,7 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
       </div>
 
       <table className="w-full border-collapse tabular-nums">
-        <caption className="sr-only">პროდუქტები</caption>
+        <caption className="sr-only">{t.products}</caption>
         <thead>
           <tr className="border-b border-line text-left text-[11px] tracking-wider text-muted uppercase">
             <th
@@ -96,16 +104,16 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
               #
             </th>
             <th scope="col" className="py-2 pr-2 font-bold">
-              დასახელება
+              {t.item}
             </th>
             <th scope="col" className="py-2 pl-2 text-right font-bold">
-              რაოდ.
+              {t.qty}
             </th>
             <th scope="col" className="py-2 pl-2 text-right font-bold">
-              ფასი
+              {t.price}
             </th>
             <th scope="col" className="py-2 pl-2 text-right font-bold">
-              ჯამი
+              {t.sum}
             </th>
           </tr>
         </thead>
@@ -128,23 +136,24 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
 
       <dl className="mt-4 ml-auto max-w-xs space-y-1.5 tabular-nums break-inside-avoid">
         <div className="flex justify-between gap-4">
-          <dt className="text-muted">პროდუქტები</dt>
+          <dt className="text-muted">{t.products}</dt>
           <dd>{formatGel(invoice.subtotal)}</dd>
         </div>
         {invoice.discount > 0 && (
           <div className="flex justify-between gap-4">
             <dt className="text-muted">
-              ფასდაკლება{invoice.promoCode ? ` (${invoice.promoCode})` : ""}
+              {t.discount}
+              {invoice.promoCode ? ` (${invoice.promoCode})` : ""}
             </dt>
             <dd>−{formatGel(invoice.discount)}</dd>
           </div>
         )}
         <div className="flex justify-between gap-4">
-          <dt className="text-muted">მიწოდება</dt>
-          <dd>{invoice.deliveryFee > 0 ? formatGel(invoice.deliveryFee) : "უფასო"}</dd>
+          <dt className="text-muted">{t.delivery}</dt>
+          <dd>{invoice.deliveryFee > 0 ? formatGel(invoice.deliveryFee) : t.free}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-2">
-          <dt className="font-extrabold">{invoice.state === "due" ? "სულ გადასახდელი" : "სულ"}</dt>
+          <dt className="font-extrabold">{invoice.state === "due" ? t.totalDue : t.total}</dt>
           <dd data-testid="invoice-total" className="text-xl font-extrabold tracking-tight">
             {formatGel(invoice.total)}
           </dd>
@@ -158,25 +167,24 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
           className="mt-6 rounded-xl bg-surface p-4 break-inside-avoid print:border print:border-line print:bg-white"
         >
           <h2 id="invoice-transfer">
-            <Label>გადარიცხვის რეკვიზიტები</Label>
+            <Label>{t.requisites}</Label>
           </h2>
           {invoice.transfer ? (
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              <dt className="text-muted">მიმღები</dt>
+              <dt className="text-muted">{t.recipient}</dt>
               <dd className="font-semibold break-words">{invoice.transfer.recipient}</dd>
-              <dt className="text-muted">ბანკი</dt>
+              <dt className="text-muted">{t.bank}</dt>
               <dd className="font-semibold break-words">{invoice.transfer.bank}</dd>
               <dt className="text-muted">IBAN</dt>
               <dd className="font-mono font-semibold break-all">{invoice.transfer.iban}</dd>
-              <dt className="text-muted">თანხა</dt>
+              <dt className="text-muted">{t.amount}</dt>
               <dd className="font-semibold">{formatGel(invoice.total)}</dd>
-              <dt className="text-muted">დანიშნულება</dt>
+              <dt className="text-muted">{t.purpose}</dt>
               <dd className="font-semibold">{invoice.purpose}</dd>
             </dl>
           ) : (
             <p className="mt-2">
-              საბანკო რეკვიზიტებს ოპერატორი გამოგიგზავნით მითითებულ ნომერზე სამუშაო საათებში (
-              {STORE.hours}). გადარიცხვის დანიშნულებაში მიუთითეთ:{" "}
+              {fmt(t.requisitesLater, { hours: dict.store.hours })}{" "}
               <span className="font-semibold">{invoice.purpose}</span>.
             </p>
           )}
@@ -184,8 +192,8 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
       )}
 
       <p className="mt-6 text-[13px] text-muted">
-        {invoice.state === "due" && "პროდუქცია გაიგზავნება თანხის ჩარიცხვის შემდეგ. "}
-        კითხვებისთვის: {STORE.phone}, {STORE.email}
+        {invoice.state === "due" && `${t.shipsAfter} `}
+        {fmt(t.questions, { phone: STORE.phone, email: STORE.email })}
       </p>
     </article>
   );

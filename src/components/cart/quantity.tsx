@@ -1,7 +1,9 @@
 "use client";
 
 import { MAX_QTY } from "@/lib/cart";
+import { fmt } from "@/lib/i18n/format";
 import { MinusIcon, PlusIcon } from "../icons";
+import { useUi } from "../locale";
 
 type Props = {
   value: number;
@@ -16,18 +18,19 @@ type Props = {
 export function Quantity({ value, onChange, label, min = 1, size = "sm" }: Props) {
   const box = size === "lg" ? "h-13" : "h-9";
   const button = size === "lg" ? "w-12" : "w-9";
+  const ui = useUi();
 
   return (
     <div
       role="group"
-      aria-label={`რაოდენობა: ${label}`}
+      aria-label={fmt(ui.quantity, { name: label })}
       className={`inline-flex ${box} shrink-0 items-stretch overflow-hidden rounded-xl border border-line bg-white`}
     >
       <button
         type="button"
         onClick={() => onChange(value - 1)}
         disabled={value <= min}
-        aria-label="მოკლება"
+        aria-label={ui.decrease}
         className={`flex ${button} cursor-pointer items-center justify-center text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:text-line disabled:hover:bg-white`}
       >
         <MinusIcon className="size-4" />
@@ -42,7 +45,7 @@ export function Quantity({ value, onChange, label, min = 1, size = "sm" }: Props
         type="button"
         onClick={() => onChange(value + 1)}
         disabled={value >= MAX_QTY}
-        aria-label="მომატება"
+        aria-label={ui.increase}
         className={`flex ${button} cursor-pointer items-center justify-center text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:text-line disabled:hover:bg-white`}
       >
         <PlusIcon className="size-4" />

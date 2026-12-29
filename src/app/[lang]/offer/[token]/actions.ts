@@ -3,11 +3,11 @@
 import { redirect } from "next/navigation";
 import { isOrderNumber, readCustomer, validateCheckout, type FieldErrors } from "@/lib/checkout";
 import { mailOrderPlaced } from "@/lib/data/order-mail";
+import { actionText } from "@/lib/i18n/action";
+import { dbMessage } from "@/lib/i18n/terms";
 import { rememberOrder } from "@/lib/order-cookie";
 import { isUuid } from "@/lib/request";
 import { createClient } from "@/lib/supabase/server";
-
-const GENERIC_ERROR = "შეკვეთა ვერ გაიგზავნა. სცადეთ თავიდან ან დაგვირეკეთ.";
 
 export type RedeemState = { error?: string; fieldErrors?: FieldErrors };
 
@@ -19,12 +19,13 @@ export async function redeemOffer(
   _previous: RedeemState,
   formData: FormData,
 ): Promise<RedeemState> {
+  const { locale, t, to } = actionText(formData.get("lang"));
   const token = String(formData.get("token") ?? "");
-  if (!isUuid(token)) return { error: "შეთავაზება ვერ მოიძებნა." };
+  if (!isUuid(token)) return { error: t.errors.offerNotFound };
 
   const customer = readCustomer((field) => formData.get(field));
   const payment = String(formData.get("payment") ?? "");
-  const fieldErrors = validateCheckout(customer, payment, formData.get("agree") === "on");
+  const fieldErrors = validateCheckout(customer, payment, formData.get("agree") === "on", t.errors);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   const supabase = await createClient();
@@ -35,16 +36,18 @@ export async function redeemOffer(
   });
   if (error) {
     // Messages raised on purpose by the function are written for the customer.
-    if (error.code === "P0001" && error.message) return { error: error.message };
+    if (error.code === "P0001" && error.message) {
+      return { error: dbMessage(error.message, locale) };
+    }
     console.error("redeem_offer failed:", error.code, error.message);
-    return { error: GENERIC_ERROR };
+    return { error: t.errors.generic };
   }
 
   const number =
     data && typeof data === "object" && !Array.isArray(data) ? String(data.number ?? "") : "";
-  if (!isOrderNumber(number)) return { error: GENERIC_ERROR };
+  if (!isOrderNumber(number)) return { error: t.errors.generic };
 
   await rememberOrder({ number, phone: customer.phone });
   await mailOrderPlaced({ number, phone: customer.phone }, customer.email);
-  redirect(`/order/${number}?placed=offer`);
+  redirect(to(`/order/${number}?placed=offer`));
 }

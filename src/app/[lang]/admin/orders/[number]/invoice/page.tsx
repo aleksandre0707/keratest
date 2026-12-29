@@ -28,7 +28,7 @@ async function InvoiceBody({ params }: Props) {
         >
           ← შეკვეთა {invoice.orderNumber}
         </Link>
-        <PrintButton />
+        <PrintButton label="ბეჭდვა / PDF-ად შენახვა" />
       </div>
       <InvoiceSheet invoice={invoice} />
     </>

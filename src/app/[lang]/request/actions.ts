@@ -2,6 +2,7 @@
 
 import { humanCheck } from "@/lib/captcha-server";
 import { getActiveProducts } from "@/lib/data/catalog";
+import { actionText } from "@/lib/i18n/action";
 import {
   buildRequest,
   parseRequestLines,
@@ -28,17 +29,18 @@ export async function submitRequest(
   _previous: RequestState,
   formData: FormData,
 ): Promise<RequestState> {
+  const { locale, t } = actionText(formData.get("lang"));
   const requester = readRequester((field) => formData.get(field));
-  const fieldErrors = validateRequester(requester);
+  const fieldErrors = validateRequester(requester, t.errors);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   const lines = parseRequestLines(formData.get("items"));
   const built = lines && buildRequest(lines, await getActiveProducts());
   if (!built) {
-    return { error: "დაამატეთ მინიმუმ ერთი პროდუქტი ან აღწერეთ, რა გჭირდებათ." };
+    return { error: t.errors.requestEmpty };
   }
 
-  const notHuman = await humanCheck(formData);
+  const notHuman = await humanCheck(formData, locale);
   if (notHuman) return { error: notHuman };
 
   const [supabase, user] = await Promise.all([createSiteClient(), getSessionUser()]);
@@ -56,7 +58,7 @@ export async function submitRequest(
   });
   if (error) {
     console.error("request insert failed:", error.code, error.message);
-    return { error: "მოთხოვნა ვერ გაიგზავნა. სცადეთ თავიდან ან დაგვირეკეთ." };
+    return { error: t.errors.requestFailed };
   }
   return { sent: { kind: built.kind } };
 }

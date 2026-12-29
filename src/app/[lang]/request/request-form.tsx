@@ -1,9 +1,18 @@
 "use client";
 
 import { Captcha } from "@/components/captcha";
-import Link from "next/link";
+import { Link } from "@/components/link";
+import { LangField, useLocale } from "@/components/locale";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ApplianceIcon } from "@/components/appliance-icon";
 import { FormError, SubmitButton, TextField } from "@/components/auth/fields";
 import { useCart, useHydrated } from "@/components/cart/store";
@@ -11,6 +20,9 @@ import { CheckIcon, PlusIcon, TrashIcon, WhatsAppIcon } from "@/components/icons
 import { ProductImage } from "@/components/product-image";
 import { productName, productPath, type CatalogProduct } from "@/lib/catalog";
 import { formatGel } from "@/lib/format";
+import type { Dict } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
+import { subName } from "@/lib/i18n/terms";
 import {
   MAX_CUSTOM_LENGTH,
   MAX_REQUEST_LINES,
@@ -21,6 +33,11 @@ import {
 import { whatsappUrl } from "@/lib/store";
 import { submitRequest, type RequestState } from "./actions";
 import { Message } from "@/components/message";
+
+/** The page's wording, handed down from the server page. */
+type Text = Dict["request"] & { linesError: string };
+const TextContext = createContext<Text | null>(null);
+const useText = () => useContext(TextContext)!;
 
 type Line = { key: number; qty: number } & ({ productId: number } | { custom: string });
 
@@ -56,9 +73,10 @@ function QtyInput({
   onChange: (value: number) => void;
   label: string;
 }) {
+  const t = useText();
   return (
     <label className="flex shrink-0 items-center gap-2 text-[13px] text-muted">
-      <span className="sr-only">რაოდენობა: {label}</span>
+      <span className="sr-only">{fmt(t.qty, { name: label })}</span>
       <input
         type="number"
         inputMode="numeric"
@@ -69,23 +87,21 @@ function QtyInput({
         onFocus={(event) => event.target.select()}
         className="h-10 w-20 rounded-xl border border-line bg-white px-2 text-center text-[15px] font-semibold text-ink tabular-nums outline-none focus:border-brand"
       />
-      <span aria-hidden="true">ც.</span>
+      <span aria-hidden="true">{t.pcs}</span>
     </label>
   );
 }
 
 function Sent({ kind, signedIn }: { kind: "wholesale" | "find"; signedIn: boolean }) {
+  const t = useText();
   return (
     <div role="status" className="rounded-2xl border border-line bg-surface px-6 py-12 text-center">
       <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-soft text-ok">
         <CheckIcon className="size-7" />
       </span>
-      <p className="mt-4 text-xl font-extrabold tracking-tight">მოთხოვნა მიღებულია</p>
+      <p className="mt-4 text-xl font-extrabold tracking-tight">{t.received}</p>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-        {kind === "find"
-          ? "მოვიძიებთ და დაგიკავშირდებით მითითებულ ნომერზე — ფასით და შესაძენი ბმულით."
-          : "დაგიკავშირდებით მითითებულ ნომერზე საბითუმო ფასით."}{" "}
-        ჩვეულებრივ ვპასუხობთ ერთი სამუშაო დღის განმავლობაში.
+        {kind === "find" ? t.receivedFind : t.receivedWholesale} {t.receivedTail}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         {signedIn && (
@@ -93,17 +109,17 @@ function Sent({ kind, signedIn }: { kind: "wholesale" | "find"; signedIn: boolea
             href="/account"
             className="inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
           >
-            ჩემი მოთხოვნები
+            {t.myRequests}
           </Link>
         )}
         <Link
           href="/"
           className="inline-flex h-11 items-center rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
         >
-          კატალოგში დაბრუნება
+          {t.backToCatalog}
         </Link>
         <a
-          href={whatsappUrl("გამარჯობა! საიტიდან გამოვგზავნე მოთხოვნა.")}
+          href={whatsappUrl(t.whatsappText)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
@@ -125,6 +141,8 @@ function Form({
   signedIn: boolean;
   firstLines: Line[];
 }) {
+  const t = useText();
+  const locale = useLocale();
   const [state, action, pending] = useActionState<RequestState, FormData>(submitRequest, {});
   const [lines, setLines] = useState(firstLines);
   const nextKey = useRef(firstLines.length);
@@ -185,11 +203,12 @@ function Form({
       onSubmit={(event) => {
         if (payload.length === 0) {
           event.preventDefault();
-          setLinesError("დაამატეთ პროდუქტი ან აღწერეთ, რა გჭირდებათ.");
+          setLinesError(t.linesError);
         }
       }}
       className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8"
     >
+      <LangField />
       <input type="hidden" name="items" value={JSON.stringify(payload)} />
 
       <section
@@ -197,7 +216,7 @@ function Form({
         className="rounded-2xl border border-line p-4 sm:p-6"
       >
         <h2 id="request-items" className="text-lg font-extrabold tracking-tight">
-          რა გაინტერესებთ
+          {t.interested}
         </h2>
         <ul className="mt-2 divide-y divide-line">
           {shown.map((line) => {
@@ -236,8 +255,9 @@ function Form({
                       {name}
                     </Link>
                     <p className="text-[13px] text-muted tabular-nums">
-                      {product.sub} · საცალო {formatGel(product.price)}
-                      {product.stock_status === "out" && " · ამოწურულია — მოვიძიებთ"}
+                      {subName(product.sub, locale)} ·{" "}
+                      {fmt(t.retail, { price: formatGel(product.price) })}
+                      {product.stock_status === "out" && t.outWillFind}
                     </p>
                   </div>
                   <QtyInput
@@ -248,7 +268,7 @@ function Form({
                   <button
                     type="button"
                     onClick={() => remove(line.key)}
-                    aria-label={`ამოღება: ${name}`}
+                    aria-label={fmt(t.removeNamed, { name })}
                     className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent-strong"
                   >
                     <TrashIcon className="size-4.5" />
@@ -263,24 +283,24 @@ function Form({
                 className="flex flex-wrap items-center justify-end gap-3 py-4"
               >
                 <label className="min-w-0 flex-1 basis-full sm:basis-0">
-                  <span className="sr-only">რა მოვიძიოთ</span>
+                  <span className="sr-only">{t.whatToFind}</span>
                   <input
                     value={line.custom}
                     onChange={(event) => update(line.key, { custom: event.target.value })}
                     maxLength={MAX_CUSTOM_LENGTH}
-                    placeholder="მაგ.: LG სარეცხი მანქანა, 8 კგ, თეთრი"
+                    placeholder={t.findPlaceholder}
                     className="h-12 w-full rounded-xl border border-line bg-white px-3.5 text-[15px] outline-none placeholder:text-faint focus:border-brand"
                   />
                 </label>
                 <QtyInput
                   value={line.qty}
-                  label={line.custom || "მოსაძიებელი"}
+                  label={line.custom || t.toFind}
                   onChange={(qty) => update(line.key, { qty })}
                 />
                 <button
                   type="button"
                   onClick={() => remove(line.key)}
-                  aria-label="ხაზის ამოღება"
+                  aria-label={t.removeLine}
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-accent-strong"
                 >
                   <TrashIcon className="size-4.5" />
@@ -304,13 +324,10 @@ function Form({
             className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-line px-4 text-sm font-semibold text-brand transition-colors hover:border-brand"
           >
             <PlusIcon className="size-4" />
-            სხვა მოდელის დამატება
+            {t.addModel}
           </button>
         )}
-        <p className="mt-4 text-[13px] leading-relaxed text-faint">
-          საიტზე არსებული პროდუქტის დასამატებლად გახსენით მისი გვერდი და დააჭირეთ „საბითუმო ფასის
-          მოთხოვნა“.
-        </p>
+        <p className="mt-4 text-[13px] leading-relaxed text-faint">{t.addHint}</p>
       </section>
 
       <section
@@ -318,17 +335,17 @@ function Form({
         className="space-y-4 rounded-2xl border border-line p-4 sm:p-6 lg:sticky lg:top-24"
       >
         <h2 id="request-contact" className="text-lg font-extrabold tracking-tight">
-          საკონტაქტო მონაცემები
+          {t.contact}
         </h2>
         <TextField
-          label="სახელი და გვარი"
+          label={t.name}
           name="name"
           autoComplete="name"
           defaultValue={values.name}
           error={errors.name}
         />
         <TextField
-          label="მობილური"
+          label={t.phone}
           name="phone"
           type="tel"
           inputMode="tel"
@@ -338,20 +355,20 @@ function Form({
           error={errors.phone}
         />
         <TextField
-          label="ქალაქი"
+          label={t.city}
           name="city"
           autoComplete="address-level2"
           defaultValue={values.city}
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <TextField
-            label="კომპანია"
+            label={t.company}
             name="company"
             autoComplete="organization"
             defaultValue={values.company}
           />
           <TextField
-            label="ს/კ ან პ/ნ"
+            label={t.taxIdShort}
             name="tax_id"
             inputMode="numeric"
             defaultValue={values.tax_id}
@@ -359,34 +376,34 @@ function Form({
         </div>
         <div>
           <label htmlFor="request-note" className="mb-1.5 block text-sm font-semibold">
-            კომენტარი <span className="ml-1 font-normal text-faint">არასავალდებულო</span>
+            {t.comment} <span className="ml-1 font-normal text-faint">{t.optional}</span>
           </label>
           <textarea
             id="request-note"
             name="note"
             rows={3}
             maxLength={1000}
-            placeholder="მაგ.: ვადა, ბიუჯეტი, მიწოდების ადგილი"
+            placeholder={t.commentPlaceholder}
             className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-[15px] leading-relaxed outline-none placeholder:text-faint focus:border-brand"
           />
         </div>
         <Captcha resetOn={state} />
         <FormError>{state.error}</FormError>
-        <SubmitButton pending={pending} pendingLabel="იგზავნება…">
-          მოთხოვნის გაგზავნა
+        <SubmitButton pending={pending} pendingLabel={t.sending}>
+          {t.send}
         </SubmitButton>
-        <p className="text-center text-[13px] text-faint">
-          მოთხოვნა უფასოა და არაფერს გავალდებულებთ.
-        </p>
+        <p className="text-center text-[13px] text-faint">{t.free}</p>
       </section>
     </form>
   );
 }
 
 export function RequestForm({
+  t,
   initial,
   signedIn = false,
 }: {
+  t: Text;
   initial?: Partial<Requester>;
   signedIn?: boolean;
 }) {
@@ -407,12 +424,14 @@ export function RequestForm({
     );
   }
   return (
-    <Form
-      // A different link into this page starts a fresh request.
-      key={params.toString()}
-      initial={initial}
-      signedIn={signedIn}
-      firstLines={startingLines(params, cart)}
-    />
+    <TextContext value={t}>
+      <Form
+        // A different link into this page starts a fresh request.
+        key={params.toString()}
+        initial={initial}
+        signedIn={signedIn}
+        firstLines={startingLines(params, cart)}
+      />
+    </TextContext>
   );
 }

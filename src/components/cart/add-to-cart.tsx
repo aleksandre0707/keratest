@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { addToCart } from "@/lib/cart";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { CartIcon, CheckIcon } from "../icons";
 import { useUi } from "../locale";
 import { Quantity } from "./quantity";

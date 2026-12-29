@@ -67,33 +67,35 @@ export const useCompare = () => useIds(COMPARE_STORAGE_KEY, MAX_COMPARE);
 
 // ---- a short message for the comparison bar ("the list is full") ----
 
-let notice = "";
+/** Which list refused another product; the bar words it in the page's language. */
+export type ListNotice = "" | "wish-full" | "compare-full";
+let notice: ListNotice = "";
 let noticeTimer: number | undefined;
 
-function setNotice(text: string): void {
+function setNotice(text: ListNotice): void {
   notice = text;
   window.clearTimeout(noticeTimer);
   if (text) noticeTimer = window.setTimeout(() => setNotice(""), 4000);
   emit();
 }
 
-export function useListNotice(): string {
+export function useListNotice(): ListNotice {
   return useSyncExternalStore(
     subscribe,
     () => notice,
-    () => "",
+    () => "" as ListNotice,
   );
 }
 
 export function toggleWish(id: number): void {
   const { ids, full } = toggleId(parseIds(read(WISH_STORAGE_KEY), MAX_WISH), id, MAX_WISH);
-  if (full) return setNotice(`სასურველებში მაქსიმუმ ${MAX_WISH} პროდუქტია.`);
+  if (full) return setNotice("wish-full");
   write(WISH_STORAGE_KEY, ids);
 }
 
 export function toggleCompare(id: number): void {
   const { ids, full } = toggleId(parseIds(read(COMPARE_STORAGE_KEY), MAX_COMPARE), id, MAX_COMPARE);
-  if (full) return setNotice(`შედარებაში მაქსიმუმ ${MAX_COMPARE} პროდუქტია.`);
+  if (full) return setNotice("compare-full");
   setNotice("");
   write(COMPARE_STORAGE_KEY, ids);
 }

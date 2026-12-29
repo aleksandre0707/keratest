@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { formatGel } from "@/lib/format";
 import { getDeliverySettings } from "@/lib/data/catalog";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { getDict } from "@/lib/i18n/server";
 import { STORE, telUrl } from "@/lib/store";
 import { LanguageSwitch } from "./language-switch";

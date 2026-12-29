@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { fmt } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { getDict, getLocale } from "@/lib/i18n/server";
 import { INFO_PAGES, infoPath, infoTitle } from "@/lib/info";
 import { Suspense } from "react";

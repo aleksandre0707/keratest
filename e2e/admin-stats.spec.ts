@@ -134,5 +134,7 @@ test("statistics and their export are closed to everyone but admins", async ({ p
   expect((await page.goto("/admin/stats"))?.status()).toBe(404);
   const file = await page.request.get("/admin/stats/export?m=all");
   expect(file.status()).toBe(404);
-  expect(await file.text()).not.toContain("შეკვეთა");
+  // The answer is the 404 page, not the file: the page's own wording may mention orders.
+  expect(file.headers()["content-type"]).not.toContain("csv");
+  expect(file.headers()["content-disposition"]).toBeUndefined();
 });
