@@ -21,6 +21,12 @@ describe("isIndexable", () => {
     expect(isIndexable({ NEXT_PUBLIC_SITE_URL: SITE })).toBe(true);
     expect(isIndexable({ VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL: SITE })).toBe(false);
     expect(isIndexable({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" })).toBe(false);
+    expect(
+      isIndexable({
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_SITE_URL: "https://keratest.vercel.app",
+      }),
+    ).toBe(false);
   });
 });
 
