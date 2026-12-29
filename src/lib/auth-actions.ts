@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SITE_URL } from "@/lib/store";
 import {
   NOTICE_COOKIE,
   type NoticeKey,
@@ -94,6 +95,9 @@ export async function register(_previous: AuthState, formData: FormData): Promis
     options: {
       data: { full_name: input.name, phone: input.phone },
       captchaToken: captchaToken(formData),
+      // Where Supabase's own confirmation link comes back to (our templates
+      // build the address themselves and ignore this).
+      emailRedirectTo: `${SITE_URL}/auth/confirm`,
     },
   });
   if (error) return { error: authErrorMessage(error), values };
@@ -116,6 +120,7 @@ export async function requestPasswordReset(
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     captchaToken: captchaToken(formData),
+    redirectTo: `${SITE_URL}/auth/confirm?flow=recovery`,
   });
   if (error?.status === 429) return { error: authErrorMessage(error), values: { email } };
   if (error) console.error("resetPasswordForEmail failed:", error.code);
