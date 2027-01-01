@@ -136,6 +136,39 @@ const ka = {
     compareClear: "შედარების სიის გასუფთავება",
     wishFull: "სასურველებში მაქსიმუმ {n} პროდუქტია.",
     compareFull: "შედარებაში მაქსიმუმ {n} პროდუქტია.",
+    assistant: {
+      open: "დამხმარესთან საუბარი",
+      title: "კერას დამხმარე",
+      badge: "AI",
+      region: "დამხმარე",
+      close: "საუბრის დახურვა",
+      reset: "ახალი საუბარი",
+      greeting:
+        "გამარჯობა! მე კერას AI-დამხმარე ვარ. მითხარით, რას ეძებთ — შეგირჩევთ ტექნიკას, შეგიდარებთ მოდელებს და გიპასუხებთ მიწოდებასა და გადახდაზე.",
+      suggestions: [
+        "მაცივარი 4 კაციანი ოჯახისთვის",
+        "სარეცხი მანქანა 1500 ₾-მდე",
+        "როგორ ხდება მიწოდება და გადახდა?",
+      ],
+      label: "თქვენი შეკითხვა",
+      placeholder: "დაწერეთ შეკითხვა…",
+      send: "გაგზავნა",
+      you: "თქვენ:",
+      bot: "დამხმარე:",
+      writing: "პასუხს წერს…",
+      looking: "კატალოგში ვეძებ…",
+      note: "AI-დამხმარე შეიძლება შეცდეს — ფასი და მარაგი პროდუქტის გვერდზე გადაამოწმეთ. პირად მონაცემებს ნუ ჩაწერთ.",
+      errors: {
+        off: "დამხმარე ახლა გამორთულია. მოგვწერეთ WhatsApp-ზე.",
+        captcha: "ვერ დავადასტურეთ, რომ რობოტი არ ხართ. სცადეთ თავიდან.",
+        limit:
+          "დღეს დამხმარემ ბევრ შეკითხვას უპასუხა და ისვენებს. მოგვწერეთ WhatsApp-ზე ან სცადეთ ხვალ.",
+        busy: "დამხმარე ახლა დაკავებულია. სცადეთ ერთ წუთში.",
+        refused: "ამ შეკითხვაზე ვერ გიპასუხებთ. სხვა რამით დაგეხმაროთ?",
+        failed: "პასუხი ვერ მოვამზადე. სცადეთ თავიდან.",
+        invalid: "შეტყობინება ვერ გაიგზავნა. დაიწყეთ ახალი საუბარი.",
+      },
+    },
     noticeClose: "შეტყობინების დახურვა",
     notices: {
       welcome: {
@@ -284,6 +317,39 @@ const en: Dict = {
     compareClear: "Clear the comparison list",
     wishFull: "The wishlist holds at most {n} products.",
     compareFull: "You can compare at most {n} products.",
+    assistant: {
+      open: "Chat with the assistant",
+      title: "Kera assistant",
+      badge: "AI",
+      region: "Assistant",
+      close: "Close the chat",
+      reset: "New chat",
+      greeting:
+        "Hello! I'm Kera's AI assistant. Tell me what you're looking for — I can suggest appliances, compare models and answer questions about delivery and payment.",
+      suggestions: [
+        "A refrigerator for a family of four",
+        "A washing machine under 1500 ₾",
+        "How do delivery and payment work?",
+      ],
+      label: "Your question",
+      placeholder: "Type your question…",
+      send: "Send",
+      you: "You:",
+      bot: "Assistant:",
+      writing: "Writing an answer…",
+      looking: "Searching the catalogue…",
+      note: "The AI assistant can make mistakes — check price and stock on the product page. Don't share personal details.",
+      errors: {
+        off: "The assistant is switched off right now. Message us on WhatsApp.",
+        captcha: "We couldn't confirm you're not a robot. Please try again.",
+        limit:
+          "The assistant has answered a lot of questions today and is resting. Message us on WhatsApp or try tomorrow.",
+        busy: "The assistant is busy right now. Try again in a minute.",
+        refused: "I can't answer that question. Can I help with something else?",
+        failed: "I couldn't prepare an answer. Please try again.",
+        invalid: "The message couldn't be sent. Start a new chat.",
+      },
+    },
     noticeClose: "Close the message",
     notices: {
       welcome: {

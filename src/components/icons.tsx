@@ -191,3 +191,28 @@ export function CompareIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function ChatIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z" />
+      <path d="M9 11h.01M12 11h.01M15 11h.01" />
+    </Base>
+  );
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 12h13M13 6l6 6-6 6" />
+    </Base>
+  );
+}
+
+export function RefreshIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5" />
+    </Base>
+  );
+}

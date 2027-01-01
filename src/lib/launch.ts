@@ -16,6 +16,8 @@ export type LaunchFacts = {
   telegramChat: boolean;
   /** Automatic price check: is its secret set, and how many products follow a source page. */
   priceSync: { key: boolean; sources: number };
+  /** The shop assistant (AI chat) has its API key. */
+  assistant: boolean;
   requisites: { company: string; taxId: string; address: string; bank: string; iban: string };
   legalReviewed: boolean;
   /** Bank application links, as offered at checkout. */
@@ -159,6 +161,15 @@ export function launchChecks(facts: LaunchFacts): LaunchCheck[] {
           : facts.priceSync.key
             ? `${facts.priceSync.sources} პროდუქტის ფასი წყაროს მიჰყვება — მდგომარეობა ჩანს ჩანართში „ფასების განახლება“.`
             : `${facts.priceSync.sources} პროდუქტს წყაროს ბმული აქვს, მაგრამ გასაღები არ წერია — ფასები არ ახლდება (README, „ფასების განახლება“).`,
+    },
+    {
+      id: "assistant",
+      label: "AI-დამხმარე (ჩატი მყიდველთან)",
+      level: "advised",
+      ok: facts.assistant,
+      detail: facts.assistant
+        ? "გასაღები ჩაწერილია — ჩატი საიტზე ჩანს. ხარჯს აკონტროლებს დღიური ლიმიტი (README, „AI-დამხმარე“)."
+        : "ANTHROPIC_API_KEY არ არის ჩაწერილი — ჩატის ღილაკი საიტზე არ ჩანს (README, „AI-დამხმარე“).",
     },
     {
       id: "monitoring",
