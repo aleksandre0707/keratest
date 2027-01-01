@@ -23,6 +23,7 @@ import {
   type ProfileErrors,
 } from "@/lib/auth";
 import { captchaToken } from "@/lib/captcha-server";
+import { actionText } from "@/lib/i18n/action";
 import { createClient } from "@/lib/supabase/server";
 
 const text = (value: FormDataEntryValue | null, max = 300) =>
@@ -43,12 +44,14 @@ async function leaveNotice(key: NoticeKey): Promise<void> {
 }
 
 export async function login(_previous: AuthState, formData: FormData): Promise<AuthState> {
+  const { t, to } = actionText(formData.get("lang"));
+  const m = t.authErrors;
   const email = text(formData.get("email")).toLowerCase();
   const password =
     typeof formData.get("password") === "string" ? String(formData.get("password")) : "";
   const values = { email };
 
-  const fieldErrors = validateLogin(email, password);
+  const fieldErrors = validateLogin(email, password, m);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
@@ -58,9 +61,9 @@ export async function login(_previous: AuthState, formData: FormData): Promise<A
     // Checked by the auth service itself, when the captcha is on there.
     options: { captchaToken: captchaToken(formData) },
   });
-  if (error) return { error: authErrorMessage(error), values };
+  if (error) return { error: authErrorMessage(error, m), values };
 
-  const next = safeNext(formData.get("next"));
+  const next = safeNext(formData.get("next"), to("/account"));
   // A password sign-in never carries the second factor, so an admin heading
   // for the panel goes straight to the code page.
   if (isAdminPath(next) && data.user) {
@@ -76,6 +79,8 @@ export async function login(_previous: AuthState, formData: FormData): Promise<A
 }
 
 export async function register(_previous: AuthState, formData: FormData): Promise<AuthState> {
+  const { t, to, locale } = actionText(formData.get("lang"));
+  const m = t.authErrors;
   const input = {
     name: text(formData.get("name"), 100),
     phone: text(formData.get("phone"), 30),
@@ -84,7 +89,7 @@ export async function register(_previous: AuthState, formData: FormData): Promis
   };
   const values = { name: input.name, phone: input.phone, email: input.email };
 
-  const fieldErrors = validateRegistration(input);
+  const fieldErrors = validateRegistration(input, m);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
@@ -97,32 +102,34 @@ export async function register(_previous: AuthState, formData: FormData): Promis
       captchaToken: captchaToken(formData),
       // Where Supabase's own confirmation link comes back to (our templates
       // build the address themselves and ignore this).
-      emailRedirectTo: `${SITE_URL}/auth/confirm`,
+      emailRedirectTo: `${SITE_URL}/auth/confirm${locale === "en" ? "?lang=en" : ""}`,
     },
   });
-  if (error) return { error: authErrorMessage(error), values };
+  if (error) return { error: authErrorMessage(error, m), values };
 
   // With e-mail confirmation on there is no session yet: the visitor must open the link first.
   if (!data.session) return { sentTo: input.email };
   await leaveNotice("welcome");
-  redirect(safeNext(formData.get("next")));
+  redirect(safeNext(formData.get("next"), to("/account")));
 }
 
 export async function requestPasswordReset(
   _previous: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const { t, locale } = actionText(formData.get("lang"));
+  const m = t.authErrors;
   const email = text(formData.get("email")).toLowerCase();
   if (!isEmail(email)) {
-    return { fieldErrors: { email: "ჩაწერეთ სწორი ელ. ფოსტა." }, values: { email } };
+    return { fieldErrors: { email: m.emailValid }, values: { email } };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     captchaToken: captchaToken(formData),
-    redirectTo: `${SITE_URL}/auth/confirm?flow=recovery`,
+    redirectTo: `${SITE_URL}/auth/confirm?flow=recovery${locale === "en" ? "&lang=en" : ""}`,
   });
-  if (error?.status === 429) return { error: authErrorMessage(error), values: { email } };
+  if (error?.status === 429) return { error: authErrorMessage(error, m), values: { email } };
   if (error) console.error("resetPasswordForEmail failed:", error.code);
 
   // Same answer whether or not the address has an account.
@@ -132,22 +139,23 @@ export async function requestPasswordReset(
 export async function setNewPassword(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const password =
     typeof formData.get("password") === "string" ? String(formData.get("password")) : "";
-  const fieldErrors = validateNewPassword(password);
+  const { t, to } = actionText(formData.get("lang"));
+  const fieldErrors = validateNewPassword(password, t.authErrors);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: authErrorMessage(error) };
+  if (error) return { error: authErrorMessage(error, t.authErrors) };
 
-  redirect("/account?password=changed");
+  redirect(to("/account?password=changed"));
 }
 
-export async function logout(): Promise<void> {
+export async function logout(formData: FormData): Promise<void> {
   const supabase = await createClient();
   // This browser only; other devices stay signed in.
   await supabase.auth.signOut({ scope: "local" });
   await leaveNotice("signed-out");
-  redirect("/");
+  redirect(actionText(formData.get("lang")).to("/"));
 }
 
 export type ProfileState = {
@@ -161,20 +169,21 @@ export async function updateProfile(
   _previous: ProfileState,
   formData: FormData,
 ): Promise<ProfileState> {
+  const { t, to } = actionText(formData.get("lang"));
   const values = readProfile((field) => formData.get(field));
-  const fieldErrors = validateProfile(values);
+  const fieldErrors = validateProfile(values, t.authErrors);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) redirect("/login");
+  if (!userId) redirect(to("/login"));
 
   // RLS limits this to the caller's own row, and column grants keep is_admin out of reach.
   const { error } = await supabase.from("profiles").update(values).eq("id", userId);
   if (error) {
     console.error("profile update failed:", error.code, error.message);
-    return { error: "შენახვა ვერ მოხერხდა. სცადეთ თავიდან.", values };
+    return { error: t.authErrors.profileSave, values };
   }
   return { saved: true, values };
 }
@@ -185,18 +194,18 @@ export async function submitReview(
   _previous: ReviewState,
   formData: FormData,
 ): Promise<ReviewState> {
+  const m = actionText(formData.get("lang")).t.authErrors;
   const productId = Number(formData.get("product_id"));
-  if (!Number.isSafeInteger(productId) || productId <= 0)
-    return { error: "პროდუქტი ვერ მოიძებნა." };
+  if (!Number.isSafeInteger(productId) || productId <= 0) return { error: m.reviewProduct };
 
   const review = readReview(formData.get("rating"), formData.get("body"));
-  const invalid = validateReview(review);
+  const invalid = validateReview(review, m);
   if (invalid) return { error: invalid };
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return { error: "შეფასების დასაწერად შედით ანგარიშში." };
+  if (!userId) return { error: m.reviewSignIn };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -208,15 +217,15 @@ export async function submitReview(
   const { error } = await supabase.from("reviews").insert({
     product_id: productId,
     user_id: userId,
-    author: profile?.full_name?.trim() || "მყიდველი",
+    author: profile?.full_name?.trim() || m.reviewAuthor,
     rating: review.rating,
     body: review.body,
   });
-  if (error?.code === "23505") return { error: "ამ პროდუქტზე შეფასება უკვე დაწერილი გაქვთ." };
-  if (error?.code === "23503") return { error: "პროდუქტი ვერ მოიძებნა." };
+  if (error?.code === "23505") return { error: m.reviewDuplicate };
+  if (error?.code === "23503") return { error: m.reviewProduct };
   if (error) {
     console.error("review insert failed:", error.code, error.message);
-    return { error: "შეფასება ვერ გაიგზავნა. სცადეთ თავიდან." };
+    return { error: m.reviewFailed };
   }
   return { sent: true };
 }

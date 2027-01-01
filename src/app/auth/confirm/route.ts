@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { NOTICE_COOKIE, type NoticeKey, safeNext } from "@/lib/auth";
+import { DEFAULT_LOCALE, isLocale, localePath } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
 
 const TYPES: readonly EmailOtpType[] = ["recovery", "email", "signup", "email_change"];
@@ -16,26 +17,35 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const tokenHash = params.get("token_hash");
   const type = params.get("type") as EmailOtpType | null;
+  // The language the e-mail was asked for in; without it the visitor's
+  // remembered choice decides (src/proxy.ts).
+  const lang = params.get("lang");
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const to = (path: string) => NextResponse.redirect(new URL(path, request.url));
+  const here = (path: string) => to(localePath(locale, path));
+  const after = () => {
+    const next = params.get("next");
+    return next ? to(safeNext(next)) : here("/account");
+  };
 
   const code = params.get("code");
   if (code) {
     const recovery = params.get("flow") === "recovery";
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (recovery) return to(error ? "/forgot?link=expired" : "/reset");
+    if (recovery) return here(error ? "/forgot?link=expired" : "/reset");
     // Shown once on the next page (src/components/notice.tsx).
     const notice: NoticeKey = error ? "link-expired" : "confirmed";
-    const response = to(error ? "/login" : safeNext(params.get("next")));
+    const response = error ? here("/login") : after();
     response.cookies.set(NOTICE_COOKIE, notice, { path: "/", maxAge: 60, sameSite: "lax" });
     return response;
   }
 
-  if (!tokenHash || !type || !TYPES.includes(type)) return to("/forgot?link=expired");
+  if (!tokenHash || !type || !TYPES.includes(type)) return here("/forgot?link=expired");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-  if (error) return to(type === "recovery" ? "/forgot?link=expired" : "/login");
+  if (error) return here(type === "recovery" ? "/forgot?link=expired" : "/login");
 
-  return to(type === "recovery" ? "/reset" : safeNext(params.get("next")));
+  return type === "recovery" ? here("/reset") : after();
 }

@@ -3,22 +3,23 @@ import { Link } from "@/components/link";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/fields";
 import { NewPasswordForm } from "@/components/auth/forms";
+import { getDict } from "@/lib/i18n/server";
 import { getSessionUser } from "@/lib/supabase/session";
 
-export const metadata: Metadata = {
-  title: "ახალი პაროლი",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).auth.resetTitle, robots: { index: false, follow: false } };
+}
 
 // Reached from the e-mailed link, which signs the visitor in at /auth/confirm.
 async function ResetBody() {
-  const user = await getSessionUser();
+  const [user, dict] = await Promise.all([getSessionUser(), getDict()]);
+  const t = dict.auth;
   if (!user) {
     return (
       <p className="rounded-2xl border border-line bg-surface p-5 text-sm leading-relaxed text-muted">
-        პაროლის შეცვლის ბმული აღარ მოქმედებს.{" "}
+        {t.resetGone}{" "}
         <Link href="/forgot" className="font-semibold text-brand hover:underline">
-          მოითხოვეთ ახალი ბმული
+          {t.resetAskNew}
         </Link>
         .
       </p>
@@ -27,16 +28,17 @@ async function ResetBody() {
   return (
     <>
       <p className="mb-4 text-sm text-muted">
-        ანგარიში: <b className="text-ink">{user.email}</b>
+        {t.accountLabel} <b className="text-ink">{user.email}</b>
       </p>
-      <NewPasswordForm />
+      <NewPasswordForm t={t} />
     </>
   );
 }
 
-export default function ResetPage() {
+export default async function ResetPage() {
+  const t = (await getDict()).auth;
   return (
-    <AuthShell title="ახალი პაროლი">
+    <AuthShell title={t.resetTitle}>
       <Suspense fallback={<div className="h-48" />}>
         <ResetBody />
       </Suspense>

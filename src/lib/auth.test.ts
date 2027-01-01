@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import * as auth from "./auth";
 import {
-  authErrorMessage,
   isEmail,
   loginPath,
   MIN_PASSWORD,
@@ -10,12 +10,21 @@ import {
   admin2faPath,
   adminNext,
   readTotpCode,
-  validateLogin,
-  validateNewPassword,
-  validateProfile,
-  validateRegistration,
-  validateReview,
+  type Profile,
+  type Registration,
+  type ReviewInput,
 } from "./auth";
+import { dictFor } from "./i18n/dict";
+
+// The rules take their wording as an argument; most tests read the Georgian one.
+const m = dictFor("ka").authErrors;
+const validateLogin = (email: string, password: string) => auth.validateLogin(email, password, m);
+const validateRegistration = (input: Registration) => auth.validateRegistration(input, m);
+const validateNewPassword = (password: string) => auth.validateNewPassword(password, m);
+const validateProfile = (profile: Profile) => auth.validateProfile(profile, m);
+const validateReview = (review: ReviewInput) => auth.validateReview(review, m);
+const authErrorMessage = (error: { code?: string; status?: number }) =>
+  auth.authErrorMessage(error, m);
 
 describe("adminNext", () => {
   it("stays inside the admin panel", () => {
@@ -165,5 +174,30 @@ describe("reviews", () => {
 
   it("cuts very long text", () => {
     expect(readReview(3, "x".repeat(5000)).body).toHaveLength(2000);
+  });
+});
+
+describe("answers in English", () => {
+  const en = dictFor("en").authErrors;
+  it("words mistakes and provider errors in the visitor's language", () => {
+    expect(auth.validateLogin("", "", en)).toEqual({
+      email: "Enter your e-mail.",
+      password: "Enter your password.",
+    });
+    expect(auth.validateNewPassword("short", en).password).toBe(
+      `The password must be at least ${MIN_PASSWORD} characters.`,
+    );
+    expect(auth.authErrorMessage({ code: "invalid_credentials" }, en)).toBe(
+      "The e-mail or password is incorrect.",
+    );
+    expect(auth.authErrorMessage({ status: 429 }, en)).toContain("Too many attempts");
+  });
+
+  it("has a text for every notice, in both languages", () => {
+    for (const locale of ["ka", "en"] as const) {
+      expect(Object.keys(dictFor(locale).ui.notices).sort()).toEqual(
+        Object.keys(auth.NOTICE_TONES).sort(),
+      );
+    }
   });
 });

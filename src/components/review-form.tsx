@@ -5,7 +5,7 @@ import { REVIEW_MAX } from "@/lib/auth";
 import { submitReview, type ReviewState } from "@/lib/auth-actions";
 import { FormError } from "./auth/fields";
 import { Message } from "@/components/message";
-import { useUi } from "./locale";
+import { LangField, useUi } from "./locale";
 
 const STAR = "M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z";
 
@@ -24,6 +24,7 @@ export function ReviewForm({ productId }: { productId: number }) {
 
   return (
     <form action={action} className="space-y-3">
+      <LangField />
       <input type="hidden" name="product_id" value={productId} />
       <fieldset>
         <legend className="mb-1.5 text-sm font-semibold">{ui.yourReview}</legend>

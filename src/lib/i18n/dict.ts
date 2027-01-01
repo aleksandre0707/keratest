@@ -1,3 +1,4 @@
+import { accountEn, accountKa } from "./dict-account";
 import { catalogEn, catalogKa } from "./dict-catalog";
 import { shopEn, shopKa } from "./dict-shop";
 import type { Locale } from "./locale";
@@ -11,6 +12,7 @@ import type { Locale } from "./locale";
 
 const ka = {
   ...shopKa,
+  ...accountKa,
   ...catalogKa,
   store: {
     name: "კერა",
@@ -134,6 +136,23 @@ const ka = {
     compareClear: "შედარების სიის გასუფთავება",
     wishFull: "სასურველებში მაქსიმუმ {n} პროდუქტია.",
     compareFull: "შედარებაში მაქსიმუმ {n} პროდუქტია.",
+    noticeClose: "შეტყობინების დახურვა",
+    notices: {
+      welcome: {
+        title: "ანგარიში შეიქმნა",
+        text: "მოგესალმებით! აქ ნახავთ თქვენს შეკვეთებს და მოთხოვნებს.",
+      },
+      "signed-in": { title: "შესული ხართ", text: "კეთილი იყოს თქვენი დაბრუნება." },
+      confirmed: { title: "ელ. ფოსტა დადასტურდა", text: "ანგარიში აქტიურია." },
+      "link-expired": {
+        title: "ბმული აღარ მუშაობს",
+        text: "გახსენით წერილი იმავე ბრაუზერში, სადაც დარეგისტრირდით, ან შედით ელ. ფოსტით და პაროლით.",
+      },
+      "signed-out": {
+        title: "გასული ხართ ანგარიშიდან",
+        text: "თქვენი კალათა და სასურველები ამ მოწყობილობაზე რჩება.",
+      },
+    },
   },
 };
 
@@ -141,6 +160,7 @@ export type Dict = typeof ka;
 
 const en: Dict = {
   ...shopEn,
+  ...accountEn,
   ...catalogEn,
   store: {
     name: "Kera",
@@ -264,6 +284,23 @@ const en: Dict = {
     compareClear: "Clear the comparison list",
     wishFull: "The wishlist holds at most {n} products.",
     compareFull: "You can compare at most {n} products.",
+    noticeClose: "Close the message",
+    notices: {
+      welcome: {
+        title: "Account created",
+        text: "Welcome! Your orders and requests will appear here.",
+      },
+      "signed-in": { title: "You are signed in", text: "Welcome back." },
+      confirmed: { title: "E-mail confirmed", text: "Your account is active." },
+      "link-expired": {
+        title: "This link no longer works",
+        text: "Open the e-mail in the browser you registered in, or sign in with your e-mail and password.",
+      },
+      "signed-out": {
+        title: "You are signed out",
+        text: "Your cart and wishlist stay on this device.",
+      },
+    },
   },
 };
 

@@ -2,6 +2,8 @@
 // wording of authentication errors. Kept pure so it can be unit-tested.
 
 import { isValidPhone } from "./checkout";
+import type { Dict } from "./i18n/dict";
+import { fmt } from "./i18n/format";
 
 /** Must match auth.minimum_password_length in supabase/config.jsonc. */
 export const MIN_PASSWORD = 8;
@@ -28,26 +30,14 @@ export function safeNext(value: unknown, fallback = "/account"): string {
  * (src/components/notice.tsx). Not a secret and not trusted for anything.
  */
 export const NOTICE_COOKIE = "kera-notice";
-export const NOTICES = {
-  welcome: {
-    tone: "ok",
-    title: "ანგარიში შეიქმნა",
-    text: "მოგესალმებით! აქ ნახავთ თქვენს შეკვეთებს და მოთხოვნებს.",
-  },
-  "signed-in": { tone: "ok", title: "შესული ხართ", text: "კეთილი იყოს თქვენი დაბრუნება." },
-  confirmed: { tone: "ok", title: "ელ. ფოსტა დადასტურდა", text: "ანგარიში აქტიურია." },
-  "link-expired": {
-    tone: "info",
-    title: "ბმული აღარ მუშაობს",
-    text: "გახსენით წერილი იმავე ბრაუზერში, სადაც დარეგისტრირდით, ან შედით ელ. ფოსტით და პაროლით.",
-  },
-  "signed-out": {
-    tone: "info",
-    title: "გასული ხართ ანგარიშიდან",
-    text: "თქვენი კალათა და სასურველები ამ მოწყობილობაზე რჩება.",
-  },
-} as const satisfies Record<string, { tone: "ok" | "info"; title: string; text: string }>;
-export type NoticeKey = keyof typeof NOTICES;
+export const NOTICE_TONES = {
+  welcome: "ok",
+  "signed-in": "ok",
+  confirmed: "ok",
+  "link-expired": "info",
+  "signed-out": "info",
+} as const satisfies Record<string, "ok" | "info">;
+export type NoticeKey = keyof typeof NOTICE_TONES;
 
 export const ADMIN_2FA_PATH = "/admin/2fa";
 
@@ -80,68 +70,75 @@ export function loginPath(next?: string): string {
 
 export type AuthErrors = Partial<Record<"name" | "phone" | "email" | "password", string>>;
 
-function passwordError(password: string): string | undefined {
-  if (password.length < MIN_PASSWORD) return `პაროლი მინიმუმ ${MIN_PASSWORD} სიმბოლო უნდა იყოს.`;
-  if (password.length > MAX_PASSWORD)
-    return `პაროლი მაქსიმუმ ${MAX_PASSWORD} სიმბოლო შეიძლება იყოს.`;
+/**
+ * The wording of every answer below, in the visitor's language. Passed in
+ * rather than imported: this file also runs in the browser, and the dictionary
+ * stays on the server.
+ */
+export type AuthMessages = Dict["authErrors"];
+
+function passwordError(password: string, m: AuthMessages): string | undefined {
+  if (password.length < MIN_PASSWORD) return fmt(m.passwordShort, { n: MIN_PASSWORD });
+  if (password.length > MAX_PASSWORD) return fmt(m.passwordLong, { n: MAX_PASSWORD });
   return undefined;
 }
 
-export function validateLogin(email: string, password: string): AuthErrors {
+export function validateLogin(email: string, password: string, m: AuthMessages): AuthErrors {
   const errors: AuthErrors = {};
-  if (!isEmail(email)) errors.email = "ჩაწერეთ ელ. ფოსტა.";
-  if (!password) errors.password = "ჩაწერეთ პაროლი.";
+  if (!isEmail(email)) errors.email = m.email;
+  if (!password) errors.password = m.password;
   return errors;
 }
 
 export type Registration = { name: string; phone: string; email: string; password: string };
 
-export function validateRegistration(input: Registration): AuthErrors {
+export function validateRegistration(input: Registration, m: AuthMessages): AuthErrors {
   const errors: AuthErrors = {};
-  if (input.name.length < 2) errors.name = "ჩაწერეთ სახელი და გვარი.";
-  if (!isValidPhone(input.phone)) errors.phone = "ჩაწერეთ ტელეფონის ნომერი (9 ციფრი).";
-  if (!isEmail(input.email)) errors.email = "ჩაწერეთ სწორი ელ. ფოსტა.";
-  const password = passwordError(input.password);
+  if (input.name.length < 2) errors.name = m.name;
+  if (!isValidPhone(input.phone)) errors.phone = m.phone;
+  if (!isEmail(input.email)) errors.email = m.emailValid;
+  const password = passwordError(input.password, m);
   if (password) errors.password = password;
   return errors;
 }
 
-export function validateNewPassword(password: string): AuthErrors {
-  const error = passwordError(password);
+export function validateNewPassword(password: string, m: AuthMessages): AuthErrors {
+  const error = passwordError(password, m);
   return error ? { password: error } : {};
 }
 
 /** Supabase Auth error → what the customer should read. Never the raw English text. */
-export function authErrorMessage(error: { code?: string; status?: number }): string {
+export function authErrorMessage(
+  error: { code?: string; status?: number },
+  m: AuthMessages,
+): string {
   switch (error.code) {
     case "invalid_credentials":
-      return "ელ. ფოსტა ან პაროლი არასწორია.";
+      return m.invalidCredentials;
     case "email_not_confirmed":
-      return "ელ. ფოსტა ჯერ არ არის დადასტურებული. შეამოწმეთ წერილი დადასტურების ბმულით.";
+      return m.notConfirmed;
     case "user_already_exists":
     case "email_exists":
-      return "ამ ელ. ფოსტით ანგარიში უკვე არსებობს. სცადეთ შესვლა ან პაროლის აღდგენა.";
+      return m.exists;
     case "weak_password":
-      return `პაროლი სუსტია. გამოიყენეთ მინიმუმ ${MIN_PASSWORD} სიმბოლო.`;
+      return fmt(m.weak, { n: MIN_PASSWORD });
     case "same_password":
-      return "ახალი პაროლი ძველისგან უნდა განსხვავდებოდეს.";
+      return m.same;
     case "email_address_invalid":
     case "validation_failed":
-      return "ელ. ფოსტა არასწორია.";
+      return m.emailInvalid;
     case "captcha_failed":
-      return "ვერ დავადასტურეთ, რომ რობოტი არ ხართ. განაახლეთ გვერდი და სცადეთ თავიდან.";
+      return m.captcha;
     case "signup_disabled":
-      return "რეგისტრაცია დროებით გამორთულია.";
+      return m.signupOff;
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return "ძალიან ბევრი მცდელობა. სცადეთ რამდენიმე წუთში.";
+      return m.tooMany;
     case "session_not_found":
     case "otp_expired":
-      return "ბმული ვადაგასულია. მოითხოვეთ ახალი.";
+      return m.linkExpired;
     default:
-      return error.status === 429
-        ? "ძალიან ბევრი მცდელობა. სცადეთ რამდენიმე წუთში."
-        : "ვერ მოხერხდა. სცადეთ თავიდან.";
+      return error.status === 429 ? m.tooMany : m.generic;
   }
 }
 
@@ -187,12 +184,12 @@ export function readProfile(get: (field: ProfileField) => unknown): Profile {
 
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-export function validateProfile(profile: Profile): ProfileErrors {
+export function validateProfile(profile: Profile, m: AuthMessages): ProfileErrors {
   const errors: ProfileErrors = {};
-  if (profile.full_name.length < 2) errors.full_name = "ჩაწერეთ სახელი და გვარი.";
+  if (profile.full_name.length < 2) errors.full_name = m.name;
   // The phone may be left empty, but not half-typed.
   if (profile.phone && !isValidPhone(profile.phone)) {
-    errors.phone = "ჩაწერეთ ტელეფონის ნომერი (9 ციფრი).";
+    errors.phone = m.phone;
   }
   return errors;
 }
@@ -210,9 +207,9 @@ export function readReview(rating: unknown, body: unknown): ReviewInput {
   };
 }
 
-export function validateReview(review: ReviewInput): string | null {
+export function validateReview(review: ReviewInput, m: AuthMessages): string | null {
   if (!Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5) {
-    return "აირჩიეთ შეფასება 1-დან 5 ვარსკვლავამდე.";
+    return m.reviewRating;
   }
   return null;
 }

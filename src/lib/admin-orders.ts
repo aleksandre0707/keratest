@@ -28,6 +28,8 @@ export type AdminOrder = {
   createdAt: string;
   updatedAt: string;
   seen: boolean;
+  /** The language the order was placed in; its e-mails are written in it. */
+  lang: string;
   /** True when the order belongs to a customer account. */
   hasAccount: boolean;
   items: AdminOrderItem[];

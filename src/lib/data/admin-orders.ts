@@ -2,7 +2,7 @@ import type { AdminOrder } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/supabase/admin";
 
 const COLUMNS =
-  "id, number, status, kind, offer_id, payment, invoice_no, customer_name, phone, email, city, address, company, tax_id, note, subtotal, discount, delivery_fee, promo_code, total, created_at, updated_at, seen, user_id, order_items(id, name, qty, price, order_item_costs(cost))";
+  "id, number, status, kind, offer_id, payment, invoice_no, customer_name, phone, email, city, address, company, tax_id, note, subtotal, discount, delivery_fee, promo_code, total, created_at, updated_at, seen, user_id, lang, order_items(id, name, qty, price, order_item_costs(cost))";
 
 type Row = {
   id: number;
@@ -29,6 +29,7 @@ type Row = {
   updated_at: string;
   seen: boolean;
   user_id: string | null;
+  lang: string;
   order_items: {
     id: number;
     name: string;
@@ -77,6 +78,7 @@ function toOrder(row: Row): AdminOrder {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     seen: row.seen,
+    lang: row.lang,
     hasAccount: row.user_id !== null,
     items,
   };

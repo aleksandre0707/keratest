@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type AnimationEvent } from "react";
-import { NOTICE_COOKIE, NOTICES, type NoticeKey } from "@/lib/auth";
+import { NOTICE_COOKIE, NOTICE_TONES, type NoticeKey } from "@/lib/auth";
+import { useUi } from "./locale";
 import { CheckIcon, CloseIcon, UserIcon } from "./icons";
 
 /** Used only when motion is reduced; otherwise the timer bar's animation ends the notice. */
@@ -18,7 +19,7 @@ function takeNotice(): NoticeKey | null {
   if (!match) return null;
   // Read once: the marker is dropped as soon as it has been seen.
   document.cookie = `${NOTICE_COOKIE}=; path=/; max-age=0; samesite=lax`;
-  return match[1] in NOTICES ? (match[1] as NoticeKey) : null;
+  return match[1] in NOTICE_TONES ? (match[1] as NoticeKey) : null;
 }
 
 /**
@@ -28,6 +29,7 @@ function takeNotice(): NoticeKey | null {
  */
 export function Notice() {
   const pathname = usePathname();
+  const ui = useUi();
   const [notice, setNotice] = useState<NoticeKey | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -58,8 +60,8 @@ export function Notice() {
     }
   };
 
-  const content = notice ? NOTICES[notice] : null;
-  const tone = content ? TONES[content.tone] : null;
+  const content = notice ? ui.notices[notice] : null;
+  const tone = notice ? TONES[NOTICE_TONES[notice]] : null;
 
   return (
     // The live region is always present, so screen readers announce what appears in it.
@@ -91,7 +93,7 @@ export function Notice() {
           <button
             type="button"
             onClick={() => setLeaving(true)}
-            aria-label="შეტყობინების დახურვა"
+            aria-label={ui.noticeClose}
             className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface hover:text-ink"
           >
             <CloseIcon className="size-4" />
