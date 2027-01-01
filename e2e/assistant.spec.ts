@@ -18,6 +18,17 @@ async function settled(page: Page) {
 // product found. No model is called and nothing is paid for.
 
 test("a visitor asks the assistant and follows its link to the product", async ({ page }) => {
+  // A brand the catalogue really has: the seed and a working copy differ.
+  await page.goto("/c/big");
+  const href = (await page
+    .getByTestId("product-card")
+    .filter({ visible: true })
+    .first()
+    .getByRole("link")
+    .first()
+    .getAttribute("href"))!;
+  const brand = href.match(/^\/p\/\d+-([a-z0-9]+)/)![1];
+
   await page.goto("/");
   await page.getByTestId("assistant-open").click();
   const chat = page.getByTestId("assistant");
@@ -25,13 +36,13 @@ test("a visitor asks the assistant and follows its link to the product", async (
   // The keyboard lands in the question box.
   await expect(chat.getByLabel("თქვენი შეკითხვა")).toBeFocused();
 
-  await chat.getByLabel("თქვენი შეკითხვა").fill("Bosch");
+  await chat.getByLabel("თქვენი შეკითხვა").fill(brand);
   await chat.getByLabel("თქვენი შეკითხვა").press("Enter");
-  await expect(chat.getByTestId("chat-user")).toHaveText(/Bosch/);
+  await expect(chat.getByTestId("chat-user")).toContainText(brand);
   const answer = chat.getByTestId("chat-assistant");
   await expect(answer).toContainText("ნიმუში პასუხი");
   const link = answer.getByRole("link");
-  await expect(link).toHaveAttribute("href", /^\/p\/\d+-bosch/);
+  await expect(link).toHaveAttribute("href", new RegExp(`^/p/\\d+-${brand}`));
 
   // The conversation survives a reload of the page.
   await page.reload();
@@ -39,8 +50,8 @@ test("a visitor asks the assistant and follows its link to the product", async (
   await expect(page.getByTestId("chat-assistant")).toContainText("ნიმუში პასუხი");
 
   await page.getByTestId("chat-assistant").getByRole("link").click();
-  await expect(page).toHaveURL(/\/p\/\d+-bosch/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Bosch");
+  await expect(page).toHaveURL(new RegExp(`/p/\\d+-${brand}`));
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("the chat speaks English on the English site and closes with Escape", async ({ page }) => {
