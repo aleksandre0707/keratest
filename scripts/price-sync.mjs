@@ -4,6 +4,10 @@
 //
 //   node scripts/price-sync.mjs          read and apply
 //   node scripts/price-sync.mjs --dry    read and print, change nothing
+//   node scripts/price-sync.mjs --shop=ee.ge   only that shop's pages
+//
+// ee.ge refuses requests from cloud servers, so GitHub reads megatechnica.ge
+// and ee.ge is read from an ordinary connection (README).
 //
 // Needs SUPABASE_URL, SUPABASE_ANON_KEY (the public key) and PRICE_SYNC_KEY.
 import { readSource, sourcePause, sourceShop } from "../src/lib/price-source.ts";
@@ -12,6 +16,13 @@ const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anon = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const key = process.env.PRICE_SYNC_KEY;
 const dry = process.argv.includes("--dry");
+const SHOPS = ["ee.ge", "megatechnica.ge"];
+const only = process.argv.find((arg) => arg.startsWith("--shop="))?.slice(7);
+if (only && !SHOPS.includes(only)) {
+  console.error(`Unknown shop "${only}". Known: ${SHOPS.join(", ")}.`);
+  process.exit(1);
+}
+const shops = only ? [only] : SHOPS;
 if (!url || !anon || !key) {
   console.error("Set SUPABASE_URL, SUPABASE_ANON_KEY and PRICE_SYNC_KEY.");
   process.exit(1);
@@ -55,8 +66,10 @@ async function read(source) {
   }
 }
 
-const sources = await rpc("price_sync_sources", { p_key: key });
-console.log(`${sources.length} source pages`);
+const sources = (await rpc("price_sync_sources", { p_key: key })).filter((source) =>
+  shops.includes(sourceShop(source.url)),
+);
+console.log(`${sources.length} source pages (${shops.join(", ")})`);
 
 // The two shops are read side by side, each at its own pace.
 const rows = [];
@@ -68,7 +81,7 @@ async function walk(shop) {
     await sleep(sourcePause(source.url));
   }
 }
-await Promise.all([walk("ee.ge"), walk("megatechnica.ge")]);
+await Promise.all(shops.map(walk));
 
 if (dry) {
   console.log(

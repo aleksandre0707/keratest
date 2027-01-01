@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - run: node scripts/price-sync.mjs
+      # ee.ge answers cloud servers with 403; its pages are read from an
+      # ordinary connection instead (README).
+      - run: node scripts/price-sync.mjs --shop=megatechnica.ge
         env:
           SUPABASE_URL: ${{ secrets.PRICE_SYNC_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.PRICE_SYNC_SUPABASE_ANON_KEY }}
