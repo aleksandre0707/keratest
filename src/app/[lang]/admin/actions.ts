@@ -19,7 +19,7 @@ import {
 import { changeOrderStatus } from "@/lib/data/admin-orders";
 import { siteOrigin } from "@/lib/data/admin-requests";
 import { sendMail } from "@/lib/mailer";
-import { orderStatusEmail } from "@/lib/order-email";
+import { mailLocale, orderStatusEmail } from "@/lib/order-email";
 import { SITE_URL } from "@/lib/store";
 import { getAdmin } from "@/lib/supabase/admin";
 
@@ -58,7 +58,7 @@ export async function setOrderStatus(
   if (!changed) return { saved: order.status };
   // The status is stored whatever happens to the e-mail; the admin is told which it was.
   const mail = order.email
-    ? await sendMail(order.email, orderStatusEmail(order, SITE_URL))
+    ? await sendMail(order.email, orderStatusEmail(order, SITE_URL, mailLocale(order.lang)))
     : "none";
   return { saved: order.status, mail };
 }

@@ -4,36 +4,37 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/fields";
 import { ForgotForm } from "@/components/auth/forms";
 import { Message } from "@/components/message";
+import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "პაროლის აღდგენა",
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).auth.forgotTitle, robots: { index: false, follow: true } };
+}
 
 async function ExpiredNotice({ searchParams }: Pick<PageProps<"/[lang]/forgot">, "searchParams">) {
   if ((await searchParams).link !== "expired") return null;
   return (
     <Message tone="error" className="mb-4">
-      ბმული ვადაგასულია ან უკვე გამოყენებულია. მოითხოვეთ ახალი.
+      {(await getDict()).auth.linkExpired}
     </Message>
   );
 }
 
-export default function ForgotPage({ searchParams }: PageProps<"/[lang]/forgot">) {
+export default async function ForgotPage({ searchParams }: PageProps<"/[lang]/forgot">) {
+  const t = (await getDict()).auth;
   return (
     <AuthShell
-      title="პაროლის აღდგენა"
-      intro="ჩაწერეთ ელ. ფოსტა, რომლითაც დარეგისტრირდით — გამოგიგზავნით პაროლის შეცვლის ბმულს."
+      title={t.forgotTitle}
+      intro={t.forgotIntro}
       footer={
         <Link href="/login" className="font-semibold text-brand hover:underline">
-          შესვლის გვერდზე დაბრუნება
+          {t.backToLogin}
         </Link>
       }
     >
       <Suspense fallback={null}>
         <ExpiredNotice searchParams={searchParams} />
       </Suspense>
-      <ForgotForm />
+      <ForgotForm t={t} />
     </AuthShell>
   );
 }

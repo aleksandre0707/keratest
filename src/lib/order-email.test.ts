@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isMailable, orderPlacedEmail, orderStatusEmail, type EmailOrder } from "./order-email";
+import {
+  isMailable,
+  mailLocale,
+  orderPlacedEmail,
+  orderStatusEmail,
+  type EmailOrder,
+} from "./order-email";
 
 const order = (over: Partial<EmailOrder> = {}): EmailOrder => ({
   number: "K-1001",
@@ -81,5 +87,32 @@ describe("isMailable", () => {
     for (const bad of ["", "nino", "a@b", "a@b.c, d@e.f", "a@b.c\nBcc: x@y.z", "<a@b.c>"]) {
       expect(isMailable(bad), bad).toBe(false);
     }
+  });
+});
+
+describe("e-mails in English", () => {
+  it("writes the whole message in the order's language", () => {
+    const mail = orderPlacedEmail(order(), "https://kera.ge/", "en");
+    expect(mail.subject).toBe("Order K-1001 received");
+    expect(mail.text).toContain("Hello, ");
+    expect(mail.text).toContain("Status: Awaiting payment");
+    expect(mail.text).toContain("Payment: Bank transfer");
+    expect(mail.text).toContain("https://kera.ge/en/track");
+    expect(mail.html).toContain('<html lang="en">');
+    expect(mail.html).toContain("View order");
+    // Nothing of the Georgian wording is left around the customer's own data.
+    expect(mail.subject + mail.text.replace(/ნინო[^\n!]*/g, "")).not.toMatch(/[\u10D0-\u10FF]/);
+  });
+
+  it("names the new status in English", () => {
+    const mail = orderStatusEmail(order({ status: "shipped" }), "https://kera.ge", "en");
+    expect(mail.subject).toBe("Order K-1001: on its way");
+    expect(mail.text).toContain("The courier will call you");
+  });
+
+  it("reads an unknown stored language as Georgian", () => {
+    expect(mailLocale("en")).toBe("en");
+    expect(mailLocale("de")).toBe("ka");
+    expect(mailLocale(null)).toBe("ka");
   });
 });

@@ -2,28 +2,29 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/fields";
 import { AuthLink, LoginForm } from "@/components/auth/forms";
+import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "შესვლა",
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).auth.loginTitle, robots: { index: false, follow: true } };
+}
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = (await getDict()).auth;
   return (
     <AuthShell
-      title="შესვლა"
+      title={t.loginTitle}
       footer={
         <>
-          ანგარიში არ გაქვთ?{" "}
+          {t.noAccount}{" "}
           <Suspense fallback={null}>
-            <AuthLink href="/register">დარეგისტრირდით</AuthLink>
+            <AuthLink href="/register">{t.registerLink}</AuthLink>
           </Suspense>
         </>
       }
     >
       {/* Reads ?next= from the URL. */}
       <Suspense fallback={<div className="h-72" />}>
-        <LoginForm />
+        <LoginForm t={t} />
       </Suspense>
     </AuthShell>
   );

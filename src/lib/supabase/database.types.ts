@@ -119,14 +119,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address": string,"city": string,"company": string,"created_at": string,"customer_name": string,"delivery_fee": number,"discount": number,"email": string,"id": number,"invoice_no": string | null,"kind": string,"note": string,"number": string,"offer_id": string | null,"payment": string,"phone": string,"promo_code": string | null,"seen": boolean,"status": string,"subtotal": number | null,"tax_id": string,"total": number,"updated_at": string,"user_id": string | null
+                    "address": string,"city": string,"company": string,"created_at": string,"customer_name": string,"delivery_fee": number,"discount": number,"email": string,"id": number,"invoice_no": string | null,"kind": string,"lang": string,"note": string,"number": string,"offer_id": string | null,"payment": string,"phone": string,"promo_code": string | null,"seen": boolean,"status": string,"subtotal": number | null,"tax_id": string,"total": number,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name": string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"note"?: string,"number": string,"offer_id"?: string | null,"payment": string,"phone": string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total": number,"updated_at"?: string,"user_id"?: string | null
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name": string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"lang"?: string,"note"?: string,"number": string,"offer_id"?: string | null,"payment": string,"phone": string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total": number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"note"?: string,"number"?: string,"offer_id"?: string | null,"payment"?: string,"phone"?: string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "address"?: string,"city"?: string,"company"?: string,"created_at"?: string,"customer_name"?: string,"delivery_fee"?: number,"discount"?: number,"email"?: string,"id"?: number,"invoice_no"?: string | null,"kind"?: string,"lang"?: string,"note"?: string,"number"?: string,"offer_id"?: string | null,"payment"?: string,"phone"?: string,"promo_code"?: string | null,"seen"?: boolean,"status"?: string,"subtotal"?: number | null,"tax_id"?: string,"total"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     
@@ -325,6 +325,9 @@ isOneToOne: false
                            },
 "redeem_offer":
 { Args: { "p_customer": Json,"p_payment": string,"p_token": string }; Returns: Json
+                           },
+"request_lang":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "track_order":
 { Args: { "p_number": string,"p_phone": string }; Returns: Json

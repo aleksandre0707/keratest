@@ -47,7 +47,7 @@ export async function placeOrder(
   const notHuman = await humanCheck(formData, locale);
   if (notHuman) return { error: notHuman };
 
-  const supabase = await createSiteClient();
+  const supabase = await createSiteClient(locale);
   const { data, error } = await supabase.rpc("place_order", {
     p_items: items,
     p_customer: customer,
@@ -68,7 +68,7 @@ export async function placeOrder(
   }
 
   await rememberOrder({ number, phone: customer.phone });
-  await mailOrderPlaced({ number, phone: customer.phone }, customer.email);
+  await mailOrderPlaced({ number, phone: customer.phone }, customer.email, locale);
   redirect(to(`/order/${number}?placed=1`));
 }
 

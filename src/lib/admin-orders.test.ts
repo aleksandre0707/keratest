@@ -34,6 +34,7 @@ const order = (over: Partial<AdminOrder>): AdminOrder => ({
   createdAt: "2026-12-23T10:00:00Z",
   updatedAt: "2026-12-23T10:00:00Z",
   seen: false,
+  lang: "ka",
   hasAccount: false,
   items: [],
   ...over,

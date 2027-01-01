@@ -158,3 +158,50 @@ test("order lookup, request and lists speak English", async ({ page }) => {
   await page.goto("/en/compare");
   await expect(page.getByText("Nothing to compare yet")).toBeVisible();
 });
+
+test("an account is created, used and left in English", async ({ page }) => {
+  await page.goto("/en/register");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Create an account");
+
+  const create = page.getByRole("button", { name: "Create account" });
+  await create.click();
+  await expect(page.getByText("Enter your full name.")).toBeVisible();
+
+  const email = `en-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await page.getByLabel("Full name").fill("Test Buyer");
+  await page.getByLabel("Mobile phone").fill("555123456");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Password").fill("Test-pass-1234");
+  await create.click();
+
+  await expect(page).toHaveURL(/\/en\/account$/);
+  await expect(page.getByTestId("notice")).toContainText("Account created");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("My account");
+  await expect(page.getByText("You have no orders yet.")).toBeVisible();
+
+  await page.getByLabel("City").fill("Batumi");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByTestId("notice")).toContainText("You are signed out");
+
+  await page.goto("/en/login");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Password").fill("wrong-password-1");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("The e-mail or password is incorrect.")).toBeVisible();
+  await page.getByLabel("Password").fill("Test-pass-1234");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/account$/);
+  await expect(page.getByTestId("notice")).toContainText("You are signed in");
+});
+
+test("a guest heading for the English account is sent to the English sign-in", async ({ page }) => {
+  await page.goto("/en/account");
+  await expect(page).toHaveURL(/\/en\/login/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
+  await page.goto("/en/forgot");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reset your password");
+});

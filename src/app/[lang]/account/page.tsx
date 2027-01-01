@@ -3,7 +3,10 @@ import { Link } from "@/components/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { logout } from "@/lib/auth-actions";
-import { ORDER_STATUS } from "@/lib/checkout";
+import { LangField } from "@/components/locale";
+import { orderStatus, paymentLabel } from "@/lib/checkout";
+import { localePath, type Locale } from "@/lib/i18n/locale";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { getMyOrders, getMyRequests, getProfile } from "@/lib/data/account";
 import { formatGel } from "@/lib/format";
 import { getAdminCandidate } from "@/lib/supabase/admin";
@@ -12,10 +15,9 @@ import { ProfileForm } from "./profile-form";
 import { RequestsList } from "./requests-list";
 import { Message } from "@/components/message";
 
-export const metadata: Metadata = {
-  title: "ჩემი ანგარიში",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getDict()).account.title, robots: { index: false, follow: false } };
+}
 
 const STATUS_STYLES = {
   info: "bg-brand-soft text-brand",
@@ -24,17 +26,19 @@ const STATUS_STYLES = {
   off: "bg-surface text-muted",
 } as const;
 
-const orderDate = new Intl.DateTimeFormat("ka-GE", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  timeZone: "Asia/Tbilisi",
-});
+const orderDate = (locale: Locale) =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ka-GE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Asia/Tbilisi",
+  });
 
 async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, "searchParams">) {
-  const user = await getSessionUser();
+  const [user, dict, locale] = await Promise.all([getSessionUser(), getDict(), getLocale()]);
+  const t = dict.account;
   // The proxy already redirects signed-out visitors; this covers a session that ended since.
-  if (!user) redirect("/login");
+  if (!user) redirect(localePath(locale, "/login"));
 
   const [profile, orders, requests, admin, query] = await Promise.all([
     getProfile(user.id),
@@ -48,7 +52,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">ჩემი ანგარიში</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>
           <p className="mt-1.5 truncate text-muted">
             {profile.full_name && `${profile.full_name} · `}
             {user.email}
@@ -60,15 +64,16 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
               href="/admin"
               className="inline-flex h-11 items-center rounded-xl bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             >
-              ადმინ-პანელი
+              {t.admin}
             </Link>
           )}
           <form action={logout}>
+            <LangField />
             <button
               type="submit"
               className="h-11 cursor-pointer rounded-xl border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-faint/70"
             >
-              გასვლა
+              {t.signOut}
             </button>
           </form>
         </div>
@@ -76,7 +81,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
 
       {query.password === "changed" && (
         <Message tone="ok" className="mt-5">
-          პაროლი შეიცვალა.
+          {t.passwordChanged}
         </Message>
       )}
 
@@ -86,9 +91,9 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
           className="rounded-2xl border border-line p-4 sm:p-6"
         >
           <h2 id="profile-title" className="mb-4 text-lg font-extrabold tracking-tight">
-            პროფილი
+            {t.profile}
           </h2>
-          <ProfileForm profile={profile} />
+          <ProfileForm t={t} profile={profile} />
         </section>
 
         <div className="min-w-0 space-y-5">
@@ -97,22 +102,19 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
             className="rounded-2xl border border-line p-4 sm:p-6"
           >
             <h2 id="orders-title" className="text-lg font-extrabold tracking-tight">
-              ჩემი შეკვეთები
+              {t.orders}
             </h2>
             {orders.length === 0 ? (
               <p className="mt-3 text-sm text-muted">
-                ჯერ შეკვეთა არ გაქვთ.{" "}
+                {t.noOrders}{" "}
                 <Link href="/" className="font-semibold text-brand hover:underline">
-                  კატალოგში გადასვლა
+                  {t.toCatalog}
                 </Link>
               </p>
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {orders.map((order) => {
-                  const status = ORDER_STATUS[order.status] ?? {
-                    label: order.status,
-                    tone: "info" as const,
-                  };
+                  const status = orderStatus(order.status, locale);
                   return (
                     <li key={order.number}>
                       <Link
@@ -131,7 +133,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
                           </span>
                           <span className="mt-1 block text-[13px] text-muted">
                             <time dateTime={order.createdAt}>
-                              {orderDate.format(new Date(order.createdAt))}
+                              {orderDate(locale).format(new Date(order.createdAt))}
                             </time>
                             {order.items && ` · ${order.items}`}
                           </span>
@@ -141,7 +143,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
                             {formatGel(order.total)}
                           </span>
                           <span className="block max-w-36 text-[13px] text-muted">
-                            {order.payment}
+                            {paymentLabel(order.payment, locale)}
                           </span>
                         </span>
                       </Link>
@@ -151,7 +153,7 @@ async function AccountBody({ searchParams }: Pick<PageProps<"/[lang]/account">, 
               </ul>
             )}
           </section>
-          <RequestsList requests={requests} />
+          <RequestsList t={t} locale={locale} requests={requests} />
         </div>
       </div>
     </>

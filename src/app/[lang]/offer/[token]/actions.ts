@@ -28,7 +28,7 @@ export async function redeemOffer(
   const fieldErrors = validateCheckout(customer, payment, formData.get("agree") === "on", t.errors);
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
-  const supabase = await createClient();
+  const supabase = await createClient({ lang: locale });
   const { data, error } = await supabase.rpc("redeem_offer", {
     p_token: token,
     p_customer: customer,
@@ -48,6 +48,6 @@ export async function redeemOffer(
   if (!isOrderNumber(number)) return { error: t.errors.generic };
 
   await rememberOrder({ number, phone: customer.phone });
-  await mailOrderPlaced({ number, phone: customer.phone }, customer.email);
+  await mailOrderPlaced({ number, phone: customer.phone }, customer.email, locale);
   redirect(to(`/order/${number}?placed=offer`));
 }
