@@ -1,3 +1,4 @@
+import { assistantMode } from "@/lib/assistant-config";
 import { BANKS } from "@/lib/checkout";
 import { LEGAL_REVIEWED } from "@/lib/info";
 import type { LaunchFacts } from "@/lib/launch";
@@ -52,6 +53,7 @@ export async function getLaunchFacts(settings: AdminSettings): Promise<LaunchFac
     telegramToken: settings.telegramToken,
     telegramChat: Boolean(settings.telegramChatId),
     priceSync: await priceSync(),
+    assistant: assistantMode() === "live",
     requisites: REQUISITES,
     legalReviewed: LEGAL_REVIEWED,
     bankLinks: BANKS.flatMap((bank) => [bank.installment, bank.split]).filter(

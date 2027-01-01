@@ -18,6 +18,7 @@ const ready: LaunchFacts = {
   telegramToken: true,
   telegramChat: true,
   priceSync: { key: true, sources: 270 },
+  assistant: true,
   requisites: {
     company: "შპს კერა",
     taxId: "400000000",
@@ -140,6 +141,12 @@ describe("price sync check", () => {
   });
   it("flags sources without the secret", () => {
     expect(find({ ...ready, priceSync: { key: false, sources: 12 } }).ok).toBe(false);
+    expect(
+      launchChecks({ ...ready, assistant: false }).find((c) => c.id === "assistant"),
+    ).toMatchObject({
+      ok: false,
+      level: "advised",
+    });
     expect(find(ready).ok).toBe(true);
   });
 });

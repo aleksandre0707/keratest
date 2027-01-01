@@ -3,6 +3,7 @@ import { Noto_Sans_Georgian } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { Assistant } from "@/components/assistant/assistant";
 import { CompareBar } from "@/components/lists/compare-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { Notice } from "@/components/notice";
@@ -82,6 +83,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             <Notice />
           </Suspense>
           <WhatsAppButton />
+          <Assistant />
           {/* Reads the current path to close itself on navigation, hence the boundary. */}
           <Suspense fallback={null}>
             <CartDrawer />

@@ -51,6 +51,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"assistant_usage": {
+                  Row: {
+                    "day": string,"messages": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"messages"?: number
+                  }
+                  Update: {
+                    "day"?: string,"messages"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"offers": {
                   Row: {
                     "cost": number | null,"created_at": string,"customer_name": string,"expires_at": string,"icon": string,"id": string,"name": string,"note": string,"old_price": number | null,"order_id": number | null,"phone": string,"price": number,"qty": number,"status": string,"token": string,"type": string
@@ -358,6 +372,9 @@ isOneToOne: false
                            },
 "apply_markup":
 { Args: { "p_category": string,"p_fixed": number,"p_percent": number,"p_round9": boolean }; Returns: number
+                           },
+"assistant_take":
+{ Args: { "p_limit": number }; Returns: boolean
                            },
 "check_promo":
 { Args: { "p_code": string,"p_subtotal": number }; Returns: Json

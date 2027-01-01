@@ -9,11 +9,27 @@ import { lit, sql } from "./db";
 
 type Finding = { page: string; rule: string; impact: string; nodes: string[] };
 
+/**
+ * Waits for entrance animations (a message fading in) to finish: measured
+ * half-way through, their text fails the contrast rule by timing alone.
+ */
+async function settled(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => null)),
+    ),
+  );
+}
+
 async function audit(page: Page, path: string, findings: Finding[]) {
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
   // Streamed parts and placeholders settle first.
   await expect(page.locator(".animate-shimmer").filter({ visible: true })).toHaveCount(0);
+  await settled(page);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
     .analyze();

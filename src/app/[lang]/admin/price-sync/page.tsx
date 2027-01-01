@@ -130,7 +130,12 @@ async function Sync() {
       {view.runs.length === 0 ? (
         <p className="mt-3 text-muted">შემოწმება ჯერ არ გაშვებულა.</p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <div
+          role="region"
+          aria-label="შემოწმებების ცხრილი"
+          tabIndex={0}
+          className="mt-3 overflow-x-auto rounded-2xl border border-line"
+        >
           <table className="w-full min-w-[420px] text-left text-sm tabular-nums">
             <thead className="bg-surface text-[13px] text-muted">
               <tr>
