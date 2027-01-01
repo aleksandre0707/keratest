@@ -23,6 +23,9 @@ const SUBS_EN: Record<string, string> = {
   საყინულე: "Freezer",
   ტელევიზორი: "TV",
   "წყლის გამაცხელებელი": "Water heater",
+  "სარეცხი-საშრობი": "Washer-dryer",
+  "გათბობის ქვაბი": "Heating boiler",
+  "წყლის დისპენსერი": "Water dispenser",
 };
 
 /** A product type (sub-category) in the given language. */
@@ -40,6 +43,10 @@ const NOTE_PHRASES_EN: Record<string, string> = {
   კომპლექტი: "Set",
   ჩასაშენებელი: "Built-in",
   "ცალკე მდგომი": "Freestanding",
+  ინდუქციური: "Induction",
+  "მშრალი ყინვა": "No Frost",
+  "ქვედა საყინულით": "Bottom freezer",
+  "ზედა საყინულით": "Top freezer",
   საყინულე: "Freezer",
   ბლენდერი: "Blender",
   მიქსერი: "Mixer",
@@ -58,6 +65,7 @@ const NOTE_PHRASES_EN: Record<string, string> = {
 const NOTE_PATTERNS_EN: [RegExp, string][] = [
   [/^(\d+) ბრუნი$/, "$1 rpm"],
   [/^(\d+(?:[.,]\d+)?) კგ$/, "$1 kg"],
+  [/^(\d+(?:[.,]\d+)?\/\d+(?:[.,]\d+)?) კგ$/, "$1 kg"],
   [/^(\d+(?:[.,]\d+)?) ლ$/, "$1 L"],
   [/^(\d+(?:[.,]\d+)?) ვტ$/, "$1 W"],
   [/^(\d+(?:[.,]\d+)?) სმ$/, "$1 cm"],
