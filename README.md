@@ -140,6 +140,8 @@ npm run dev
 2. GitHub-ის რეპოზიტორიაში (Settings → Secrets and variables → Actions) დაამატეთ სამი საიდუმლო: `PRICE_SYNC_KEY` (იგივე გასაღები), `PRICE_SYNC_SUPABASE_URL` (პროექტის მისამართი) და `PRICE_SYNC_SUPABASE_ANON_KEY` (საჯარო გასაღები).
 3. Actions → „Price sync“ → „Run workflow“ — პირველი გაშვება ხელით; შემდეგ განრიგი თვითონ მუშაობს.
 
+**ee.ge ღრუბლის სერვერებს ბლოკავს** (GitHub-ს და Supabase-ს HTTP 403-ით პასუხობს), ამიტომ GitHub-ის განრიგი კითხულობს მხოლოდ megatechnica.ge-ს (`--shop=megatechnica.ge`), ee.ge-ს კი — ჩვეულებრივი ინტერნეტ-კავშირის მქონე კომპიუტერი: Windows-ის განრიგის დავალება „Kera price sync (ee.ge)“ (06:30, 12:30, 16:30, 20:30; გამოტოვებული გაშვება კომპიუტერის ჩართვისას სრულდება) უშვებს `scripts/price-sync-ee.cmd`-ს. მას სჭირდება რეპოზიტორიის ძირში ფაილი `.env.price-sync` (არ იკომიტება) სამი ხაზით: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PRICE_SYNC_KEY`. ჟურნალი — `.catalog/price-sync-ee.log`. შეჩერება — დავალების წაშლა Windows-ის Task Scheduler-ში. დაბლოკვის გვერდის ავლა შუამავალი სერვერებით არ კეთდება.
+
 ლოკალურად: `.env.local`-ში `PRICE_SYNC_KEY`, იგივე მნიშვნელობა `app_secrets`-ში, და `node --env-file=.env.local scripts/price-sync.mjs` (`--dry` — მხოლოდ წაკითხვა, ცვლილების გარეშე). სანამ გასაღები ბაზაში არ წერია, ფუნქციები ყველას უარს ეუბნება.
 
 ## Captcha და დაცვა ბოტებისგან

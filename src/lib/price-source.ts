@@ -55,6 +55,13 @@ function readEe(html: string): Reading {
   };
 }
 
+/** On sale and, where the page says how many are left, at least one. */
+function megaInStock(product: Record<string, unknown>): boolean {
+  if (product.active !== "on") return false;
+  if (product.count === undefined || product.count === null) return true;
+  return Number(product.count) > 0;
+}
+
 function readMega(html: string): Reading {
   const line = html.split("\n").find((l) => l.includes("const product = {"));
   if (!line) return { ok: false, error: "პროდუქტი გვერდზე ვერ მოიძებნა" };
@@ -72,7 +79,7 @@ function readMega(html: string): Reading {
     ok: true,
     price,
     old_price: price < list ? list : null,
-    in_stock: product.active === "on",
+    in_stock: megaInStock(product),
   };
 }
 

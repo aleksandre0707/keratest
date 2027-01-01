@@ -98,6 +98,15 @@ describe("megatechnica.ge", () => {
     });
   });
 
+  it("sees a product with none left", () => {
+    expect(readSource(MEGA, 200, megaPage({ price: 849, active: "on", count: 0 }))).toMatchObject({
+      in_stock: false,
+    });
+    expect(readSource(MEGA, 200, megaPage({ price: 849, active: "on", count: 3 }))).toMatchObject({
+      in_stock: true,
+    });
+  });
+
   it("does not guess when the product is missing from the page", () => {
     expect(readSource(MEGA, 200, "<html></html>").ok).toBe(false);
   });
