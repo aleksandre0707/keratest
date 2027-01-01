@@ -131,6 +131,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"price_sync_log": {
+                  Row: {
+                    "id": number,"kind": string,"new_price": number | null,"note": string,"old_price": number | null,"product_id": number,"run_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"kind": string,"new_price"?: number | null,"note"?: string,"old_price"?: number | null,"product_id": number,"run_id": number
+                  }
+                  Update: {
+                    "id"?: never,"kind"?: string,"new_price"?: number | null,"note"?: string,"old_price"?: number | null,"product_id"?: number,"run_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "price_sync_log_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "price_sync_log_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "price_sync_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"price_sync_runs": {
+                  Row: {
+                    "changed": number,"checked": number,"failed": number,"held": number,"id": number,"ran_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed": number,"checked": number,"failed": number,"held": number,"id"?: never,"ran_at"?: string
+                  }
+                  Update: {
+                    "changed"?: number,"checked"?: number,"failed"?: number,"held"?: number,"id"?: never,"ran_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"product_costs": {
                   Row: {
                     "cost": number,"product_id": number,"updated_at": string
@@ -145,6 +185,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "product_costs_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_sources": {
+                  Row: {
+                    "checked_at": string | null,"created_at": string,"fails": number,"last_error": string,"pending_price": number | null,"product_id": number,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"created_at"?: string,"fails"?: number,"last_error"?: string,"pending_price"?: number | null,"product_id": number,"url": string
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"created_at"?: string,"fails"?: number,"last_error"?: string,"pending_price"?: number | null,"product_id"?: number,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_sources_product_id_fkey"
       columns: ["product_id"]
 isOneToOne: true
       referencedRelation: "products"
@@ -284,6 +344,9 @@ isOneToOne: false
             "admin_import_products":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"admin_price_sync_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_site_gate_status":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -319,6 +382,17 @@ isOneToOne: false
                            },
 "place_order":
 { Args: { "p_customer": Json,"p_items": Json,"p_payment": string,"p_promo"?: string }; Returns: Json
+                           },
+"price_sync_apply":
+{ Args: { "p_key": string,"p_rows": Json }; Returns: Json
+                           },
+"price_sync_key_ok":
+{ Args: { "p_key": string }; Returns: boolean
+                           },
+"price_sync_sources":
+{ Args: { "p_key": string }; Returns: {
+              "product_id": number,"url": string
+            }[]
                            },
 "promo_discount":
 { Args: { "p_code": string,"p_lock"?: boolean,"p_subtotal": number }; Returns: number

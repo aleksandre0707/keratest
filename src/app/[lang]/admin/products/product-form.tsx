@@ -233,6 +233,17 @@ export function ProductForm({ productId, initial, subs, brands }: Props) {
               hint="მყიდველი ვერ ხედავს"
               autoComplete="off"
             />
+            <div className="sm:col-span-2">
+              <TextField
+                label="წყაროს ბმული (ფასის ავტომატური განახლება)"
+                name="source_url"
+                inputMode="url"
+                defaultValue={fields.source_url}
+                error={errors.source_url}
+                hint="პროდუქტის გვერდი ee.ge-ზე ან megatechnica.ge-ზე. ფასი, ძველი ფასი და მარაგი დღეში ოთხჯერ იქიდან ახლდება და ხელით ჩაწერილს ცვლის. ცარიელი — ფასს თქვენ მართავთ. მყიდველი ბმულს ვერ ხედავს."
+                autoComplete="off"
+              />
+            </div>
             <Select
               label="მარაგი"
               name="stock_status"

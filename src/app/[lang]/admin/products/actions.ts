@@ -54,6 +54,23 @@ async function saveSupplierPrice(supabase: Client, id: number, price: number | n
   return error;
 }
 
+/** The page the price follows. Changing it forgets what the old page said. */
+async function saveSource(supabase: Client, id: number, url: string) {
+  if (!url) return (await supabase.from("product_sources").delete().eq("product_id", id)).error;
+  const { data, error } = await supabase
+    .from("product_sources")
+    .select("url")
+    .eq("product_id", id)
+    .maybeSingle();
+  if (error) return error;
+  if (data?.url === url) return null;
+  return (
+    await supabase
+      .from("product_sources")
+      .upsert({ product_id: id, url, pending_price: null, fails: 0, last_error: "" })
+  ).error;
+}
+
 const likeExact = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 export type ProductState = {
@@ -111,14 +128,17 @@ export async function saveProduct(
   }
 
   const costError = await saveCost(supabase, data.id, result.cost);
-  const supplierError = await saveSupplierPrice(supabase, data.id, result.supplierPrice);
+  const supplierError =
+    (await saveSupplierPrice(supabase, data.id, result.supplierPrice)) ??
+    (await saveSource(supabase, data.id, result.sourceUrl));
   refreshStorefront(data.id);
   if (costError || supplierError) {
     console.error("product cost save failed:", costError?.message, supplierError?.message);
     if (id === null) redirect(`/admin/products/${data.id}?saved=partial`);
     return {
       fields,
-      error: "პროდუქტი შეინახა, მაგრამ თვითღირებულება ან მომწოდებლის ფასი — ვერა. სცადეთ თავიდან.",
+      error:
+        "პროდუქტი შეინახა, მაგრამ თვითღირებულება, მომწოდებლის ფასი ან წყაროს ბმული — ვერა. სცადეთ თავიდან.",
     };
   }
 

@@ -17,6 +17,7 @@ const TABS: AdminTab[] = [
   { href: "/admin/offers", label: "შეთავაზებები" },
   { href: "/admin/products", label: "პროდუქტები" },
   { href: "/admin/pricing", label: "ფასები და იმპორტი" },
+  { href: "/admin/price-sync", label: "ფასების განახლება" },
   { href: "/admin/slides", label: "სლაიდები" },
   { href: "/admin/promos", label: "პრომო-კოდები" },
   { href: "/admin/reviews", label: "შეფასებები" },

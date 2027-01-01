@@ -14,6 +14,8 @@ export type LaunchFacts = {
   monitoring: boolean;
   telegramToken: boolean;
   telegramChat: boolean;
+  /** Automatic price check: is its secret set, and how many products follow a source page. */
+  priceSync: { key: boolean; sources: number };
   requisites: { company: string; taxId: string; address: string; bank: string; iban: string };
   legalReviewed: boolean;
   /** Bank application links, as offered at checkout. */
@@ -130,7 +132,7 @@ export function launchChecks(facts: LaunchFacts): LaunchCheck[] {
                 `საიტზე ჩანს ${products.active} პროდუქტი`,
                 products.withoutPhoto > 0 ? `${products.withoutPhoto} ფოტოს გარეშე` : "",
                 products.supplierPhotos > 0
-                  ? `${products.supplierPhotos}-ის ფოტო technoshop.ge-დან იტვირთება (საჭიროა თანხმობა ან საკუთარი ფოტო)`
+                  ? `${products.supplierPhotos}-ის ფოტო სხვა მაღაზიის საიტიდან იტვირთება (საჭიროა თანხმობა ან საკუთარი ფოტო)`
                   : "",
               ]
                 .filter(Boolean)
@@ -145,6 +147,18 @@ export function launchChecks(facts: LaunchFacts): LaunchCheck[] {
         facts.telegramToken && facts.telegramChat
           ? "ტოკენი და Chat ID ჩაწერილია — შეამოწმეთ სატესტო შეტყობინებით."
           : `აკლია: ${[facts.telegramToken ? "" : "ბოტის ტოკენი", facts.telegramChat ? "" : "Chat ID"].filter(Boolean).join(", ")}. მანამდე ახალ შეკვეთას მხოლოდ პანელში ნახავთ.`,
+    },
+    {
+      id: "price-sync",
+      label: "ფასების ავტომატური განახლება",
+      level: "advised",
+      ok: facts.priceSync.sources === 0 || facts.priceSync.key,
+      detail:
+        facts.priceSync.sources === 0
+          ? "არცერთ პროდუქტს არ აქვს წყაროს ბმული — ფასებს ხელით მართავთ."
+          : facts.priceSync.key
+            ? `${facts.priceSync.sources} პროდუქტის ფასი წყაროს მიჰყვება — მდგომარეობა ჩანს ჩანართში „ფასების განახლება“.`
+            : `${facts.priceSync.sources} პროდუქტს წყაროს ბმული აქვს, მაგრამ გასაღები არ წერია — ფასები არ ახლდება (README, „ფასების განახლება“).`,
     },
     {
       id: "monitoring",
