@@ -115,10 +115,17 @@ describe("catalogue words", () => {
     expect(subName("მაცივარი", "en")).toBe("Refrigerator");
     expect(subName("მაცივარი", "ka")).toBe("მაცივარი");
     expect(subName("უცნობი ტიპი", "en")).toBe("უცნობი ტიპი");
+    expect(subName("სარეცხი-საშრობი", "en")).toBe("Washer-dryer");
+    expect(subName("გათბობის ქვაბი", "en")).toBe("Heating boiler");
+    expect(subName("წყლის დისპენსერი", "en")).toBe("Water dispenser");
     expect(noteText("1400 ბრუნი · 8 კგ", "en")).toBe("1400 rpm · 8 kg");
     expect(noteText("4 გაზი · ელ. ღუმელი", "en")).toBe("4 gas burners · Electric oven");
     expect(noteText("80–100 მ² · თეთრი", "en")).toBe("80–100 m² · White");
     expect(noteText("ინვერტორი · Wi-Fi", "en")).toBe("Inverter · Wi-Fi");
+    expect(noteText("ცალკე მდგომი · მშრალი ყინვა", "en")).toBe("Freestanding · No Frost");
+    expect(noteText("ინდუქციური · 10/6 კგ · 12000 BTU", "en")).toBe(
+      "Induction · 10/6 kg · 12000 BTU",
+    );
     expect(noteText("1400 ბრუნი", "ka")).toBe("1400 ბრუნი");
     expect(warrantyText("2 წელი", "en")).toBe("2 years");
     expect(warrantyText("1 წელი", "en")).toBe("1 year");

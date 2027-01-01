@@ -67,7 +67,7 @@ const ka = {
   },
   search: {
     title: "ძებნა",
-    hint: "ჩაწერეთ ბრენდი, მოდელი ან ტექნიკის ტიპი ზედა საძიებო ველში — მაგალითად „მაცივარი“ ან „Beko“.",
+    hint: "ჩაწერეთ ბრენდი, მოდელი ან ტექნიკის ტიპი ზედა საძიებო ველში — მაგალითად „მაცივარი“ ან „Bosch“.",
     heading: "ძებნა:",
   },
   notFound: {
@@ -79,7 +79,7 @@ const ka = {
     categories: "კატეგორიები",
     siteSearch: "საიტზე ძებნა",
     search: "ძებნა",
-    searchPlaceholder: "მოძებნე: მაცივარი, Beko, WSRE…",
+    searchPlaceholder: "მოძებნე: მაცივარი, Bosch, KGN36…",
     sort: "დალაგება",
     cart: "კალათა",
     cartCount: "კალათა, {n} ნივთი",
@@ -197,7 +197,7 @@ const en: Dict = {
   },
   search: {
     title: "Search",
-    hint: "Type a brand, model or appliance type in the search field above — for example “refrigerator” or “Beko”.",
+    hint: "Type a brand, model or appliance type in the search field above — for example “refrigerator” or “Bosch”.",
     heading: "Search:",
   },
   notFound: {
@@ -209,7 +209,7 @@ const en: Dict = {
     categories: "Categories",
     siteSearch: "Site search",
     search: "Search",
-    searchPlaceholder: "Search: refrigerator, Beko, WSRE…",
+    searchPlaceholder: "Search: refrigerator, Bosch, KGN36…",
     sort: "Sort",
     cart: "Cart",
     cartCount: "Cart, {n} items",
