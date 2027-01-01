@@ -17,6 +17,7 @@ import {
 } from "./admin-products";
 
 const product = (over: Partial<AdminProduct>): AdminProduct => ({
+  sourceUrl: "",
   id: 1,
   category: "big",
   sub: "მაცივარი",
@@ -218,5 +219,19 @@ describe("quick edit", () => {
     expect(read({ id: "4", price: "5", cost: "abc", stock_status: "out" })).toHaveProperty("error");
     expect(read({ id: "4", price: "5", stock_status: "gone" })).toHaveProperty("error");
     expect(parseMoney("2000000")).toBeNull();
+  });
+});
+
+describe("source link", () => {
+  const base = { ...productToFields(product({})), brand: "Bosch", model: "KGN36", price: "999" };
+  it("accepts a page of the two shops and nothing else", () => {
+    const ok = validateProduct({ ...base, source_url: "https://ee.ge/macivari/bosch-p1" }, "");
+    expect("errors" in ok ? ok.errors : ok.sourceUrl).toBe("https://ee.ge/macivari/bosch-p1");
+    const bad = validateProduct({ ...base, source_url: "https://example.com/x" }, "");
+    expect("errors" in bad && bad.errors.source_url).toBeTruthy();
+  });
+  it("is optional", () => {
+    const none = validateProduct({ ...base, source_url: "" }, "");
+    expect("errors" in none ? none.errors : none.sourceUrl).toBe("");
   });
 });

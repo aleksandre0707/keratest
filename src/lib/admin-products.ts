@@ -1,5 +1,6 @@
 // Admin product list and editor logic. Pure functions.
 
+import { isSourceUrl } from "@/lib/price-source";
 import { slugify } from "./catalog";
 import { CATEGORY_IDS } from "./store";
 
@@ -47,6 +48,8 @@ export type AdminProduct = {
   leadDays: number | null;
   cost: number | null;
   supplierPrice: number | null;
+  /** The shop page the price follows; empty when the price is set by hand. */
+  sourceUrl: string;
 };
 
 // ---------- list ----------
@@ -180,6 +183,7 @@ export const PRODUCT_FIELDS = [
   "price",
   "old_price",
   "supplier_price",
+  "source_url",
   "cost",
   "stock_status",
   "lead_days",
@@ -207,6 +211,7 @@ export const EMPTY_PRODUCT: ProductFields = {
   price: "",
   old_price: "",
   supplier_price: "",
+  source_url: "",
   cost: "",
   stock_status: "in_stock",
   lead_days: "",
@@ -233,6 +238,7 @@ export function productToFields(product: AdminProduct): ProductFields {
     price: amount(product.price),
     old_price: amount(product.oldPrice),
     supplier_price: amount(product.supplierPrice),
+    source_url: product.sourceUrl,
     cost: amount(product.cost),
     stock_status: product.stockStatus,
     lead_days: amount(product.leadDays),
@@ -279,7 +285,12 @@ export type ProductRow = {
   active: boolean;
 };
 
-export type ProductSave = { row: ProductRow; cost: number | null; supplierPrice: number | null };
+export type ProductSave = {
+  row: ProductRow;
+  cost: number | null;
+  supplierPrice: number | null;
+  sourceUrl: string;
+};
 
 /** "1 299,50" and "1299.5" both mean the same amount; null when not a number. */
 export function parseMoney(text: string): number | null {
@@ -331,6 +342,11 @@ export function validateProduct(
   };
   const cost = optionalMoney("cost");
   const supplierPrice = optionalMoney("supplier_price");
+  const sourceUrl = fields.source_url;
+  if (sourceUrl && !isSourceUrl(sourceUrl)) {
+    errors.source_url =
+      "ჩასვით პროდუქტის გვერდის ბმული ee.ge-დან ან megatechnica.ge-დან (https://…).";
+  }
 
   if (!STOCK_OPTIONS.some((option) => option.id === fields.stock_status)) {
     errors.stock_status = "აირჩიეთ მარაგი.";
@@ -396,6 +412,7 @@ export function validateProduct(
     },
     cost,
     supplierPrice,
+    sourceUrl,
   };
 }
 

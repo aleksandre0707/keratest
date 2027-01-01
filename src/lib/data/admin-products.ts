@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/supabase/admin";
 // admin-only tables; row level security returns nothing there for anyone else.
 
 const COLUMNS =
-  "id, category, sub, brand, model, note, price, old_price, image_url, icon, active, sort, slug, description, specs, images, warranty, stock_status, lead_days, product_costs(cost), product_supplier_prices(supplier_price)";
+  "id, category, sub, brand, model, note, price, old_price, image_url, icon, active, sort, slug, description, specs, images, warranty, stock_status, lead_days, product_costs(cost), product_supplier_prices(supplier_price), product_sources(url)";
 
 // One-to-one, but the API may return an object or a one-item list.
 type One<T> = T | T[] | null;
@@ -33,6 +33,7 @@ type Row = {
   lead_days: number | null;
   product_costs: One<{ cost: number }>;
   product_supplier_prices: One<{ supplier_price: number }>;
+  product_sources: One<{ url: string }>;
 };
 
 function toProduct(row: Row): AdminProduct {
@@ -60,6 +61,7 @@ function toProduct(row: Row): AdminProduct {
     leadDays: row.lead_days,
     cost: cost ? Number(cost.cost) : null,
     supplierPrice: supplier ? Number(supplier.supplier_price) : null,
+    sourceUrl: one(row.product_sources)?.url ?? "",
   };
 }
 

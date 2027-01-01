@@ -17,6 +17,7 @@ const ready: LaunchFacts = {
   monitoring: true,
   telegramToken: true,
   telegramChat: true,
+  priceSync: { key: true, sources: 270 },
   requisites: {
     company: "შპს კერა",
     taxId: "400000000",
@@ -59,7 +60,7 @@ describe("launchChecks", () => {
     expect(check(today, "telegram").detail).toContain("ბოტის ტოკენი, Chat ID");
     expect(check(today, "bank-links").detail).toContain("2-დან 2");
     expect(check(today, "products").detail).toContain("2 ფოტოს გარეშე");
-    expect(check(today, "products").detail).toContain("61-ის ფოტო technoshop.ge");
+    expect(check(today, "products").detail).toContain("61-ის ფოტო სხვა მაღაზიის საიტიდან");
   });
 
   it("names exactly the requisites that are missing", () => {
@@ -128,5 +129,17 @@ describe("productionProblems", () => {
       productionProblems({ ...live, SITE_GATE_SECRET: "local-site-gate-not-a-secret" }),
     ).toHaveLength(1);
     expect(productionProblems({ ...live, SITE_GATE_SECRET: "short" })).toHaveLength(1);
+  });
+});
+
+describe("price sync check", () => {
+  const find = (facts: LaunchFacts) =>
+    launchChecks(facts).find((check) => check.id === "price-sync")!;
+  it("is fine when prices are kept by hand", () => {
+    expect(find({ ...ready, priceSync: { key: false, sources: 0 } }).ok).toBe(true);
+  });
+  it("flags sources without the secret", () => {
+    expect(find({ ...ready, priceSync: { key: false, sources: 12 } }).ok).toBe(false);
+    expect(find(ready).ok).toBe(true);
   });
 });
